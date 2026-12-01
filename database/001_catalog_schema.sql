@@ -5,8 +5,9 @@
 SET ANSI_NULLS ON;
 SET QUOTED_IDENTIFIER ON;
 GO
+-- Cố định collation để mọi máy (kể cả SQL Server cài collation khác) so sánh/sắp xếp tiếng Việt giống nhau.
 IF DB_ID(N'GemWorld') IS NULL
-    CREATE DATABASE GemWorld;
+    CREATE DATABASE GemWorld COLLATE Vietnamese_100_CI_AS;
 GO
 USE GemWorld;
 GO

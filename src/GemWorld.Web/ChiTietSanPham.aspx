@@ -100,7 +100,7 @@
             <div class="product-info">
                 <section class="product-description" aria-labelledby="mo-ta">
                     <h2 id="mo-ta">Mô tả</h2>
-                    <p><%: SP["MoTa"] %></p>
+                    <div class="prose"><%= MoTaHtml %></div>
                 </section>
                 <section class="product-specs" aria-labelledby="thong-so">
                     <h2 id="thong-so">Thông số chi tiết</h2>

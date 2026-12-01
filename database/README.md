@@ -27,6 +27,7 @@ Sau khi chạy 004–005, tạo tài khoản quản trị đầu tiên bằng `s
 | `004_accounts_schema.sql` | `TAI_KHOAN`, `NHAT_KY_HE_THONG`, ma trận quyền `QUYEN` + `VAI_TRO_QUYEN` (dữ liệu quyền mặc định) |
 | `022_session_cart_procedures.sql` | Đọc giá, tồn bán, trạng thái của sản phẩm trong giỏ (XML); giỏ nằm trong Session, không có bảng riêng |
 | `005_accounts_procedures.sql` | Đăng nhập, danh tính, hồ sơ, đổi mật khẩu, tạo tài khoản, đọc ma trận quyền, ghi nhật ký |
+| `010_admin_catalog_procedures.sql` | Nới `SAN_PHAM.MoTa` lên `nvarchar(4000)` cho database cũ; đọc/lưu mô tả sản phẩm soạn bằng FreeTextBox (kiểm tra `RowVersion`, ghi nhật ký). Chạy sau 005 |
 
 ## Thứ tự chạy
 

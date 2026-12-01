@@ -22,6 +22,8 @@ public partial class ChiTietSanPham : TrangCoCsrf
     protected string DongTinhTrang = "";
     protected string AnhDauTien = "";
     protected string MoTaAnhDauTien = "";
+    /// <summary>Mô tả đã lọc qua HtmlAnToan, chèn thẳng vào trang.</summary>
+    protected string MoTaHtml = "";
     /// <summary>Số lượng tối đa khách đặt được cho sản phẩm này (0 nếu hết hàng).</summary>
     protected int GioiHanMua;
     /// <summary>Số lượng sản phẩm này đang có trong giỏ.</summary>
@@ -54,6 +56,10 @@ public partial class ChiTietSanPham : TrangCoCsrf
                 : CoTheBan <= 3 ? "Chỉ còn " + CoTheBan + " sản phẩm"
                 : "Còn hàng";
             Title = HienThiSanPham.Chuoi(SP["Ten"]) + " | GemWorld";
+            string moTa = HienThiSanPham.Chuoi(SP["MoTa"]);
+            MoTaHtml = HtmlAnToan.TuMoTa(moTa);
+            string tomTat = HtmlAnToan.VanBanThuan(moTa);
+            MetaDescription = tomTat.Length > 160 ? tomTat.Substring(0, 157).TrimEnd() + "…" : tomTat;
 
             DataTable anh = duLieu.Tables[1];
             AnhDauTien = anh.Rows.Count > 0 ? HienThiSanPham.UrlAnh(anh.Rows[0]["Id"], anh.Rows[0]["MaBam"]) : HienThiSanPham.UrlAnh(null, null);

@@ -3,13 +3,25 @@
 ## Luồng xử lý
 
 ```text
-Trang .aspx / .ascx  →  code-behind C#  →  DAO trong App_Code  →  stored procedure  →  SQL Server (GemWorld)
+Trang .aspx / .ascx  →  code-behind C#  →  DAO trong App_Code  →  DataAccess.SqlDataAccess (lib/SqlDataAccess.dll)  →  stored procedure  →  SQL Server (GemWorld)
 ```
 
 - **Code-behind** nhận dữ liệu từ form, kiểm tra quyền và dữ liệu nhập phía máy chủ, gọi DAO và bind kết quả ra giao diện.
-- **DAO** kế thừa `DAO_CoSo`: lấy kết nối `GemWorld` từ `ConnectionStrings.config`, tạo `SqlCommand` kiểu stored procedure với tham số có kiểu, timeout 15 giây, giải phóng tài nguyên bằng `using`.
+- **DAO** kế thừa `DAO_CoSo`: lấy kết nối `GemWorld` từ `ConnectionStrings.config` và gọi `SqlDataAccess.ExecuteDataset` / `ExecuteNonQuery` / `ExecuteScalar` với `CommandType.StoredProcedure`, tham số có kiểu. Không DAO nào tự tạo `SqlCommand`; nhóm lệnh cần đi cùng nhau dùng `GiaoDich` (overload `SqlTransaction` của thư viện). Thời gian chờ lệnh 30 giây (mặc định thư viện).
 - **Stored procedure** giữ ràng buộc nghiệp vụ và transaction: đặt đơn, giữ/xuất/trả tồn, hết hạn giữ 24 giờ, thu/hoàn tiền đều đi qua một hợp đồng chung.
 - Website không tự tạo database khi khởi động và không thay lỗi SQL bằng dữ liệu giả; lỗi kết nối trả thông báo chung.
+
+## Mô tả sản phẩm có định dạng (FreeTextBox)
+
+```text
+Admin/MoTaSanPham.aspx (FTB:FreeTextBox)  →  HtmlAnToan.Loc  →  DAO_QUAN_TRI_SAN_PHAM  →  sp_QuanTri_SanPham_CapNhatMoTa (RowVersion + nhật ký)
+ChiTietSanPham.aspx  ←  HtmlAnToan.TuMoTa (lọc lại khi hiển thị; mô tả chữ thuần được chia đoạn)
+```
+
+- Danh sách cho phép: `p`, `br`, `strong`/`b`, `em`/`i`, `u`, `ul`/`ol`/`li`, `h3`, `h4`, `blockquote`, `a` (chỉ `href` http/https/mailto, thêm `rel="nofollow noopener noreferrer"`). Mọi thuộc tính khác bị bỏ; `script`, `style`, `iframe`, `svg`… bị xóa cả nội dung.
+- Chỉ control soạn thảo tắt request validation; HTML gửi trong ô khác trả 400 kèm lời nhắc.
+- Quyền `sanpham.sua` (trang và từng lần lưu), token CSRF, PRG sau khi lưu; `SAN_PHAM.MoTa` là `nvarchar(4000)` sau khi lọc.
+- Chi tiết thư viện, SHA-256 và các điểm vá tương thích trình duyệt: `lib/README.md`.
 
 ## Bố cục giao diện
 

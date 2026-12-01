@@ -39,7 +39,7 @@ DECLARE @SanPham TABLE (
     Ma varchar(30), DanhMuc varchar(30), Ten nvarchar(120), LoaiHang varchar(10), KieuDang nvarchar(60),
     ChatLieu nvarchar(60), HamLuong nvarchar(30), KichCo nvarchar(60), LoaiDa varchar(30), Carat decimal(6,2),
     KichThuoc nvarchar(60), HinhDang nvarchar(40), NguonGoc nvarchar(60), XuLy nvarchar(60), Gia decimal(18,0),
-    Ton int, RiengLe bit, NoiBat bit, MoTa nvarchar(2000), ThuTuTao int);
+    Ton int, RiengLe bit, NoiBat bit, MoTa nvarchar(4000), ThuTuTao int);
 
 INSERT @SanPham VALUES
 ('GW-N001', 'nhan', N'Nhẫn halo sapphire oval vàng trắng 14K', 'trang_suc', N'Nhẫn halo',

@@ -22,6 +22,7 @@ public static class PhanQuyen
         { "DanhMucSua", "danhmuc.sua" },
         { "SanPham", "sanpham.xem" },
         { "SanPhamSua", "sanpham.sua" },
+        { "MoTaSanPham", "sanpham.sua" },
         { "TaiKhoan", "taikhoan.quanly" },
         { "TaiKhoanSua", "taikhoan.quanly" },
         { "DonHang", "donhang.xem" },

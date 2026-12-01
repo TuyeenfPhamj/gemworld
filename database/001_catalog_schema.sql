@@ -91,18 +91,32 @@ BEGIN
     CREATE INDEX IX_SAN_PHAM_LoaiDa ON dbo.SAN_PHAM (LoaiDaId) WHERE LoaiDaId IS NOT NULL;
 END;
 
+-- Bản schema đầu (trước 02/12/2026) chỉ lưu đường dẫn tệp ảnh; ảnh giờ lưu nội dung trong database.
+-- Bảng cũ chỉ chứa đường dẫn tới ảnh mẫu nên được tạo lại, ảnh được nạp từ 027_catalog_images.sql.
+IF OBJECT_ID(N'dbo.ANH_SAN_PHAM', N'U') IS NOT NULL AND COL_LENGTH(N'dbo.ANH_SAN_PHAM', N'NoiDung') IS NULL
+    DROP TABLE dbo.ANH_SAN_PHAM;
+
 IF OBJECT_ID(N'dbo.ANH_SAN_PHAM', N'U') IS NULL
 BEGIN
     CREATE TABLE dbo.ANH_SAN_PHAM (
         Id int IDENTITY(1,1) NOT NULL CONSTRAINT PK_ANH_SAN_PHAM PRIMARY KEY,
         SanPhamId int NOT NULL CONSTRAINT FK_ANH_SAN_PHAM_SAN_PHAM REFERENCES dbo.SAN_PHAM(Id),
-        -- Chỉ nhận đường dẫn ứng dụng (~/...): ảnh mẫu trong Images/products hoặc handler ảnh tải lên.
-        DuongDan nvarchar(260) NOT NULL,
+        -- Nội dung ảnh lưu ngay trong database để sao lưu/chuyển máy chỉ cần database.
+        NoiDung varbinary(max) NOT NULL,
+        KieuNoiDung varchar(20) NOT NULL CONSTRAINT DF_ANH_SAN_PHAM_KieuNoiDung DEFAULT 'image/jpeg',
+        Rong int NOT NULL,
+        Cao int NOT NULL,
+        -- SHA-256 (hex) của nội dung: dùng làm ETag và tham số phiên bản trên URL để trình duyệt cache lâu dài.
+        MaBam char(64) NOT NULL,
         MoTaAnh nvarchar(150) NOT NULL CONSTRAINT DF_ANH_SAN_PHAM_MoTaAnh DEFAULT N'',
         ThuTu int NOT NULL CONSTRAINT DF_ANH_SAN_PHAM_ThuTu DEFAULT 1,
         LaAnhChinh bit NOT NULL CONSTRAINT DF_ANH_SAN_PHAM_LaAnhChinh DEFAULT 0,
-        CONSTRAINT CK_ANH_SAN_PHAM_DuongDan CHECK (DuongDan LIKE N'~/%' AND DuongDan NOT LIKE N'%..%'),
-        CONSTRAINT CK_ANH_SAN_PHAM_ThuTu CHECK (ThuTu BETWEEN 1 AND 20),
+        NgayTao datetime2(0) NOT NULL CONSTRAINT DF_ANH_SAN_PHAM_NgayTao DEFAULT SYSUTCDATETIME(),
+        CONSTRAINT CK_ANH_SAN_PHAM_KieuNoiDung CHECK (KieuNoiDung IN ('image/jpeg', 'image/png', 'image/webp')),
+        CONSTRAINT CK_ANH_SAN_PHAM_KichThuoc CHECK (Rong BETWEEN 1 AND 4096 AND Cao BETWEEN 1 AND 4096 AND DATALENGTH(NoiDung) BETWEEN 1 AND 2097152),
+        CONSTRAINT CK_ANH_SAN_PHAM_MaBam CHECK (MaBam NOT LIKE '%[^0-9a-f]%'),
+        -- Mỗi sản phẩm tối đa 8 ảnh.
+        CONSTRAINT CK_ANH_SAN_PHAM_ThuTu CHECK (ThuTu BETWEEN 1 AND 8),
         CONSTRAINT UQ_ANH_SAN_PHAM_ThuTu UNIQUE (SanPhamId, ThuTu)
     );
     CREATE UNIQUE INDEX UX_ANH_SAN_PHAM_AnhChinh ON dbo.ANH_SAN_PHAM (SanPhamId) WHERE LaAnhChinh = 1;

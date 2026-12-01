@@ -1,5 +1,5 @@
 ﻿/*
-    GemWorld 003 - Dữ liệu catalog ban đầu: 4 danh mục, 7 loại đá, 16 sản phẩm, 32 ảnh.
+    GemWorld 003 - Dữ liệu catalog ban đầu: 4 danh mục, 7 loại đá, 16 sản phẩm (ảnh nạp ở 027).
     Nhận diện bằng mã cố định. Chạy lại chỉ thêm phần còn thiếu: không ghi đè giá, tồn, lượng giữ,
     trạng thái hoặc nội dung đã sửa trong quản trị.
 */
@@ -115,15 +115,7 @@ INNER JOIN dbo.DANH_MUC d ON d.Ma = n.DanhMuc
 LEFT JOIN dbo.LOAI_DA l ON l.Ma = n.LoaiDa
 WHERE NOT EXISTS (SELECT 1 FROM dbo.SAN_PHAM s WHERE s.Ma = n.Ma);
 
--- Mỗi sản phẩm hai ảnh: ảnh 1 là ảnh chính (chụp toàn thân), ảnh 2 là góc thứ hai.
-INSERT dbo.ANH_SAN_PHAM (SanPhamId, DuongDan, MoTaAnh, ThuTu, LaAnhChinh)
-SELECT s.Id, N'~/Images/products/' + LOWER(s.Ma) + N'-' + CAST(v.ThuTu AS nvarchar(2)) + N'.jpg',
-    s.Ten + CASE v.ThuTu WHEN 1 THEN N'' ELSE N', góc chụp thứ hai' END, v.ThuTu,
-    CASE v.ThuTu WHEN 1 THEN 1 ELSE 0 END
-FROM dbo.SAN_PHAM s
-INNER JOIN @SanPham n ON n.Ma = s.Ma
-CROSS JOIN (VALUES (1), (2)) v(ThuTu)
-WHERE NOT EXISTS (SELECT 1 FROM dbo.ANH_SAN_PHAM a WHERE a.SanPhamId = s.Id AND a.ThuTu = v.ThuTu);
+-- Ảnh sản phẩm (nội dung ảnh) nạp bằng 027_catalog_images.sql.
 
 COMMIT;
 GO
@@ -131,6 +123,5 @@ GO
 SELECT
     (SELECT COUNT(*) FROM dbo.DANH_MUC) AS DanhMuc,
     (SELECT COUNT(*) FROM dbo.LOAI_DA) AS LoaiDa,
-    (SELECT COUNT(*) FROM dbo.SAN_PHAM) AS SanPham,
-    (SELECT COUNT(*) FROM dbo.ANH_SAN_PHAM) AS AnhSanPham;
+    (SELECT COUNT(*) FROM dbo.SAN_PHAM) AS SanPham;
 GO

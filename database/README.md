@@ -22,7 +22,8 @@ Sau khi chạy 004–005, tạo tài khoản quản trị đầu tiên bằng `s
 | --- | --- |
 | `001_catalog_schema.sql` | Tạo database nếu chưa có; bảng `DANH_MUC`, `LOAI_DA`, `SAN_PHAM`, `ANH_SAN_PHAM` và ràng buộc giá, tồn, lượng giữ, hàng độc bản |
 | `002_catalog_procedures.sql` | `sp_DanhMuc_DanhSachCongKhai`, `sp_LoaiDa_DanhSachCongKhai`, `sp_SanPham_DanhSach`, `sp_SanPham_ChiTiet` |
-| `003_catalog_seed.sql` | 4 danh mục, 7 loại đá, 16 sản phẩm, 32 ảnh |
+| `003_catalog_seed.sql` | 4 danh mục, 7 loại đá, 16 sản phẩm |
+| `027_catalog_images.sql` | Nội dung ảnh sản phẩm (4 ảnh mỗi sản phẩm, JPEG 1200 × 1200), tạo tự động từ `anh-san-pham/` |
 | `004_accounts_schema.sql` | `TAI_KHOAN`, `NHAT_KY_HE_THONG`, ma trận quyền `QUYEN` + `VAI_TRO_QUYEN` (dữ liệu quyền mặc định) |
 | `005_accounts_procedures.sql` | Đăng nhập, danh tính, hồ sơ, đổi mật khẩu, tạo tài khoản, đọc ma trận quyền, ghi nhật ký |
 
@@ -31,10 +32,20 @@ Sau khi chạy 004–005, tạo tài khoản quản trị đầu tiên bằng `s
 Số file thể hiện module sở hữu, không phải thứ tự sắp xếp theo tên. Thứ tự đúng khi đủ module:
 
 ```text
-001 → 002 → 003 → 004 → 005 → 022 → 007 → 023 → 025 → 008 → 026 → 009 → 011 → 010 → 013 → 016 → 017 → 019 → 020 → 021 → 024 → demo
+001 → 002 → 003 → 027 → 004 → 005 → 022 → 007 → 023 → 025 → 008 → 026 → 009 → 011 → 010 → 013 → 016 → 017 → 019 → 020 → 021 → 024 → demo
 ```
 
 Chỉ chạy các file đang có trong thư mục; bảng trên được cập nhật cùng pull request thêm script mới.
+
+## Ảnh sản phẩm
+
+Ảnh lưu **nội dung** trong bảng `ANH_SAN_PHAM` (không lưu tệp trên web server), nên sao lưu hoặc chuyển máy chỉ cần database. Website đọc ảnh qua `AnhSanPham.ashx?id=`.
+
+Thêm hoặc thay ảnh mẫu:
+
+1. Đặt ảnh gốc vào một thư mục, đặt tên `<mã sản phẩm viết thường>-<thứ tự 1–8>.jpg/.png` (ảnh 1 là ảnh chính).
+2. Chuẩn hóa: `powershell -ExecutionPolicy Bypass -File scripts/chuan-hoa-anh.ps1 -Nguon <thư mục> -Dich database/anh-san-pham` (JPEG vuông 1200 px, sản phẩm nằm giữa, cùng tỉ lệ).
+3. Tạo lại SQL: `powershell -ExecutionPolicy Bypass -File scripts/tao-sql-anh-san-pham.ps1`, rồi chạy `027_catalog_images.sql`.
 
 ## Nguyên tắc
 

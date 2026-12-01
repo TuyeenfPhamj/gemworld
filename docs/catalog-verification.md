@@ -1,0 +1,45 @@
+# Kiểm chứng catalog (F01)
+
+Ngày kiểm tra: 01/12/2026. Môi trường: Windows 11, SQL Server 2025 Developer (`localhost`, đăng nhập Windows), Visual Studio 2026 MSBuild, IIS Express cổng 8089.
+
+## Build và dữ liệu
+
+| Kiểm tra | Cách làm | Kết quả |
+| --- | --- | --- |
+| Build Web Site | `MSBuild GemWorld.sln /p:Configuration=Debug` (aspnet_compiler biên dịch toàn bộ trang) | Đạt, 0 lỗi, 0 cảnh báo |
+| Nạp 001 → 002 → 003 | `sqlcmd -f 65001` trên database mới | Đạt: 4 danh mục, 7 loại đá, 16 sản phẩm, 32 ảnh |
+| Chạy lại 001 → 003 | Chạy lần hai | Đạt: số lượng giữ nguyên, không lỗi |
+| Seed không ghi đè | Sửa tồn/giá GW-N004 và ẩn GW-B002, chạy lại 003 | Đạt: giá trị đã sửa giữ nguyên; trả lại dữ liệu sau kiểm tra |
+| Ràng buộc SQL | Lượng giữ > tồn, tồn 2 cho món độc bản, giá 0, trùng mã danh mục | Đạt: cả bốn bị CHECK/UNIQUE chặn (chạy trong transaction rồi rollback) |
+| Tìm không dấu | `sp_SanPham_DanhSach @TuKhoa = N'nhan'` | Đạt: 4 nhẫn |
+
+Lỗi đã gặp và sửa trong lúc kiểm tra: `sqlcmd` đọc file UTF-8 không BOM theo mã ANSI làm hỏng tiếng Việt, và mặc định tắt `QUOTED_IDENTIFIER` làm lỗi index có điều kiện. Đã thêm BOM, `SET QUOTED_IDENTIFIER ON` trong script và hướng dẫn `-f 65001` trong `database/README.md`.
+
+## Trang khách
+
+| Đường dẫn | Mong đợi | Kết quả |
+| --- | --- | --- |
+| `/` | Danh mục kèm ảnh, 8 sản phẩm nổi bật | 200, đạt |
+| `/SanPham.aspx` | 16 sản phẩm, 12 mỗi trang, phân trang 2 trang | 200, đạt |
+| `?danhmuc=nhan` | 4 nhẫn, tiêu đề và mô tả danh mục | 200, đạt |
+| `?danhmuc=khong-co` | Danh mục không tồn tại | 404 kèm nút xem tất cả |
+| `?danhmuc=NHAN`, `?giatu=abc` | Tham số sai định dạng | 400 kèm thông báo |
+| `?q=%` | Ký tự đặc biệt tìm literal, không thành wildcard | 200, “Không có sản phẩm phù hợp” |
+| `?trang=99` | Trang vượt quá | 200, về trang cuối |
+| Ô giá 20.000.000 – 30.000.000 trong Nhẫn | Chuyển hướng GET giữ danh mục | 2 sản phẩm, chip lọc đúng |
+| Ô giá 50.000.000 – 1.000 | Giá từ lớn hơn giá đến | Lỗi cạnh ô, giữ giá trị đã nhập |
+| Sắp xếp “Giá cao đến thấp” | Chuyển hướng giữ bộ lọc | Thứ tự giá giảm dần |
+| `/ChiTietSanPham.aspx?ma=GW-N001` | Gallery 2 ảnh, giá, tồn, thông số | 200, đổi ảnh khi bấm ảnh nhỏ |
+| `?ma=gw-n003` (hết hàng) | Xem được, nút đặt khóa kèm lý do | 200, đạt |
+| `?ma=GW-X999`, `?ma='or1` | Không tồn tại / sai định dạng | 404 |
+| GW-B002 chuyển `an` | Hàng ẩn không xem/tìm được | 404, không có trong bảng giá |
+| Database không tồn tại | Đổi tạm `Initial Catalog` | Bảng giá/chi tiết 503 với thông báo chung; trang chủ vẫn mở và báo chưa tải được danh sách; không lộ lỗi SQL hay chuỗi kết nối |
+
+## Responsive
+
+Xem ở 1366, 768 và 390 px: không tràn ngang (`scrollWidth` bằng chiều rộng khung), lưới 4 cột desktop, 3 cột tablet, 2 cột điện thoại; bộ lọc thu vào nút “Bộ lọc” trên màn hình ≤ 860 px; console không lỗi.
+
+## Chưa kiểm tra trong F01
+
+- Thêm vào giỏ (F03), đánh giá trên trang chi tiết (F08), sửa sản phẩm từ quản trị (F05).
+- Trình đọc màn hình thật và thao tác chỉ bằng bàn phím; mới xem cây accessibility trong trình duyệt.

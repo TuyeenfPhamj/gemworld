@@ -2,6 +2,12 @@
 (function () {
     "use strict";
 
+    // Bảng giá: trên điện thoại thu gọn bộ lọc, mở bằng nút "Bộ lọc". Desktop luôn hiện.
+    var boLoc = document.querySelector("[data-filter-panel]");
+    if (boLoc && window.matchMedia("(max-width: 860px)").matches) {
+        boLoc.removeAttribute("open");
+    }
+
     var nut = document.querySelector("[data-menu-toggle]");
     var menu = document.getElementById("menu-chinh");
     if (!nut || !menu) return;

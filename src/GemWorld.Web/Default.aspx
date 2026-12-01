@@ -1,4 +1,5 @@
 <%@ Page Title="GemWorld — Trang sức và đá quý" Language="C#" MasterPageFile="~/Site.master" AutoEventWireup="true" CodeFile="Default.aspx.cs" Inherits="TrangChu" %>
+<%@ Register Src="~/Controls/TheSanPham.ascx" TagPrefix="gw" TagName="TheSanPham" %>
 
 <asp:Content ID="MainBody" ContentPlaceHolderID="MainContent" runat="server">
     <section class="hero" aria-labelledby="hero-title">
@@ -21,12 +22,50 @@
     <section class="assurance" aria-label="Cách GemWorld bán hàng">
         <div class="container">
             <ul>
-                <li><%= BieuTuong.Svg("banknote") %><div><strong>Thanh toán khi nhận hàng</strong><p>Kiểm tra món hàng rồi mới trả tiền cho người giao.</p></div></li>
+                <li><%= BieuTuong.Svg("banknote") %><div><strong>Thanh toán khi nhận hàng</strong><p>Trả tiền cho người giao khi nhận được hàng.</p></div></li>
                 <li><%= BieuTuong.Svg("truck") %><div><strong>Phí giao <%= ThongTinCuaHang.PhiGiaoHang.ToString("#,##0") %>đ</strong><p>Một mức cho mọi đơn, hiển thị trước khi bạn xác nhận.</p></div></li>
                 <li><%= BieuTuong.Svg("package-search") %><div><strong>Theo dõi đơn bằng liên kết riêng</strong><p>Đặt xong là có liên kết xem trạng thái, không cần tạo tài khoản.</p></div></li>
             </ul>
         </div>
     </section>
+
+    <asp:PlaceHolder ID="ph_catalog" runat="server">
+        <section class="section" aria-labelledby="dm-title">
+            <div class="container">
+                <div class="section-row">
+                    <h2 id="dm-title">Mua theo danh mục</h2>
+                    <a href="<%= ResolveUrl("~/SanPham.aspx") %>">Xem toàn bộ bảng giá</a>
+                </div>
+                <asp:Repeater ID="rpt_danhmuc" runat="server">
+                    <HeaderTemplate><ul class="category-grid"></HeaderTemplate>
+                    <ItemTemplate>
+                        <li>
+                            <a class="category-card" href="<%#: HienThiSanPham.UrlDanhMuc(Eval("Ma")) %>">
+                                <span class="category-media"><img src="<%#: HienThiSanPham.UrlAnh(Eval("AnhDaiDien")) %>" alt="" width="600" height="600" loading="lazy" decoding="async" /></span>
+                                <span class="category-name"><%#: Eval("Ten") %></span>
+                                <span class="category-count"><%# Eval("SoSanPham") %> mẫu</span>
+                            </a>
+                        </li>
+                    </ItemTemplate>
+                    <FooterTemplate></ul></FooterTemplate>
+                </asp:Repeater>
+            </div>
+        </section>
+
+        <section class="section section-tint" aria-labelledby="nb-title">
+            <div class="container">
+                <div class="section-row">
+                    <h2 id="nb-title">Được chọn nhiều</h2>
+                    <a href="<%= ResolveUrl("~/SanPham.aspx") %>">Xem tất cả sản phẩm</a>
+                </div>
+                <gw:TheSanPham ID="ds_noibat" runat="server" />
+            </div>
+        </section>
+    </asp:PlaceHolder>
+
+    <asp:Panel ID="pnl_loi" runat="server" Visible="false" CssClass="container">
+        <p class="notice notice-wait" role="status">Danh sách sản phẩm tạm thời chưa tải được. Bạn vui lòng tải lại trang sau ít phút hoặc gọi <%= ThongTinCuaHang.DienThoai %>.</p>
+    </asp:Panel>
 
     <section class="section" aria-labelledby="story-title">
         <div class="container story">

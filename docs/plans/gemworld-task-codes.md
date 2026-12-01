@@ -52,12 +52,12 @@ Trạng thái ban đầu: **MỚI** = chưa bắt đầu; **XONG** = có bằng 
 | P00.04 | Tạo khung trang khách/quản trị | Site.master, Admin.master, Default.aspx và CSS khung theo sapphire; chưa giả lập chức năng nghiệp vụ | P00.03 | XONG |
 | P00.05 | Cấu hình và quản lý Git | Config mẫu không có bí mật, ignore, main/develop, plan chỉ develop, main-no-plans; commit docs/source tách, README theo nhánh không hỏng link | P00.03, P00.04 | XONG (giới hạn: repo Private gói Free không bật được branch protection) |
 | P00.06 | Kiểm chứng khung | Restore/Build GemWorld và mở trang khung IIS Express; hướng dẫn máy khác, kết quả thật và giới hạn ghi rõ | P00.05 | XONG |
-| F01.01 | Schema catalog | DANH_MUC, LOAI_DA, SAN_PHAM, ANH_SAN_PHAM; kiểu tiền/tồn/thông số, FK/UNIQUE/CHECK và migration chạy lại an toàn | Không | MỚI |
-| F01.02 | Procedure đọc và DAO sản phẩm | Đọc danh mục/danh sách/chi tiết qua ADO.NET; tìm tên/mã, lọc danh mục/đá/giá, sort, phân trang, tham số có kiểu | F01.01 | MỚI |
-| F01.03 | Dữ liệu và asset sản phẩm | 4 danh mục, 16 sản phẩm, ảnh đúng nguồn, thông số/giá minh họa, font local/license; seed không đặt lại tồn đã phát sinh | F01.01 | MỚI |
-| F01.04 | Trang chủ và Bảng giá | Default.aspx, SanPham.aspx và control thẻ; SQL thật, theme mục 5.4, tìm/lọc/sort/phân trang và empty state dùng được | F01.02, F01.03 | MỚI |
-| F01.05 | Chi tiết sản phẩm | Gallery, thông số đúng loại, giá/tồn, hàng liên quan; hết hàng vẫn xem được; hàng ẩn trả đúng lỗi; điểm nối đánh giá dành cho F08 | F01.02, F01.03 | MỚI |
-| F01.06 | Kiểm tra catalog và ghi bằng chứng | Build, bộ lọc sai/rỗng/ID sai/SQL lỗi, dữ liệu không nhân khi nạp lại, responsive 390/768/1366; docs kiểm chứng | F01.04, F01.05 | MỚI |
+| F01.01 | Schema catalog | DANH_MUC, LOAI_DA, SAN_PHAM, ANH_SAN_PHAM; kiểu tiền/tồn/thông số, FK/UNIQUE/CHECK và migration chạy lại an toàn | Không | XONG |
+| F01.02 | Procedure đọc và DAO sản phẩm | Đọc danh mục/danh sách/chi tiết qua ADO.NET; tìm tên/mã, lọc danh mục/đá/giá, sort, phân trang, tham số có kiểu | F01.01 | XONG |
+| F01.03 | Dữ liệu và asset sản phẩm | 4 danh mục, 16 sản phẩm, ảnh đúng nguồn, thông số/giá minh họa, font local/license; seed không đặt lại tồn đã phát sinh | F01.01 | XONG |
+| F01.04 | Trang chủ và Bảng giá | Default.aspx, SanPham.aspx và control thẻ; SQL thật, theme mục 5.4, tìm/lọc/sort/phân trang và empty state dùng được | F01.02, F01.03 | XONG |
+| F01.05 | Chi tiết sản phẩm | Gallery, thông số đúng loại, giá/tồn, hàng liên quan; hết hàng vẫn xem được; hàng ẩn trả đúng lỗi; điểm nối đánh giá dành cho F08 | F01.02, F01.03 | XONG |
+| F01.06 | Kiểm tra catalog và ghi bằng chứng | Build, bộ lọc sai/rỗng/ID sai/SQL lỗi, dữ liệu không nhân khi nạp lại, responsive 390/768/1366; docs kiểm chứng | F01.04, F01.05 | XONG |
 | F02.01 | Schema tài khoản và nhật ký nền | TAI_KHOAN admin/staff, username chuẩn hóa duy nhất, hash, phiên bản xác thực và NHAT_KY_HE_THONG | Không | MỚI |
 | F02.02 | Đăng nhập quản trị | `Admin/DangNhap.aspx` (đường dẫn riêng, trang khách không liên kết tới); login bằng username, BCrypt Enhanced, Forms Authentication, timeout và giới hạn thử; thông báo lỗi chung | F02.01 | MỚI |
 | F02.03 | Guard, principal và CSRF dùng chung | Kiểm tra quyền server trong pipeline/trang; token thao tác ghi; công bố API dùng chung; checkout khách vẫn ẩn danh | F02.02 | MỚI |
@@ -132,3 +132,13 @@ Khi cập nhật tiến độ, dùng bảng chuẩn này và mục 9 của kế 
 - Nhánh mặc định đổi sang `develop`. Bật branch protection/required check cho `main` bị GitHub từ chối (HTTP 403: repo Private cần GitHub Pro). Workflow `main-no-plans` vẫn chạy trên PR/push vào `main` nhưng không bắt buộc; khi release phải tự kiểm tra check này xanh trước khi merge.
 - PR #1 (merge `de9f729`): đăng nhập/hồ sơ/đổi mật khẩu quản trị chuyển vào `/Admin`, trang khách không liên kết sang quản trị; thông tin cửa hàng Hạ Long, Quảng Ninh, 0962 392 723.
 - Khu `/Admin` chưa có xác thực — thuộc F02.
+
+### F01 — catalog (01/12/2026, nhánh `features/product-catalog`)
+
+- SQL: `001_catalog_schema.sql`, `002_catalog_procedures.sql`, `003_catalog_seed.sql` (UTF-8 BOM, `QUOTED_IDENTIFIER ON`; chạy `sqlcmd -f 65001`).
+- C#: `DAO_SAN_PHAM`, `BoLocSanPham`, `HienThiSanPham`, `DAO_CoSo.DocDuLieu`; control `Controls/TheSanPham.ascx`.
+- Trang: `Default.aspx` (danh mục + 8 nổi bật), `SanPham.aspx` (tìm/lọc danh mục, loại đá, khoảng giá, còn hàng; sắp xếp; 12 sản phẩm/trang), `ChiTietSanPham.aspx?ma=` (gallery, thông số, cùng danh mục).
+- Ảnh: 32 ảnh studio tạo bằng Codex image generation, ghi nguồn trong `docs/catalog-assets.md`.
+- Bằng chứng: `docs/catalog-verification.md` (build, seed chạy lại, ràng buộc, 400/404/503, responsive 1366/768/390).
+- Điểm nối: nút Thêm vào giỏ (`pnl_mua`) chờ F03; đánh giá (`ph_danhgia`) chờ F08. Tạm thời trang chi tiết có nút gọi đặt hàng.
+- Khác kế hoạch: bảng giá 12 sản phẩm/trang thay vì 10 để lưới 4/3/2 cột không lẻ dòng.

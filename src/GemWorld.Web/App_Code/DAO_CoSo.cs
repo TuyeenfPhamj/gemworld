@@ -36,4 +36,31 @@ public abstract class DAO_CoSo
         lenh.CommandTimeout = ThoiGianChoLenh;
         return lenh;
     }
+
+    /// <summary>
+    /// Gọi stored procedure chỉ đọc và trả mọi bảng kết quả trong một DataSet.
+    /// </summary>
+    protected DataSet DocDuLieu(string tenThuTuc, params SqlParameter[] thamSo)
+    {
+        using (SqlConnection ketNoi = TaoKetNoi())
+        using (SqlCommand lenh = TaoLenh(ketNoi, tenThuTuc))
+        using (SqlDataAdapter adapter = new SqlDataAdapter(lenh))
+        {
+            lenh.Parameters.AddRange(thamSo);
+            DataSet duLieu = new DataSet();
+            ketNoi.Open();
+            adapter.Fill(duLieu);
+            return duLieu;
+        }
+    }
+
+    protected static SqlParameter ThamSoChuoi(string ten, SqlDbType kieu, int doDai, string giaTri)
+    {
+        return new SqlParameter(ten, kieu, doDai) { Value = string.IsNullOrEmpty(giaTri) ? (object)System.DBNull.Value : giaTri };
+    }
+
+    protected static SqlParameter ThamSoTien(string ten, decimal? giaTri)
+    {
+        return new SqlParameter(ten, SqlDbType.Decimal) { Precision = 18, Scale = 0, Value = (object)giaTri ?? System.DBNull.Value };
+    }
 }

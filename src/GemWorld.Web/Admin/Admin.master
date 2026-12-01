@@ -18,28 +18,33 @@
         return "";
     }
 
-    protected bool DaDangNhap
+    protected DanhTinhTaiKhoan NguoiDung
     {
-        get { return Context.User != null && Context.User.Identity.IsAuthenticated; }
+        get { return XacThucTaiKhoan.HienTai(Context); }
     }
 
-    protected bool LaAdmin
+    protected bool Co(string quyen)
     {
-        get { return DaDangNhap && Context.User.IsInRole("admin"); }
-    }
-
-    protected string TenHienThi
-    {
-        get { return DaDangNhap ? Context.User.Identity.Name : ""; }
+        return PhanQuyen.Co(NguoiDung, quyen);
     }
 
     protected string ChuCaiDau
     {
         get
         {
-            string ten = TenHienThi.Trim();
+            string ten = NguoiDung == null ? "" : NguoiDung.HoTen.Trim();
             return ten.Length == 0 ? "?" : ten.Substring(ten.LastIndexOf(' ') + 1, 1).ToUpperInvariant();
         }
+    }
+
+    /// <summary>Mục menu: có quyền thì là liên kết; không có quyền thì hiện mờ kèm khóa để nhân viên biết mục này tồn tại.</summary>
+    protected string MucMenu(string trang, string bieuTuong, string nhan, string quyen, params string[] tienTo)
+    {
+        if (quyen != null && !Co(quyen))
+            return "<span class=\"is-locked\" title=\"Tài khoản của bạn chưa được cấp quyền này\">" + BieuTuong.Svg(bieuTuong)
+                + "<span class=\"label\">" + nhan + "</span>" + BieuTuong.Svg("lock", "lock") + "</span>";
+        return "<a href=\"" + ResolveUrl("~/Admin/" + trang) + "\"" + DangXem(tienTo) + ">" + BieuTuong.Svg(bieuTuong)
+            + "<span class=\"label\">" + nhan + "</span></a>";
     }
 </script>
 <!DOCTYPE html>
@@ -76,11 +81,15 @@
             </form>
             <div class="header-right">
                 <a class="header-store" href="<%= ResolveUrl("~/Default.aspx") %>" target="_blank" rel="noopener"><%= BieuTuong.Svg("store") %><span class="label">Xem cửa hàng</span></a>
-                <% if (DaDangNhap) { %>
-                <div class="widget-user">
+                <% if (NguoiDung != null) { %>
+                <a class="widget-user" href="<%= ResolveUrl("~/Admin/HoSo.aspx") %>" title="Hồ sơ của tôi">
                     <span class="avatar" aria-hidden="true"><%: ChuCaiDau %></span>
-                    <span class="who"><strong><%: TenHienThi %></strong><span><%= LaAdmin ? "Quản trị viên" : "Nhân viên" %></span></span>
-                </div>
+                    <span class="who"><strong><%: NguoiDung.HoTen %></strong><span><%: NguoiDung.TenVaiTro %></span></span>
+                </a>
+                <form class="logout-form" method="post" action="<%= ResolveUrl("~/Admin/DangXuat.aspx") %>">
+                    <input type="hidden" name="<%= TrangCoCsrf.TruongCsrf %>" value="<%: TrangCoCsrf.LayToken(Context) %>" />
+                    <button type="submit" class="btn-logout" title="Đăng xuất"><%= BieuTuong.Svg("log-out") %><span class="visually-hidden">Đăng xuất</span></button>
+                </form>
                 <% } %>
             </div>
         </div>
@@ -88,30 +97,28 @@
 
     <aside id="sidebar" class="app-sidebar" aria-label="Menu quản trị">
         <nav class="app-sidebar__inner">
+            <% if (NguoiDung != null) { %>
             <p class="app-sidebar__heading">Tổng quan</p>
             <ul class="vertical-nav">
-                <li><a href="<%= ResolveUrl("~/Admin/Default.aspx") %>"<%= DangXem("Default") %>><%= BieuTuong.Svg("layout-dashboard") %><span class="label">Bảng điều khiển</span></a></li>
+                <li><%= MucMenu("Default.aspx", "layout-dashboard", "Bảng điều khiển", "tongquan.xem", "Default") %></li>
             </ul>
             <p class="app-sidebar__heading">Bán hàng</p>
             <ul class="vertical-nav">
-                <li><a href="<%= ResolveUrl("~/Admin/DonHang.aspx") %>"<%= DangXem("DonHang", "TaoDonHang", "ChiTietDonHang") %>><%= BieuTuong.Svg("clipboard-list") %><span class="label">Đơn hàng</span></a></li>
-                <li><a href="<%= ResolveUrl("~/Admin/DanhGia.aspx") %>"<%= DangXem("DanhGia") %>><%= BieuTuong.Svg("star") %><span class="label">Đánh giá</span></a></li>
+                <li><%= MucMenu("DonHang.aspx", "clipboard-list", "Đơn hàng", "donhang.xem", "DonHang", "TaoDonHang", "ChiTietDonHang") %></li>
+                <li><%= MucMenu("DanhGia.aspx", "star", "Đánh giá", "danhgia.xem", "DanhGia") %></li>
             </ul>
             <p class="app-sidebar__heading">Sản phẩm</p>
             <ul class="vertical-nav">
-                <li><a href="<%= ResolveUrl("~/Admin/SanPham.aspx") %>"<%= DangXem("SanPham") %>><%= BieuTuong.Svg("gem") %><span class="label">Sản phẩm</span></a></li>
-                <li><a href="<%= ResolveUrl("~/Admin/DanhMuc.aspx") %>"<%= DangXem("DanhMuc") %>><%= BieuTuong.Svg("tags") %><span class="label">Danh mục</span></a></li>
+                <li><%= MucMenu("SanPham.aspx", "gem", "Sản phẩm", "sanpham.xem", "SanPham") %></li>
+                <li><%= MucMenu("DanhMuc.aspx", "tags", "Danh mục", "danhmuc.xem", "DanhMuc") %></li>
             </ul>
             <p class="app-sidebar__heading">Hệ thống</p>
             <ul class="vertical-nav">
-                <% if (LaAdmin || !DaDangNhap) { %>
-                <li><a href="<%= ResolveUrl("~/Admin/TaiKhoan.aspx") %>"<%= DangXem("TaiKhoan") %>><%= BieuTuong.Svg("users") %><span class="label">Tài khoản</span></a></li>
-                <% } else { %>
-                <li><span class="is-locked" title="Chỉ quản trị viên được quản lý tài khoản"><%= BieuTuong.Svg("users") %><span class="label">Tài khoản</span><%= BieuTuong.Svg("lock", "lock") %></span></li>
-                <% } %>
-                <li><a href="<%= ResolveUrl("~/Admin/HoSo.aspx") %>"<%= DangXem("HoSo") %>><%= BieuTuong.Svg("user") %><span class="label">Hồ sơ của tôi</span></a></li>
-                <li><a href="<%= ResolveUrl("~/Admin/DoiMatKhau.aspx") %>"<%= DangXem("DoiMatKhau") %>><%= BieuTuong.Svg("key-round") %><span class="label">Đổi mật khẩu</span></a></li>
+                <li><%= MucMenu("TaiKhoan.aspx", "users", "Tài khoản", "taikhoan.quanly", "TaiKhoan") %></li>
+                <li><%= MucMenu("HoSo.aspx", "user", "Hồ sơ của tôi", null, "HoSo") %></li>
+                <li><%= MucMenu("DoiMatKhau.aspx", "key-round", "Đổi mật khẩu", null, "DoiMatKhau") %></li>
             </ul>
+            <% } %>
         </nav>
     </aside>
     <div class="sidebar-backdrop" data-sidebar-close></div>

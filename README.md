@@ -48,8 +48,13 @@ Yêu cầu: Windows, Visual Studio (workload **ASP.NET and web development**), .
    ```
 
    Lệnh tạo `src/GemWorld.Web/ConnectionStrings.config` từ bản mẫu (SQL Server `localhost`, đăng nhập Windows, database `GemWorld`). Dùng SQL Authentication thì sửa chuỗi kết nối trong file đó. File này đã được Git bỏ qua, không commit mật khẩu.
-4. Chạy các script SQL theo thứ tự trong [`database/README.md`](database/README.md).
-5. Chọn `GemWorld.Web` làm StartUp Project, `Default.aspx` làm Start Page, nhấn **Ctrl+F5**. Website chạy tại `http://localhost:8089/`.
+4. Chạy các script SQL theo thứ tự trong [`database/README.md`](database/README.md), rồi tạo tài khoản quản trị đầu tiên:
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File scripts/tao-tai-khoan.ps1 -TenDangNhap quanly -HoTen "Họ tên" -VaiTro admin
+   ```
+
+5. Chọn `GemWorld.Web` làm StartUp Project, `Default.aspx` làm Start Page, nhấn **Ctrl+F5**. Website chạy tại `http://localhost:8089/`; khu quản trị ở `http://localhost:8089/Admin/` (trang khách không có liên kết sang).
 
 Build bằng dòng lệnh (biên dịch toàn bộ trang qua `aspnet_compiler`):
 

@@ -176,3 +176,10 @@ Khi cập nhật tiến độ, dùng bảng chuẩn này và mục 9 của kế 
 - Đọc `GemWorld_Yeu_cau_cap_nhat_v1.1.docx` và `LTWEB.rar`; ghi vào mục 1.5, 2.1 và 13.5 của kế hoạch.
 - P00.03 và F01.02 mở lại (ĐANG LÀM) vì phải thêm `FreeTextBox.dll`, `SqlDataAccess.dll` và chuyển DAO F01–F03 sang `DataAccess.SqlDataAccess`.
 - Dữ liệu catalog: chủ dự án yêu cầu 6–8 danh mục, mỗi danh mục 8–20 sản phẩm, mỗi sản phẩm 3–8 ảnh (ưu tiên ảnh lấy từ mạng); đang thực hiện trên `features/product-catalog`.
+
+### Bổ sung dữ liệu catalog (02/12/2026, nhánh `features/product-catalog`)
+
+- 6 danh mục / 60 sản phẩm / 237 ảnh (mỗi sản phẩm 3–6 ảnh, nội dung ảnh trong `ANH_SAN_PHAM`). Thêm danh mục `nhan-cuoi`, `lac-tay`; loại đá `tanzanite`, `onyx`.
+- Ảnh 40 sản phẩm lấy từ trang Sophia Jewelers và Kinn; 4 viên đá rời tạo bằng Codex vì nguồn mạng không đạt độ nét/đồng đều. Nguồn từng mã ghi trong `docs/catalog-assets.md`.
+- Menu danh mục đầu trang/footer đọc từ DB (`MenuDanhMuc`), F05 gọi `MenuDanhMuc.LamMoi()` sau khi sửa danh mục.
+- Bộ dữ liệu tối thiểu 4/16 của đặc tả vẫn thỏa (vượt mức); bộ đánh giá 20 bài (F08/F10) cần phủ đủ sản phẩm theo quy định khi làm.

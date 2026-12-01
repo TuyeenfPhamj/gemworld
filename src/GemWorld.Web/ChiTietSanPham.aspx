@@ -82,10 +82,10 @@
 
                     <div class="buy-contact">
                         <% if (ConHang) { %>
-                        <p class="buy-note">Cần tư vấn chọn size hoặc chọn đá? Gọi <a href="tel:<%= ThongTinCuaHang.DienThoaiLienKet %>"><%= ThongTinCuaHang.DienThoai %></a>.</p>
+                        <p class="buy-note">Cần tư vấn chọn size hoặc chọn đá? Gọi <a href="tel:<%: ThongTinCuaHang.DienThoaiLienKet %>"><%: ThongTinCuaHang.DienThoai %></a>.</p>
                         <% } else { %>
                         <button type="button" class="btn btn-block" disabled><%= BieuTuong.Svg("lock") %>Tạm hết hàng</button>
-                        <p class="buy-note">Mẫu này hiện không còn hàng để bán. Gọi <a href="tel:<%= ThongTinCuaHang.DienThoaiLienKet %>"><%= ThongTinCuaHang.DienThoai %></a> để hỏi mẫu tương tự hoặc xem các sản phẩm cùng danh mục bên dưới.</p>
+                        <p class="buy-note">Mẫu này hiện không còn hàng để bán. Gọi <a href="tel:<%: ThongTinCuaHang.DienThoaiLienKet %>"><%: ThongTinCuaHang.DienThoai %></a> để hỏi mẫu tương tự hoặc xem các sản phẩm cùng danh mục bên dưới.</p>
                         <% } %>
                     </div>
 

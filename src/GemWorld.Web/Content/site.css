@@ -310,6 +310,7 @@ p { margin: 0 0 16px; }
 .main-nav a[aria-current="page"] { color: var(--gw-navy); font-weight: 500; }
 
 .main-nav .nav-secondary { margin-left: auto; }
+.main-nav .nav-call { display: none; }
 
 /* ---------- Nút ---------- */
 
@@ -510,6 +511,8 @@ p { margin: 0 0 16px; }
     text-align: center;
 }
 .empty-state p { color: var(--gw-muted); }
+.empty-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 8px; }
+.empty-help { margin-top: 24px; font-size: 15px; }
 
 /* ---------- Footer ---------- */
 
@@ -911,6 +914,37 @@ p { margin: 0 0 16px; }
 
 /* ---------- Catalog responsive ---------- */
 
+/* ---------- Liên hệ ---------- */
+
+.page-contact { padding-bottom: 80px; }
+.contact-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; }
+.contact-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 28px;
+    background: var(--gw-white);
+    border: 1px solid var(--gw-line);
+    border-radius: var(--radius-card);
+}
+.contact-card h2 { margin: 6px 0 0; font-size: 22px; }
+.contact-card p { margin: 0; }
+.contact-card .btn { margin-top: auto; }
+.contact-card-main { border-top: 3px solid var(--gw-sapphire); }
+.contact-icon { display: inline-grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--gw-ice); color: var(--gw-sapphire); }
+.contact-icon .icon { width: 22px; height: 22px; }
+.contact-phone { font-family: var(--font-serif); font-size: 30px; line-height: 1.2; }
+.contact-phone a { color: var(--gw-navy); text-decoration: none; }
+.contact-phone a:hover { color: var(--gw-sapphire); }
+.contact-value { color: var(--gw-navy); font-size: 18px; font-weight: 600; }
+.contact-meta { display: flex; align-items: flex-start; gap: 8px; color: var(--gw-muted); font-size: 15px; }
+.contact-meta .icon { flex: none; margin-top: 4px; width: 16px; height: 16px; }
+.contact-status { display: flex; align-items: flex-start; gap: 10px; margin: 24px 0 0; color: var(--gw-muted); font-size: 15px; }
+.contact-status .icon { flex: none; margin-top: 3px; width: 18px; height: 18px; color: var(--gw-sapphire); }
+.contact-help { margin-top: 64px; padding-top: 40px; border-top: 1px solid var(--gw-line); }
+.contact-help h2 { margin-bottom: 0; }
+
 @media (max-width: 1100px) {
     .product-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .catalog-layout { grid-template-columns: 220px minmax(0, 1fr); gap: 32px; }
@@ -1186,6 +1220,10 @@ p { margin: 0 0 16px; }
     .main-nav .nav-secondary { margin-left: 0; }
     .main-nav a { padding: 12px 4px; }
     .main-nav a::after { left: 4px; right: auto; width: 32px; }
+    .main-nav .nav-call { display: block; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--gw-line); }
+    .main-nav .nav-call a { display: flex; align-items: center; gap: 10px; color: var(--gw-sapphire); font-weight: 500; }
+    .main-nav .nav-call a::after { display: none; }
+    .main-nav .nav-call .icon { width: 18px; height: 18px; }
 
     .section { padding: 56px 0; }
     .story-points { grid-template-columns: 1fr; }

@@ -85,6 +85,7 @@ public partial class QuanTri_DangNhap : TrangCoCsrf, ITrangCongKhaiQuanTri
     {
         Trace.Warn("TaiKhoan", "Không đăng nhập được.", ex);
         Response.StatusCode = 503;
+        Response.TrySkipIisCustomErrors = true;
         BaoLoi("Hệ thống đang bận, chưa đăng nhập được. Vui lòng thử lại sau ít phút.");
     }
 }

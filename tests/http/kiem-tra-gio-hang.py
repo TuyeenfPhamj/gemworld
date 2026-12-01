@@ -6,6 +6,11 @@ BASE = "http://localhost:8089"
 results = []
 
 
+def dat_hang_mo(p):
+    """Nút đặt hàng đang mở: trang DatHang.aspx (khi F04 có) hoặc nút gọi đặt hàng (trước F04)."""
+    return 'href="/DatHang.aspx"' in p or "Gọi đặt hàng" in p
+
+
 def check(name, ok, info=""):
     results.append(ok)
     print(("PASS " if ok else "FAIL ") + name + (" — " + str(info) if info else ""))
@@ -145,13 +150,13 @@ check("Cart unchanged after rejected POST", "GW-N004" in p and "GW-R001" in p)
 sql("UPDATE SAN_PHAM SET Gia = 2600000 WHERE Ma='GW-N004'")
 s, h, p = cart(op)
 check("Price change is flagged with old price", "Giá của một số sản phẩm đã thay đổi" in p and "Trước đây 2.450.000đ" in p)
-check("Checkout blocked until new price accepted", 'href="/DatHang.aspx"' not in p and "Đồng ý giá mới" in p)
+check("Checkout blocked until new price accepted", not dat_hang_mo(p) and "Đồng ý giá mới" in p)
 check("Totals use new SQL price (10 x 2.600.000)", "26.000.000đ" in p)
 f = hidden(p)
 f[re.search(r'name="([^"]*btn_dongygia)"', p).group(1)] = "x"
 s, h, _ = req(op, "/GioHang.aspx", f)
 s, h, p = cart(op)
-check("After accepting, notice gone and checkout enabled", "đã thay đổi" not in p and 'href="/DatHang.aspx"' in p)
+check("After accepting, notice gone and checkout enabled", "đã thay đổi" not in p and dat_hang_mo(p))
 
 # Tồn giảm dưới số trong giỏ
 sql("UPDATE SAN_PHAM SET TonVatLy = 4 WHERE Ma='GW-N004'")
@@ -161,7 +166,7 @@ check("Quantity reduced to available stock with notice", qty_of(p, "GW-N004") ==
 # Hết hàng / ngừng bán
 sql("UPDATE SAN_PHAM SET TonVatLy = 0 WHERE Ma='GW-N004'")
 s, h, p = cart(op)
-check("Out-of-stock line flagged and checkout blocked", "Đã hết hàng" in p and 'href="/DatHang.aspx"' not in p)
+check("Out-of-stock line flagged and checkout blocked", "Đã hết hàng" in p and not dat_hang_mo(p))
 check("Out-of-stock line excluded from subtotal", "46.030.000đ" in p)
 sql("UPDATE SAN_PHAM SET TonVatLy = 12, TrangThai='an' WHERE Ma='GW-N004'")
 s, h, p = cart(op)

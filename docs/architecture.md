@@ -33,7 +33,8 @@ ChiTietSanPham.aspx  ←  HtmlAnToan.TuMoTa (lọc lại khi hiển thị; mô t
 | Biểu tượng | `Content/icons.svg`, `App_Code/BieuTuong.cs` | Sprite Lucide; `BieuTuong.Svg("ten")` chèn `<svg><use>` có `aria-hidden` |
 | Ảnh sản phẩm | `AnhSanPham.ashx`, bảng `ANH_SAN_PHAM` | Nội dung ảnh lưu trong SQL Server; handler trả ảnh của sản phẩm đang hiển thị kèm ETag, URL có phiên bản để cache 1 năm |
 | Tài nguyên tĩnh | `App_Code/TaiNguyenTinh.cs` | Gắn `?v=` theo thời điểm sửa tệp để trình duyệt không giữ CSS/JS/SVG cũ |
-| Thông tin cửa hàng | `App_Code/ThongTinCuaHang.cs` | Địa chỉ, điện thoại, giờ mở cửa, phí giao hàng dùng chung |
+| Thông tin cửa hàng | `App_Code/ThongTinCuaHang.cs`, bảng `THONG_TIN_CUA_HANG` | Địa chỉ, điện thoại, giờ mở cửa và kênh liên hệ đọc từ SQL (lưu đệm 5 phút; kênh `NULL` không hiển thị). Phí giao hàng là hằng số nghiệp vụ trong code |
+| Điều hướng | `App_Code/DieuHuong.cs` | Liên kết tới trang của module chưa bàn giao (Tra cứu đơn, Đặt hàng) chỉ hiện khi tệp trang đã có; trước F04 giỏ hàng hiện nút gọi đặt hàng |
 
 ### Token màu
 
@@ -53,5 +54,6 @@ Trạng thái nghiệp vụ dùng màu riêng (xanh lá hoàn thành, hổ phác
 
 - `Web.config` đọc chuỗi kết nối từ `ConnectionStrings.config` (Git bỏ qua). Bản mẫu: `ConnectionStrings.example.config`; tạo nhanh bằng `scripts/setup-local.ps1`.
 - Cookie xác thực `.GemWorld.Auth`, cookie phiên `GemWorld.Session`, đều HttpOnly + SameSite=Lax; timeout đăng nhập 30 phút cố định.
+- Trang lỗi: lỗi 400/403/404 do trang ném ra được `Global.asax.cs` chuyển tới `Loi.aspx` / `Admin/Loi.aspx`; tệp tĩnh không có do IIS chuyển tới `Loi.aspx` (`httpErrors`, `existingResponse="Auto"`). Mọi chỗ tự đặt mã lỗi phải đặt `Response.TrySkipIisCustomErrors = true`, nếu không IIS sẽ thay bằng trang lỗi mặc định.
 - Header bảo mật mặc định: `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`; bỏ `X-Powered-By` và phiên bản ASP.NET.
 - jQuery map qua `ScriptManager` trong `Global.asax.cs`, phục vụ từ `Scripts/vendor`, không dùng CDN.

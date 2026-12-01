@@ -18,7 +18,7 @@
 
         <asp:Panel ID="pnl_loi" runat="server" Visible="false" CssClass="empty-state">
             <h2>Giỏ hàng tạm thời chưa mở được</h2>
-            <p>Hệ thống đang bận. Bạn vui lòng tải lại trang sau ít phút hoặc gọi <%= ThongTinCuaHang.DienThoai %>.</p>
+            <p>Hệ thống đang bận. Bạn vui lòng tải lại trang sau ít phút<%: ThongTinCuaHang.HoacGoi %>.</p>
         </asp:Panel>
 
         <asp:Panel ID="pnl_trong" runat="server" Visible="false" CssClass="empty-state cart-empty">
@@ -97,8 +97,11 @@
                     <div><dt>Phí giao hàng</dt><dd><%= HienThiSanPham.Gia(ThongTinCuaHang.PhiGiaoHang) %></dd></div>
                     <div class="summary-total"><dt>Tổng thanh toán</dt><dd><%= HienThiSanPham.Gia(Gio.TamTinh + (Gio.SoLuongDatDuoc > 0 ? ThongTinCuaHang.PhiGiaoHang : 0)) %></dd></div>
                 </dl>
-                <% if (Gio.SanSangDat) { %>
+                <% if (Gio.SanSangDat && DieuHuong.CoDatHang) { %>
                 <a class="btn btn-primary btn-block" href="<%= ResolveUrl("~/DatHang.aspx") %>">Tiến hành đặt hàng</a>
+                <% } else if (Gio.SanSangDat && ThongTinCuaHang.DienThoai.Length > 0) { %>
+                <a class="btn btn-primary btn-block" href="tel:<%: ThongTinCuaHang.DienThoaiLienKet %>"><%= BieuTuong.Svg("phone") %>Gọi đặt hàng <%: ThongTinCuaHang.DienThoai %></a>
+                <p class="summary-note">Đọc mã các sản phẩm trong giỏ để cửa hàng lên đơn cho bạn.</p>
                 <% } else { %>
                 <button type="button" class="btn btn-block" disabled>Tiến hành đặt hàng</button>
                 <p class="summary-note"><%: Gio.CoDoiGia ? "Bấm “Đồng ý giá mới” để tiếp tục." : "Xóa sản phẩm không còn bán để tiếp tục." %></p>

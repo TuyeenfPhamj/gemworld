@@ -55,6 +55,7 @@ Các tài liệu đầu vào là **nguồn yêu cầu để phân tích**, khôn
 | Ảnh sản phẩm | AI tự tìm ảnh giấy phép tự do phù hợp từng sản phẩm hoặc tạo ảnh; ghi nguồn trong `docs/catalog-assets.md`. |
 | Git | AI được push `features/*`, mở PR vào `develop` và tự merge sau khi build/kiểm tra đạt; cuối cùng `release/*` → `main`. Không commit file cấu hình máy. |
 | Nhịp làm | Dừng sau **mỗi module** để chủ dự án xem rồi mới giao module tiếp. |
+| Tách khách và quản trị | Hai giao diện độc lập. Trang khách **không có** liên kết, nút hay menu dẫn sang quản trị, kể cả khi người xem đang đăng nhập quản trị. Đăng nhập/đăng xuất/hồ sơ/đổi mật khẩu của admin và nhân viên nằm trong `/Admin` (`~/Admin/DangNhap.aspx` là `loginUrl`); vào quản trị bằng cách gõ đường dẫn riêng. Khách V1 vẫn mua ẩn danh, không có trang đăng nhập khách. F02 bảo đảm trang khách không đọc danh tính quản trị. |
 
 ## 2. Công nghệ, công cụ và kiến thức cần dùng
 
@@ -208,10 +209,6 @@ gemworld/
 │   ├── GioHang.aspx
 │   ├── DatHang.aspx
 │   ├── TraCuuDonHang.aspx
-│   ├── DangNhap.aspx              # Admin/staff, không đăng ký khách
-│   ├── DangXuat.aspx
-│   ├── TaiKhoan.aspx              # Hồ sơ bản thân của nhân viên/admin
-│   ├── DoiMatKhau.aspx
 │   ├── LienHe.aspx
 │   ├── AnhTaiLen.ashx
 │   ├── Global.asax
@@ -234,7 +231,7 @@ gemworld/
     └── plans/gemworld-implementation.md  # Chỉ trên develop/nhánh phát triển
 ```
 
-Admin gồm `Default`, `DanhMuc`, `DanhMucSua`, `SanPham`, `SanPhamSua`, `TaiKhoan`, `TaiKhoanSua`, `DonHang`, `TaoDonHang`, `ChiTietDonHang`, `DanhGia`, `DanhGiaSua`. Các thao tác thanh toán/hoàn hàng đặt trong chi tiết đơn, không thêm module quản trị thứ sáu.
+Admin gồm `DangNhap`, `DangXuat`, `HoSo` (hồ sơ bản thân), `DoiMatKhau`, `Default`, `DanhMuc`, `DanhMucSua`, `SanPham`, `SanPhamSua`, `TaiKhoan`, `TaiKhoanSua`, `DonHang`, `TaoDonHang`, `ChiTietDonHang`, `DanhGia`, `DanhGiaSua`. Các thao tác thanh toán/hoàn hàng đặt trong chi tiết đơn, không thêm module quản trị thứ sáu.
 
 Không tạo thêm các tầng `Controllers/Services/Repositories` của một kiến trúc khác. Helper nghiệp vụ dùng chung vẫn đặt trong `App_Code`, đúng cách mẫu tổ chức.
 

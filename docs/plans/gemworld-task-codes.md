@@ -48,12 +48,12 @@ Trạng thái ban đầu: **MỚI** = chưa bắt đầu; **XONG** = có bằng 
 | --- | --- | --- | --- | --- |
 | P00.01 | Tạo repo mới | Repo TuyeenfPhamj/gemworld, Private, trống; đã xác minh bằng UI GitHub, không có file/commit | Không | XONG |
 | P00.02 | Chuẩn bị checkout GemWorld | Checkout riêng, đúng remote, kiểm tra trạng thái/nhánh, không đụng repo PetDream; giữ mọi thay đổi mới nếu repo đã có người làm | P00.01 | XONG |
-| P00.03 | Dựng solution và dependency | GemWorld.sln dạng Web Site net48, src/GemWorld.Web, DAO_CoSo, packages.config, NuGet.Config, DLL refresh; đường dẫn tương đối đúng; **v1.1:** thêm `lib/FreeTextBox.dll` 3.1.6 và `lib/SqlDataAccess.dll` 1.0.0.0 (nguồn LTWEB, SHA-256, giấy phép) qua `Bin/*.dll.refresh`; kiểm chứng trên .NET 4.8 | P00.02 | ĐANG LÀM: bổ sung 2 DLL theo v1.1 |
+| P00.03 | Dựng solution và dependency | GemWorld.sln dạng Web Site net48, src/GemWorld.Web, DAO_CoSo, packages.config, NuGet.Config, DLL refresh; đường dẫn tương đối đúng; **v1.1:** thêm `lib/FreeTextBox.dll` 3.1.6 và `lib/SqlDataAccess.dll` 1.0.0.0 (nguồn LTWEB, SHA-256, giấy phép) qua `Bin/*.dll.refresh`; kiểm chứng trên .NET 4.8 | P00.02 | XONG (v1.1: 2 DLL qua `lib/` + `Bin/*.dll.refresh`, SHA-256 trong `lib/README.md`) |
 | P00.04 | Tạo khung trang khách/quản trị | Site.master, Admin.master, Default.aspx và CSS khung theo sapphire; chưa giả lập chức năng nghiệp vụ | P00.03 | XONG |
 | P00.05 | Cấu hình và quản lý Git | Config mẫu không có bí mật, ignore, main/develop, plan chỉ develop, main-no-plans; commit docs/source tách, README theo nhánh không hỏng link | P00.03, P00.04 | XONG (giới hạn: repo Private gói Free không bật được branch protection) |
 | P00.06 | Kiểm chứng khung | Restore/Build GemWorld và mở trang khung IIS Express; hướng dẫn máy khác, kết quả thật và giới hạn ghi rõ | P00.05 | XONG |
 | F01.01 | Schema catalog | DANH_MUC, LOAI_DA, SAN_PHAM, ANH_SAN_PHAM; kiểu tiền/tồn/thông số, FK/UNIQUE/CHECK và migration chạy lại an toàn | Không | XONG |
-| F01.02 | Procedure đọc và DAO sản phẩm | Đọc danh mục/danh sách/chi tiết qua ADO.NET; tìm tên/mã, lọc danh mục/đá/giá, sort, phân trang, tham số có kiểu; **v1.1:** DAO đi qua `DataAccess.SqlDataAccess`; rà lại DAO của F01–F03 đã làm | F01.01 | ĐANG LÀM: chuyển DAO sang SqlDataAccess theo v1.1 |
+| F01.02 | Procedure đọc và DAO sản phẩm | Đọc danh mục/danh sách/chi tiết qua ADO.NET; tìm tên/mã, lọc danh mục/đá/giá, sort, phân trang, tham số có kiểu; **v1.1:** DAO đi qua `DataAccess.SqlDataAccess`; rà lại DAO của F01–F03 đã làm | F01.01 | XONG (v1.1: mọi DAO đi qua `DataAccess.SqlDataAccess`) |
 | F01.03 | Dữ liệu và asset sản phẩm | 4 danh mục, 16 sản phẩm, ảnh đúng nguồn, thông số/giá minh họa, font local/license; seed không đặt lại tồn đã phát sinh | F01.01 | XONG |
 | F01.04 | Trang chủ và Bảng giá | Default.aspx, SanPham.aspx và control thẻ; SQL thật, theme mục 5.4, tìm/lọc/sort/phân trang và empty state dùng được | F01.02, F01.03 | XONG |
 | F01.05 | Chi tiết sản phẩm | Gallery, thông số đúng loại, giá/tồn, hàng liên quan; hết hàng vẫn xem được; hàng ẩn trả đúng lỗi; điểm nối đánh giá dành cho F08 | F01.02, F01.03 | XONG |
@@ -183,3 +183,13 @@ Khi cập nhật tiến độ, dùng bảng chuẩn này và mục 9 của kế 
 - Ảnh 40 sản phẩm lấy từ trang Sophia Jewelers và Kinn; 4 viên đá rời tạo bằng Codex vì nguồn mạng không đạt độ nét/đồng đều. Nguồn từng mã ghi trong `docs/catalog-assets.md`.
 - Menu danh mục đầu trang/footer đọc từ DB (`MenuDanhMuc`), F05 gọi `MenuDanhMuc.LamMoi()` sau khi sửa danh mục.
 - Bộ dữ liệu tối thiểu 4/16 của đặc tả vẫn thỏa (vượt mức); bộ đánh giá 20 bài (F08/F10) cần phủ đủ sản phẩm theo quy định khi làm.
+
+### Tích hợp 2 thư viện v1.1 (02/12/2026, nhánh `features/v11-thu-vien`)
+
+- `lib/FreeTextBox.dll` 3.1.6.34851 và `lib/SqlDataAccess.dll` 1.0.0.0 chép nguyên từ LTWEB, tham chiếu qua `Bin/*.dll.refresh`; nguồn, SHA-256, cách dùng trong `lib/README.md`.
+- YC-02: `DAO_CoSo` gọi `SqlDataAccess.ExecuteDataset/ExecuteNonQuery/ExecuteScalar` (StoredProcedure) và có `GiaoDich` dùng overload `SqlTransaction`; bỏ `SqlCommand`/`SqlDataReader` tự viết trong `DAO_SAN_PHAM`, `DAO_TAI_KHOAN`.
+- YC-01: `Admin/MoTaSanPham.aspx` soạn mô tả bằng `FTB:FreeTextBox` (DropDownList + RequiredFieldValidator `InitialValue` theo mẫu LTWEB), lọc HTML bằng `HtmlAnToan` khi lưu và khi hiển thị, kiểm tra `RowVersion`, ghi nhật ký; quyền `sanpham.sua`. `database/010_admin_catalog_procedures.sql` nới `SAN_PHAM.MoTa` lên `nvarchar(4000)`.
+- FreeTextBox 2006 không nhận ra trình duyệt hiện tại: `TrinhSoanThao.BatCheDoSoanThao` + `Scripts/ftb-tuong-thich.js`; đã thử soạn đậm/danh sách và lưu trên Edge (Chromium).
+- Request validation: chỉ control soạn thảo tắt; HTML ở ô khác trả 400.
+- Bằng chứng: `tests/http/kiem-tra-thu-vien.py` 35/35 (BS01–BS03), `tests/unit/kiem-tra-html-an-toan.ps1` 28/28; hồi quy F02 49/49, F03 31/31.
+- `GiaoDich` chưa có nghiệp vụ dùng (sẽ dùng ở F04/F05 khi có đơn hàng).

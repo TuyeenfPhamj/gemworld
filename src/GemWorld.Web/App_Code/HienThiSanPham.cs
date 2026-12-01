@@ -30,13 +30,17 @@ public static class HienThiSanPham
         return VirtualPathUtility.ToAbsolute("~/SanPham.aspx") + "?danhmuc=" + HttpUtility.UrlEncode(Convert.ToString(maDanhMuc));
     }
 
-    /// <summary>Đường dẫn ảnh đã kiểm soát (~/...) → URL tuyệt đối; thiếu ảnh dùng ảnh giữ chỗ của cửa hàng.</summary>
-    public static string UrlAnh(object duongDan)
+    /// <summary>
+    /// URL ảnh lưu trong database (AnhSanPham.ashx?id=..&amp;v=..). Tham số v là đầu mã băm nội dung,
+    /// đổi khi ảnh đổi nên trình duyệt được phép lưu đệm lâu dài. Không có ảnh thì dùng dấu hiệu cửa hàng.
+    /// </summary>
+    public static string UrlAnh(object anhId, object maBam)
     {
-        string giaTri = duongDan == null || duongDan == DBNull.Value ? "" : Convert.ToString(duongDan);
-        if (!giaTri.StartsWith("~/", StringComparison.Ordinal) || giaTri.Contains(".."))
-            giaTri = "~/Images/brand/mark.svg";
-        return VirtualPathUtility.ToAbsolute(giaTri);
+        if (anhId == null || anhId == DBNull.Value)
+            return VirtualPathUtility.ToAbsolute("~/Images/brand/mark.svg");
+        string bam = maBam == null || maBam == DBNull.Value ? "" : Convert.ToString(maBam);
+        return VirtualPathUtility.ToAbsolute("~/AnhSanPham.ashx") + "?id=" + Convert.ToInt32(anhId).ToString(CultureInfo.InvariantCulture)
+            + (bam.Length >= 12 ? "&v=" + bam.Substring(0, 12) : "");
     }
 
     public static int CoTheBan(DataRowView dong)

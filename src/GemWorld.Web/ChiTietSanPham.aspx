@@ -22,16 +22,16 @@
             <div class="product-detail">
                 <section class="gallery" aria-label="Ảnh sản phẩm">
                     <figure class="gallery-main">
-                        <img id="anh-chinh" src="<%: AnhDauTien %>" alt="<%: MoTaAnhDauTien %>" width="1000" height="1000" fetchpriority="high" />
+                        <img id="anh-chinh" src="<%: AnhDauTien %>" alt="<%: MoTaAnhDauTien %>" width="1200" height="1200" fetchpriority="high" />
                     </figure>
                     <asp:Repeater ID="rpt_anh" runat="server">
                         <HeaderTemplate><ul class="gallery-thumbs"></HeaderTemplate>
                         <ItemTemplate>
                             <li>
-                                <a href="<%#: HienThiSanPham.UrlAnh(Eval("DuongDan")) %>" data-gallery-thumb
+                                <a href="<%#: HienThiSanPham.UrlAnh(Eval("Id"), Eval("MaBam")) %>" data-gallery-thumb
                                    aria-label="Xem ảnh <%# Container.ItemIndex + 1 %>"<%# Container.ItemIndex == 0 ? " aria-current=\"true\"" : "" %>
                                    data-alt="<%#: Eval("MoTaAnh") %>">
-                                    <img src="<%#: HienThiSanPham.UrlAnh(Eval("DuongDan")) %>" alt="" width="120" height="120" loading="lazy" />
+                                    <img src="<%#: HienThiSanPham.UrlAnh(Eval("Id"), Eval("MaBam")) %>" alt="" width="120" height="120" loading="lazy" />
                                 </a>
                             </li>
                         </ItemTemplate>

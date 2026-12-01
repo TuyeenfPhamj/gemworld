@@ -5,8 +5,8 @@
         <li class="product-card">
             <a class="product-link" href="<%# HienThiSanPham.UrlChiTiet(Eval("Ma")) %>">
                 <span class="product-media">
-                    <img src="<%# HienThiSanPham.UrlAnh(Eval("AnhChinh")) %>" alt="<%#: Eval("MoTaAnh") %>"
-                         width="600" height="600" loading="lazy" decoding="async" />
+                    <img src="<%# HienThiSanPham.UrlAnh(Eval("AnhId"), Eval("AnhMaBam")) %>" alt="<%#: Eval("MoTaAnh") %>"
+                         width="1200" height="1200" loading="lazy" decoding="async" />
                     <span class="<%# HienThiSanPham.LopTinhTrang((System.Data.DataRowView)Container.DataItem) %>"><%# HienThiSanPham.TinhTrang((System.Data.DataRowView)Container.DataItem) %></span>
                 </span>
                 <span class="product-body">

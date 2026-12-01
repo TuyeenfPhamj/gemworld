@@ -43,3 +43,15 @@ Xem ở 1366, 768 và 390 px: không tràn ngang (`scrollWidth` bằng chiều r
 
 - Thêm vào giỏ (F03), đánh giá trên trang chi tiết (F08), sửa sản phẩm từ quản trị (F05).
 - Trình đọc màn hình thật và thao tác chỉ bằng bàn phím; mới xem cây accessibility trong trình duyệt.
+
+## Ảnh trong database (02/12/2026)
+
+| Kiểm tra | Kết quả |
+| --- | --- |
+| Nâng cấp database đang chạy: chạy lại 001 → 002 → 003 rồi 027 | Bảng ảnh cũ (chỉ đường dẫn) được tạo lại; 64 ảnh, 16 sản phẩm, mỗi sản phẩm 4 ảnh; tài khoản và dữ liệu khác giữ nguyên |
+| Chạy lại 027 | Vẫn 64 ảnh, không nhân bản |
+| `AnhSanPham.ashx?id=..&v=..` | 200, `image/jpeg` 1200 × 1200, `Cache-Control: public, immutable, max-age=31536000`, ETag SHA-256; gửi lại `If-None-Match` trả 304; thời gian phản hồi khoảng 3 ms |
+| `id=abc`, `id=99999`, ảnh của sản phẩm đang ẩn | 404 |
+| Trang chủ, bảng giá, chi tiết | Ảnh tải từ database; ô danh mục và thẻ sản phẩm vuông, ảnh hiển thị trọn, sản phẩm nằm giữa; trang chi tiết có 4 ảnh nhỏ và đổi ảnh lớn đúng |
+| Responsive 1366 / 390 px | Không tràn ngang, ảnh đều |
+| Hồi quy xác thực F02 | 49/49 ca vẫn đạt |

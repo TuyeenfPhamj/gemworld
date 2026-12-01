@@ -19,6 +19,7 @@ Trang .aspx / .ascx  →  code-behind C#  →  DAO trong App_Code  →  stored p
 | Quản trị | `Admin/Admin.master`, `Content/admin.css`, `Scripts/admin.js` | Bố cục kiểu ArchitectUI: header trắng, sidebar navy thu gọn được, tiêu đề trang có icon, card, bảng, badge trạng thái |
 | Font | `Content/fonts.css`, `Content/fonts/*.woff2` | Noto Serif (tiêu đề), Be Vietnam Pro (nội dung); chỉ bộ ký tự Việt/Latin |
 | Biểu tượng | `Content/icons.svg`, `App_Code/BieuTuong.cs` | Sprite Lucide; `BieuTuong.Svg("ten")` chèn `<svg><use>` có `aria-hidden` |
+| Ảnh sản phẩm | `AnhSanPham.ashx`, bảng `ANH_SAN_PHAM` | Nội dung ảnh lưu trong SQL Server; handler trả ảnh của sản phẩm đang hiển thị kèm ETag, URL có phiên bản để cache 1 năm |
 | Tài nguyên tĩnh | `App_Code/TaiNguyenTinh.cs` | Gắn `?v=` theo thời điểm sửa tệp để trình duyệt không giữ CSS/JS/SVG cũ |
 | Thông tin cửa hàng | `App_Code/ThongTinCuaHang.cs` | Địa chỉ, điện thoại, giờ mở cửa, phí giao hàng dùng chung |
 

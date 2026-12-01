@@ -52,7 +52,7 @@ public partial class ChiTietSanPham : Page
             Title = HienThiSanPham.Chuoi(SP["Ten"]) + " | GemWorld";
 
             DataTable anh = duLieu.Tables[1];
-            AnhDauTien = HienThiSanPham.UrlAnh(anh.Rows.Count > 0 ? anh.Rows[0]["DuongDan"] : null);
+            AnhDauTien = anh.Rows.Count > 0 ? HienThiSanPham.UrlAnh(anh.Rows[0]["Id"], anh.Rows[0]["MaBam"]) : HienThiSanPham.UrlAnh(null, null);
             MoTaAnhDauTien = anh.Rows.Count > 0 ? HienThiSanPham.Chuoi(anh.Rows[0]["MoTaAnh"]) : HienThiSanPham.Chuoi(SP["Ten"]);
             rpt_anh.DataSource = anh;
             rpt_anh.DataBind();

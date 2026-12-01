@@ -1,0 +1,132 @@
+# Bảng mã công việc GemWorld
+
+Phiên bản bàn giao **01/12/2026**. Dùng bảng này để giao việc bằng mã; không cần chia lại các giai đoạn hoặc viết lại yêu cầu mỗi lần giao.
+
+## Cách giao bằng mã
+
+- **`F01` đến `F10`**: giao toàn bộ module/gói đã có trong kế hoạch, gồm các việc con của mã đó.
+- **`F01.01`, `F01.02`…**: giao một việc cụ thể, không mặc nhiên giao cả module.
+- **`P00`**: nền source trước F01. `P00.01` tạo repo đã xong; phần còn lại bắt đầu từ `P00.02`.
+- Có thể gõ `F1` thay `F01`, `F4.3` thay `F04.03`; AI chuẩn hóa sang mã có hai chữ số khi báo cáo.
+- Các mã con dùng **chung nhánh của module cha**. Không tạo hàng chục nhánh con nếu chưa được yêu cầu; kiểm tra và giữ công việc của người khác trên nhánh đó.
+- Một việc con phải thỏa **phụ thuộc của module cha** trong bảng nhánh và các phụ thuộc riêng ở dòng của nó. Không nhận một mã để tự làm thêm mã khác chưa được giao; báo dependency thiếu trước phần bị chặn.
+- Mã cha chỉ hoàn thành khi tất cả mã con đã đạt và có bằng chứng build/kiểm tra/tích hợp tương ứng. Viết xong file chưa đồng nghĩa đã nghiệm thu.
+
+Ví dụ giao việc:
+
+```text
+Thực hiện P00.02 theo bộ bàn giao GemWorld.
+Thực hiện F01.04; chỉ làm đúng việc này, kiểm tra dependency trước.
+Thực hiện toàn bộ F03 trên nhánh features/session-cart.
+Kiểm tra F04.05 và báo bằng chứng hết hạn giữ tồn sau 24 giờ.
+Báo tiến độ F01: từng mã con, commit/PR, đã chạy gì và còn thiếu gì.
+```
+
+## Nhánh và phụ thuộc của module cha
+
+| Mã cha | Phạm vi | Nhánh | Phụ thuộc trước khi triển khai |
+| --- | --- | --- | --- |
+| P00 | Nền source, cấu hình và quy trình Git | Khởi tạo main/develop theo kế hoạch | Nhận chỉ dẫn triển khai từ chủ dự án; repo trống đã có |
+| F01 | Catalog và nền dữ liệu sản phẩm | `features/product-catalog` | P00 |
+| F02 | Xác thực và phân quyền | `features/accounts-auth` | F01 |
+| F03 | Giỏ hàng Session có số lượng | `features/session-cart` | F01; tích hợp CSRF chung khi F02.03 sẵn sàng |
+| F04 | Checkout, đơn hàng và giao dịch tồn/tiền | `features/cod-orders` | F01, F02, F03 |
+| F05 | Quản trị danh mục/sản phẩm, tổng quan | `features/admin-catalog` | F01, F02, F04 |
+| F06 | Quản trị tài khoản | `features/admin-accounts` | F02 |
+| F07 | Quản trị vận hành đơn hàng | `features/admin-orders` | F02, F04, F05 |
+| F08 | Đánh giá và kiểm duyệt | `features/product-reviews` | F01, F02, F04, F07 |
+| F09 | Liên hệ và điều hướng | `features/contact-form` | F01; điều hướng danh tính đồng bộ khi F02 sẵn sàng |
+| F10 | Demo, kiểm tra tích hợp và bàn giao | `features/demo-acceptance` | F01–F09 |
+
+Giữ thứ tự ở mục 9.3 của [kế hoạch tổng hợp](gemworld-implementation.md). Danh sách dưới đây chi tiết hóa công việc trong các gói đó, không thêm giai đoạn phát triển mới.
+
+## Bảng mã việc cụ thể
+
+Trạng thái ban đầu: **MỚI** = chưa bắt đầu; **XONG** = có bằng chứng đã thực hiện. Chỉ `P00.01` đã xong. Khi triển khai có thể dùng thêm `ĐANG LÀM`, `CHỜ KIỂM TRA`, `CHỜ MERGE`, `ĐÃ TÍCH HỢP`, `BỊ CHẶN: lý do` theo kế hoạch.
+
+| Mã giao việc | Module / việc cụ thể | Đầu ra và điều kiện hoàn thành | Phụ thuộc riêng ngoài điều kiện module cha | Trạng thái |
+| --- | --- | --- | --- | --- |
+| P00.01 | Tạo repo mới | Repo TuyeenfPhamj/gemworld, Private, trống; đã xác minh bằng UI GitHub, không có file/commit | Không | XONG |
+| P00.02 | Chuẩn bị checkout GemWorld | Checkout riêng, đúng remote, kiểm tra trạng thái/nhánh, không đụng repo PetDream; giữ mọi thay đổi mới nếu repo đã có người làm | P00.01 | XONG |
+| P00.03 | Dựng solution và dependency | GemWorld.sln dạng Web Site net48, src/GemWorld.Web, DAO_CoSo, packages.config, NuGet.Config, DLL refresh; đường dẫn tương đối đúng | P00.02 | XONG |
+| P00.04 | Tạo khung trang khách/quản trị | Site.master, Admin.master, Default.aspx và CSS khung theo sapphire; chưa giả lập chức năng nghiệp vụ | P00.03 | XONG |
+| P00.05 | Cấu hình và quản lý Git | Config mẫu không có bí mật, ignore, main/develop, plan chỉ develop, main-no-plans; commit docs/source tách, README theo nhánh không hỏng link | P00.03, P00.04 | ĐANG LÀM: chờ đăng nhập gh để bật bảo vệ nhánh/required check |
+| P00.06 | Kiểm chứng khung | Restore/Build GemWorld và mở trang khung IIS Express; hướng dẫn máy khác, kết quả thật và giới hạn ghi rõ | P00.05 | XONG |
+| F01.01 | Schema catalog | DANH_MUC, LOAI_DA, SAN_PHAM, ANH_SAN_PHAM; kiểu tiền/tồn/thông số, FK/UNIQUE/CHECK và migration chạy lại an toàn | Không | MỚI |
+| F01.02 | Procedure đọc và DAO sản phẩm | Đọc danh mục/danh sách/chi tiết qua ADO.NET; tìm tên/mã, lọc danh mục/đá/giá, sort, phân trang, tham số có kiểu | F01.01 | MỚI |
+| F01.03 | Dữ liệu và asset sản phẩm | 4 danh mục, 16 sản phẩm, ảnh đúng nguồn, thông số/giá minh họa, font local/license; seed không đặt lại tồn đã phát sinh | F01.01 | MỚI |
+| F01.04 | Trang chủ và Bảng giá | Default.aspx, SanPham.aspx và control thẻ; SQL thật, theme mục 5.4, tìm/lọc/sort/phân trang và empty state dùng được | F01.02, F01.03 | MỚI |
+| F01.05 | Chi tiết sản phẩm | Gallery, thông số đúng loại, giá/tồn, hàng liên quan; hết hàng vẫn xem được; hàng ẩn trả đúng lỗi; điểm nối đánh giá dành cho F08 | F01.02, F01.03 | MỚI |
+| F01.06 | Kiểm tra catalog và ghi bằng chứng | Build, bộ lọc sai/rỗng/ID sai/SQL lỗi, dữ liệu không nhân khi nạp lại, responsive 390/768/1366; docs kiểm chứng | F01.04, F01.05 | MỚI |
+| F02.01 | Schema tài khoản và nhật ký nền | TAI_KHOAN admin/staff, username chuẩn hóa duy nhất, hash, phiên bản xác thực và NHAT_KY_HE_THONG | Không | MỚI |
+| F02.02 | Đăng nhập quản trị | Login bằng username, BCrypt Enhanced, Forms Authentication, timeout và giới hạn thử; thông báo lỗi chung | F02.01 | MỚI |
+| F02.03 | Guard, principal và CSRF dùng chung | Kiểm tra quyền server trong pipeline/trang; token thao tác ghi; công bố API dùng chung; checkout khách vẫn ẩn danh | F02.02 | MỚI |
+| F02.04 | Hồ sơ, mật khẩu và đăng xuất | Chỉ sửa hồ sơ bản thân; đổi mật khẩu tăng phiên bản; logout POST; phiên cũ mất hiệu lực | F02.03 | MỚI |
+| F02.05 | Kiểm tra xác thực/phân quyền | Sai mật khẩu, khóa/hết phiên, CSRF sai, truy cập URL/POST vượt quyền và hồi quy khách ẩn danh; ghi bằng chứng | F02.04 | MỚI |
+| F03.01 | Lõi giỏ Session | ID → số lượng; thêm/cộng/tăng/giảm/xóa; giới hạn món riêng lẻ bằng 1; giỏ không giữ tồn | Không | MỚI |
+| F03.02 | Đọc giá/tồn giỏ từ SQL | Procedure 022 và DAO/helper đọc danh sách XML, trả thông tin hiện tại; không tin giá từ client | F03.01 | MỚI |
+| F03.03 | Giao diện Giỏ hàng | GioHang.aspx, dòng hàng và tổng tạm tính; đổi lượng/xóa/giỏ rỗng/giá đổi/hết hàng; nối tới checkout | F03.02 | MỚI |
+| F03.04 | Tích hợp CSRF và kiểm tra giỏ | Dùng CSRF F02, giữ giỏ qua refresh trong phiên, nhập lượng sai bị chặn; minh bạch Session hết hạn | F03.03, F02.03 | MỚI |
+| F04.01 | Schema đơn và giao dịch | DON_HANG/chi tiết/lịch sử, snapshot, khóa tra cứu hash, chống lặp, deadline UTC, sổ tồn và cấu trúc thu/hoàn/hoàn hàng | Không | MỚI |
+| F04.02 | Transaction tạo đơn COD | Procedure/DAO tạo đơn ẩn danh, chốt giá/phí, kiểm tra tồn, giữ mọi dòng nguyên khối và idempotency; lỗi thì rollback | F04.01 | MỚI |
+| F04.03 | Checkout và tra cứu khách | DatHang.aspx và TraCuuDonHang.aspx; form nhận hàng, xác nhận giá/phí, liên kết khóa riêng/nút sao chép; không bắt đăng nhập, không lộ đơn khác | F04.02 | MỚI |
+| F04.04 | Hợp đồng chuyển trạng thái/tồn | Xác nhận/xuất/giao/hủy/sửa đơn trước xác nhận; nhật ký và tác động tồn một lần; công bố để F05/F07 gọi chung | F04.02 | MỚI |
+| F04.05 | Hết hạn giữ tồn sau 24 giờ | Procedure dọn quá hạn, trả giữ một lần, tranh chấp với xác nhận an toàn; script gọi procedure; restart không đổi deadline | F04.04 | MỚI |
+| F04.06 | Lõi thu tiền, hoàn tiền, nhận hoàn | Procedure/DAO giữ tiền độc lập vận chuyển, không thu/hoàn vượt; hoàn toàn đơn, chỉ cộng kho sau nhận/kiểm tra, không ghi lặp | F04.04 | MỚI |
+| F04.07 | Kiểm tra giao dịch SQL | Hai khách cùng tranh hàng, nhiều dòng thiếu tồn, gửi lặp, giá đổi, hủy/xuất/hoàn lặp, mốc 24 giờ, khóa tra cứu; kết quả SQL thật | F04.03, F04.05, F04.06 | MỚI |
+| F05.01 | CRUD Danh mục | DanhMuc.aspx/DanhMucSua.aspx, tìm/lọc/phân trang; xóa thật bản ghi thử chưa liên kết, chặn danh mục đang có hàng | Không | MỚI |
+| F05.02 | CRUD Sản phẩm | SanPham.aspx/SanPhamSua.aspx, thông số/giá/tồn/trạng thái; staff không xóa; điều chỉnh kho gọi hợp đồng F04 | F05.01, F05.03 | MỚI |
+| F05.03 | Upload và phục vụ ảnh | TaiAnhSanPham/AnhTaiLen.ashx; JPEG/PNG 2MB, kiểm tra nội dung/kích thước, tên ngẫu nhiên, App_Data/Uploads | F05.01 | MỚI |
+| F05.04 | Tổng quan quản trị | Admin/Default.aspx và procedure 024 đọc số liệu catalog/đơn hiện có; không bịa số liệu hoặc phụ thuộc F08 chưa xong | F05.01 | MỚI |
+| F05.05 | Kiểm tra catalog quản trị | CRUD thật trên bản ghi thử, FK/lịch sử/tồn, upload sai/quá cỡ, gọi URL/POST sai quyền và giao diện theo style | F05.02, F05.04 | MỚI |
+| F06.01 | Danh sách và biểu mẫu tài khoản | TaiKhoan.aspx/TaiKhoanSua.aspx, tìm/lọc/phân trang, xem danh tính/role/trạng thái; không hiển thị hash | Không | MỚI |
+| F06.02 | Thêm/sửa/phân quyền | Procedure/DAO tạo hash và cập nhật role/thông tin; duy nhất username, thu hồi ticket khi đổi quyền | F06.01 | MỚI |
+| F06.03 | Khóa/mở/xóa và admin cuối | Xóa thật account thử không có lịch sử hoặc khóa/lưu trữ theo điều kiện; luôn còn admin hoạt động kể cả đồng thời | F06.02 | MỚI |
+| F06.04 | Kiểm tra quản trị tài khoản | Staff POST trực tiếp bị chặn, không tự tăng quyền; hai admin thao tác đồng thời; ticket cũ bị thu hồi; ghi bằng chứng | F06.03 | MỚI |
+| F07.01 | Danh sách/chi tiết đơn quản trị | Tìm mã/tên/điện thoại, lọc ngày/trạng thái, phân trang; chi tiết dòng/snapshot/lịch sử/thu-hoàn | Không | MỚI |
+| F07.02 | CRUD đơn nháp và gửi xử lý | Tạo nháp, sửa dòng/địa chỉ, xóa nháp thử đủ điều kiện; gửi xử lý mới giữ tồn và bắt đầu hạn 24 giờ | F07.01 | MỚI |
+| F07.03 | Xác nhận và giao hàng | UI chuyển trạng thái đúng chuỗi, version còn hợp lệ; đơn quá hạn không xác nhận; gọi hợp đồng F04, không ghi tồn riêng | F07.02 | MỚI |
+| F07.04 | Hủy và lưu trữ đơn | Admin duyệt hủy; staff chỉ xử lý phần được duyệt; lý do/log, trả giữ một lần; không xóa vật lý đơn đã giao dịch | F07.03 | MỚI |
+| F07.05 | Giao diện thu/hoàn và nhận hàng hoàn | Admin ghi nhận tiền/duyệt hoàn; staff nhận hoàn sau duyệt; gọi F04.06, hiển thị tiền/tồn/lịch sử thống nhất | F07.03 | MỚI |
+| F07.06 | Kiểm tra đơn quản trị | Đủ CRUD nháp, quyền từng thao tác, giữ/xuất/hủy/hoàn không lặp, bản chụp đơn cũ còn nguyên; đối chiếu khách tra cứu | F07.04, F07.05 | MỚI |
+| F08.01 | Schema và truy vấn đánh giá | DANH_GIA và DAO/procedure; sao 1–5, nguồn/actor, FK khi có, chỉ bài duyệt tính số lượng/điểm trung bình | Không | MỚI |
+| F08.02 | Admin CRUD đánh giá | DanhGia.aspx/DanhGiaSua.aspx; đủ danh sách/thêm/sửa/xóa thử, tên/nội dung/nguồn/lý do chỉnh sửa, nhật ký | F08.01 | MỚI |
+| F08.03 | Duyệt/ẩn và tích hợp công khai | Staff duyệt/ẩn đúng quyền; cập nhật đánh giá ở chi tiết sản phẩm, điểm trung bình tính đúng; không tạo đăng ký khách | F08.02 | MỚI |
+| F08.04 | Kiểm tra đánh giá | Sao ngoài miền, nội dung XSS, bài chưa duyệt, ẩn/xóa/sửa và điểm công khai, quyền staff/admin; ghi bằng chứng | F08.03 | MỚI |
+| F09.01 | Trang liên hệ | LienHe.aspx, thông tin cửa hàng và tình trạng kênh tiếp nhận; chưa gửi email/lưu lời nhắn, không báo thành công giả | Không | MỚI |
+| F09.02 | Điều hướng và responsive hỗ trợ | Header/footer/menu, liên kết quay lại và trạng thái trống/lỗi nhất quán; đồng bộ link tài khoản khi F02 có | F09.01 | MỚI |
+| F10.01 | Dữ liệu demo tích hợp | Bộ 4/16/5/8/20, 16 bài duyệt phủ đủ hàng; 2 admin + 3 staff; trạng thái đơn/tồn/tiền nhất quán, seed chạy lại không reset | Không | MỚI |
+| F10.02 | Công cụ nạp mẫu và tài liệu chạy | Scripts + database/README + README IDE; connection local không secret; backup/restore DB và upload đã kiểm tra trên bản test | F10.01 | MỚI |
+| F10.03 | Cài và kiểm tra tác vụ hết hạn | Windows Task Scheduler gọi hợp đồng F04.05 mỗi phút; web không có truy cập vẫn xử lý, restart dọn tồn đọng, có hướng dẫn cài/gỡ | F10.02 | MỚI |
+| F10.04 | Nghiệm thu xuyên suốt | Đủ 13 dòng trình diễn, KT01–KT12 và ca bổ sung 24 giờ, CRUD 5 module, responsive 390/768/1366, bằng chứng thật | F10.01, F10.03 | MỚI |
+| F10.05 | Release và gói bàn giao cuối | Nhánh release theo kế hoạch, kiểm tra main-no-plans, source/SQL/asset/docs/checklist/giới hạn; chỉ merge main khi được giao phát hành | F10.04 | MỚI |
+
+## Kết quả AI phải trả sau mỗi mã
+
+```text
+Mã đã nhận:
+Phạm vi thực hiện:
+Nhánh / commit nền:
+Dependency đã đủ / còn thiếu:
+File và SQL/asset thay đổi:
+Kiểm tra đã chạy + kết quả:
+Kiểm tra chưa chạy:
+Commit / PR:
+Trạng thái thật:
+Lỗi còn lại và mã tiếp theo có thể nhận:
+```
+
+Khi cập nhật tiến độ, dùng bảng chuẩn này và mục 9 của kế hoạch trên `develop`. Không coi trạng thái trong bản ZIP cũ là trạng thái GitHub hiện tại; kiểm tra repo trước khi nhận việc. Không ghi “XONG” nếu chỉ mới tạo file hoặc chưa kiểm tra phần có ảnh hưởng dữ liệu/quyền.
+
+## Nhật ký tiến độ
+
+### P00 — nền source (01/12/2026)
+
+- Checkout `D:\DUAN\gemworld`, remote `TuyeenfPhamj/gemworld`; repo trống trước khi làm, không đụng PetDream.
+- Solution `GemWorld.sln` (Web Site net48, cổng 8089), `src/GemWorld.Web`, `DAO_CoSo`, `TaiNguyenTinh`, `BieuTuong`, `ThongTinCuaHang`, `Global.asax` map jQuery local.
+- NuGet restore bằng `nuget.exe restore src/GemWorld.Web/packages.config -PackagesDirectory packages`: đủ 6 package đúng phiên bản; 5 `.dll.refresh` trỏ đúng `packages/`.
+- `Site.master`, `Admin/Admin.master` (kiểu ArchitectUI, CSS tự viết), `Default.aspx`, `Admin/Default.aspx`; font WOFF2 + OFL, sprite Lucide + ISC.
+- `Web.config` đọc `ConnectionStrings.config` (ignore); bản mẫu `ConnectionStrings.example.config`; `scripts/setup-local.ps1`.
+- Build: `MSBuild GemWorld.sln /p:Configuration=Debug` → aspnet_compiler, 0 lỗi, 0 cảnh báo.
+- IIS Express `http://localhost:8089/`: `/` và `/Admin/Default.aspx` trả 200, font `font/woff2`, header bảo mật có mặt; xem ở 1366/768/390 px, menu mobile và sidebar quản trị đóng/mở hoạt động, console không lỗi.
+- Chưa làm: bật branch protection/required check `main-no-plans` (cần `gh auth login` của chủ repo). Khu `/Admin` chưa có xác thực — thuộc F02.

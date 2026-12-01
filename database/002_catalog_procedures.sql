@@ -15,10 +15,10 @@ BEGIN
     SET NOCOUNT ON;
     SELECT d.Id, d.Ma, d.Ten, d.MoTa,
         (SELECT COUNT(*) FROM dbo.SAN_PHAM s WHERE s.DanhMucId = d.Id AND s.TrangThai = 'hien_thi') AS SoSanPham,
-        anh.DuongDan AS AnhDaiDien
+        anh.Id AS AnhDaiDienId, anh.MaBam AS AnhDaiDienMaBam
     FROM dbo.DANH_MUC d
     OUTER APPLY (
-        SELECT TOP (1) a.DuongDan
+        SELECT TOP (1) a.Id, a.MaBam
         FROM dbo.SAN_PHAM s
         INNER JOIN dbo.ANH_SAN_PHAM a ON a.SanPhamId = s.Id AND a.LaAnhChinh = 1
         WHERE s.DanhMucId = d.Id AND s.TrangThai = 'hien_thi'
@@ -80,13 +80,13 @@ BEGIN
     SELECT s.Id, s.Ma, s.Ten, s.LoaiHang, s.ChatLieu, s.Carat, s.HinhDang, s.Gia,
         s.TonVatLy - s.SoLuongGiu AS CoTheBan, s.QuanLyRiengLe, s.NoiBat, s.NgayTao,
         d.Ma AS DanhMucMa, d.Ten AS TenDanhMuc, l.Ten AS TenLoaiDa,
-        anh.DuongDan AS AnhChinh, anh.MoTaAnh
+        anh.Id AS AnhId, anh.MaBam AS AnhMaBam, anh.MoTaAnh
     INTO #KetQua
     FROM dbo.SAN_PHAM s
     INNER JOIN dbo.DANH_MUC d ON d.Id = s.DanhMucId
     LEFT JOIN dbo.LOAI_DA l ON l.Id = s.LoaiDaId
     OUTER APPLY (
-        SELECT TOP (1) a.DuongDan, a.MoTaAnh FROM dbo.ANH_SAN_PHAM a
+        SELECT TOP (1) a.Id, a.MaBam, a.MoTaAnh FROM dbo.ANH_SAN_PHAM a
         WHERE a.SanPhamId = s.Id ORDER BY a.LaAnhChinh DESC, a.ThuTu, a.Id
     ) anh
     WHERE s.TrangThai = 'hien_thi' AND d.HoatDong = 1
@@ -143,7 +143,7 @@ BEGIN
     LEFT JOIN dbo.LOAI_DA l ON l.Id = s.LoaiDaId
     WHERE s.Id = @Id;
 
-    SELECT a.Id, a.DuongDan, a.MoTaAnh, a.ThuTu, a.LaAnhChinh
+    SELECT a.Id, a.MaBam, a.Rong, a.Cao, a.MoTaAnh, a.ThuTu, a.LaAnhChinh
     FROM dbo.ANH_SAN_PHAM a
     WHERE a.SanPhamId = @Id
     ORDER BY a.LaAnhChinh DESC, a.ThuTu, a.Id;
@@ -151,15 +151,29 @@ BEGIN
     SELECT TOP (4) s.Id, s.Ma, s.Ten, s.LoaiHang, s.ChatLieu, s.Carat, s.HinhDang, s.Gia,
         s.TonVatLy - s.SoLuongGiu AS CoTheBan, s.QuanLyRiengLe, s.NoiBat,
         d.Ma AS DanhMucMa, d.Ten AS TenDanhMuc, l.Ten AS TenLoaiDa,
-        anh.DuongDan AS AnhChinh, anh.MoTaAnh
+        anh.Id AS AnhId, anh.MaBam AS AnhMaBam, anh.MoTaAnh
     FROM dbo.SAN_PHAM s
     INNER JOIN dbo.DANH_MUC d ON d.Id = s.DanhMucId
     LEFT JOIN dbo.LOAI_DA l ON l.Id = s.LoaiDaId
     OUTER APPLY (
-        SELECT TOP (1) a.DuongDan, a.MoTaAnh FROM dbo.ANH_SAN_PHAM a
+        SELECT TOP (1) a.Id, a.MaBam, a.MoTaAnh FROM dbo.ANH_SAN_PHAM a
         WHERE a.SanPhamId = s.Id ORDER BY a.LaAnhChinh DESC, a.ThuTu, a.Id
     ) anh
     WHERE @Id IS NOT NULL AND s.DanhMucId = @DanhMucId AND s.Id <> @Id AND s.TrangThai = 'hien_thi'
     ORDER BY CASE WHEN s.TonVatLy - s.SoLuongGiu > 0 THEN 0 ELSE 1 END, s.NoiBat DESC, s.Id;
+END;
+GO
+
+-- Nội dung một ảnh cho trang khách: chỉ ảnh của sản phẩm đang hiển thị trong danh mục đang hoạt động.
+CREATE OR ALTER PROCEDURE dbo.sp_AnhSanPham_DocCongKhai
+    @Id int
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SELECT a.NoiDung, a.KieuNoiDung, a.MaBam
+    FROM dbo.ANH_SAN_PHAM a
+    INNER JOIN dbo.SAN_PHAM s ON s.Id = a.SanPhamId
+    INNER JOIN dbo.DANH_MUC d ON d.Id = s.DanhMucId
+    WHERE a.Id = @Id AND s.TrangThai = 'hien_thi' AND d.HoatDong = 1;
 END;
 GO

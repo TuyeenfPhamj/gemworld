@@ -46,6 +46,27 @@ public class DAO_SAN_PHAM : DAO_CoSo
             new SqlParameter("@KichThuocTrang", SqlDbType.Int) { Value = soLuong }).Tables[1];
     }
 
+    /// <summary>Nội dung một ảnh của sản phẩm đang hiển thị; null nếu không có hoặc sản phẩm không công khai.</summary>
+    public AnhNhiPhan DocAnhCongKhai(int id)
+    {
+        using (SqlConnection ketNoi = TaoKetNoi())
+        using (SqlCommand lenh = TaoLenh(ketNoi, "dbo.sp_AnhSanPham_DocCongKhai"))
+        {
+            lenh.Parameters.Add(new SqlParameter("@Id", SqlDbType.Int) { Value = id });
+            ketNoi.Open();
+            using (SqlDataReader doc = lenh.ExecuteReader(CommandBehavior.SingleRow))
+            {
+                if (!doc.Read()) return null;
+                return new AnhNhiPhan
+                {
+                    NoiDung = (byte[])doc["NoiDung"],
+                    KieuNoiDung = (string)doc["KieuNoiDung"],
+                    MaBam = ((string)doc["MaBam"]).Trim()
+                };
+            }
+        }
+    }
+
     /// <summary>
     /// Chi tiết theo mã. Tables[0]: sản phẩm (rỗng nếu không tồn tại hoặc không hiển thị),
     /// Tables[1]: ảnh, Tables[2]: sản phẩm liên quan.
@@ -55,4 +76,12 @@ public class DAO_SAN_PHAM : DAO_CoSo
         return DocDuLieu("dbo.sp_SanPham_ChiTiet",
             new SqlParameter("@Ma", SqlDbType.VarChar, 30) { Value = ma });
     }
+}
+
+/// <summary>Nội dung ảnh đọc từ database.</summary>
+public class AnhNhiPhan
+{
+    public byte[] NoiDung { get; set; }
+    public string KieuNoiDung { get; set; }
+    public string MaBam { get; set; }
 }

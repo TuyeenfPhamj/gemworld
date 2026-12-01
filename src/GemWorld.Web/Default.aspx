@@ -41,7 +41,7 @@
                     <ItemTemplate>
                         <li>
                             <a class="category-card" href="<%#: HienThiSanPham.UrlDanhMuc(Eval("Ma")) %>">
-                                <span class="category-media"><img src="<%#: HienThiSanPham.UrlAnh(Eval("AnhDaiDien")) %>" alt="" width="600" height="600" loading="lazy" decoding="async" /></span>
+                                <span class="category-media"><img src="<%#: HienThiSanPham.UrlAnh(Eval("AnhDaiDienId"), Eval("AnhDaiDienMaBam")) %>" alt="" width="600" height="600" loading="lazy" decoding="async" /></span>
                                 <span class="category-name"><%#: Eval("Ten") %></span>
                                 <span class="category-count"><%# Eval("SoSanPham") %> mẫu</span>
                             </a>

@@ -603,12 +603,13 @@ p { margin: 0 0 16px; }
 .category-media {
     display: block;
     overflow: hidden;
-    aspect-ratio: 4 / 5;
+    aspect-ratio: 1;
     margin-bottom: 14px;
     background: #f6f4ef;
     border-radius: var(--radius-card);
 }
-.category-media img { width: 100%; height: 100%; object-fit: cover; transition: transform 400ms var(--ease); }
+/* Ảnh đã chuẩn hóa vuông, sản phẩm ở giữa: hiển thị trọn ảnh để món hàng luôn nằm chính giữa ô. */
+.category-media img { width: 100%; height: 100%; object-fit: contain; object-position: center; transition: transform 400ms var(--ease); }
 .category-card:hover .category-media img { transform: scale(1.04); }
 .category-name { display: block; font-family: var(--font-serif); font-size: 22px; line-height: 1.3; }
 .category-count { color: var(--gw-muted); font-size: 14px; }
@@ -636,7 +637,7 @@ p { margin: 0 0 16px; }
     background: #f6f4ef;
     border-radius: var(--radius-card);
 }
-.product-media img { width: 100%; height: 100%; object-fit: contain; transition: transform 400ms var(--ease); }
+.product-media img { width: 100%; height: 100%; object-fit: contain; object-position: center; transition: transform 400ms var(--ease); }
 .product-link:hover .product-media img { transform: scale(1.03); }
 
 .stock {

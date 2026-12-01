@@ -58,11 +58,11 @@ Trạng thái ban đầu: **MỚI** = chưa bắt đầu; **XONG** = có bằng 
 | F01.04 | Trang chủ và Bảng giá | Default.aspx, SanPham.aspx và control thẻ; SQL thật, theme mục 5.4, tìm/lọc/sort/phân trang và empty state dùng được | F01.02, F01.03 | XONG |
 | F01.05 | Chi tiết sản phẩm | Gallery, thông số đúng loại, giá/tồn, hàng liên quan; hết hàng vẫn xem được; hàng ẩn trả đúng lỗi; điểm nối đánh giá dành cho F08 | F01.02, F01.03 | XONG |
 | F01.06 | Kiểm tra catalog và ghi bằng chứng | Build, bộ lọc sai/rỗng/ID sai/SQL lỗi, dữ liệu không nhân khi nạp lại, responsive 390/768/1366; docs kiểm chứng | F01.04, F01.05 | XONG |
-| F02.01 | Schema tài khoản và nhật ký nền | TAI_KHOAN admin/staff, username chuẩn hóa duy nhất, hash, phiên bản xác thực và NHAT_KY_HE_THONG | Không | MỚI |
-| F02.02 | Đăng nhập quản trị | `Admin/DangNhap.aspx` (đường dẫn riêng, trang khách không liên kết tới); login bằng username, BCrypt Enhanced, Forms Authentication, timeout và giới hạn thử; thông báo lỗi chung | F02.01 | MỚI |
-| F02.03 | Guard, principal và CSRF dùng chung | Kiểm tra quyền server trong pipeline/trang; token thao tác ghi; công bố API dùng chung; checkout khách vẫn ẩn danh | F02.02 | MỚI |
-| F02.04 | Hồ sơ, mật khẩu và đăng xuất | `Admin/HoSo.aspx`, `Admin/DoiMatKhau.aspx`, `Admin/DangXuat.aspx`; chỉ sửa hồ sơ bản thân; đổi mật khẩu tăng phiên bản; logout POST; phiên cũ mất hiệu lực | F02.03 | MỚI |
-| F02.05 | Kiểm tra xác thực/phân quyền | Sai mật khẩu, khóa/hết phiên, CSRF sai, truy cập URL/POST vượt quyền và hồi quy khách ẩn danh; ghi bằng chứng | F02.04 | MỚI |
+| F02.01 | Schema tài khoản và nhật ký nền | TAI_KHOAN admin/staff, username chuẩn hóa duy nhất, hash, phiên bản xác thực và NHAT_KY_HE_THONG | Không | XONG |
+| F02.02 | Đăng nhập quản trị | `Admin/DangNhap.aspx` (đường dẫn riêng, trang khách không liên kết tới); login bằng username, BCrypt Enhanced, Forms Authentication, timeout và giới hạn thử; thông báo lỗi chung | F02.01 | XONG |
+| F02.03 | Guard, principal và CSRF dùng chung | Kiểm tra quyền server trong pipeline/trang; token thao tác ghi; công bố API dùng chung; checkout khách vẫn ẩn danh | F02.02 | XONG |
+| F02.04 | Hồ sơ, mật khẩu và đăng xuất | `Admin/HoSo.aspx`, `Admin/DoiMatKhau.aspx`, `Admin/DangXuat.aspx`; chỉ sửa hồ sơ bản thân; đổi mật khẩu tăng phiên bản; logout POST; phiên cũ mất hiệu lực | F02.03 | XONG |
+| F02.05 | Kiểm tra xác thực/phân quyền | Sai mật khẩu, khóa/hết phiên, CSRF sai, truy cập URL/POST vượt quyền và hồi quy khách ẩn danh; ghi bằng chứng | F02.04 | XONG |
 | F03.01 | Lõi giỏ Session | ID → số lượng; thêm/cộng/tăng/giảm/xóa; giới hạn món riêng lẻ bằng 1; giỏ không giữ tồn | Không | MỚI |
 | F03.02 | Đọc giá/tồn giỏ từ SQL | Procedure 022 và DAO/helper đọc danh sách XML, trả thông tin hiện tại; không tin giá từ client | F03.01 | MỚI |
 | F03.03 | Giao diện Giỏ hàng | GioHang.aspx, dòng hàng và tổng tạm tính; đổi lượng/xóa/giỏ rỗng/giá đổi/hết hàng; nối tới checkout | F03.02 | MỚI |
@@ -142,3 +142,13 @@ Khi cập nhật tiến độ, dùng bảng chuẩn này và mục 9 của kế 
 - Bằng chứng: `docs/catalog-verification.md` (build, seed chạy lại, ràng buộc, 400/404/503, responsive 1366/768/390).
 - Điểm nối: nút Thêm vào giỏ (`pnl_mua`) chờ F03; đánh giá (`ph_danhgia`) chờ F08. Tạm thời trang chi tiết có nút gọi đặt hàng.
 - Khác kế hoạch: bảng giá 12 sản phẩm/trang thay vì 10 để lưới 4/3/2 cột không lẻ dòng.
+
+### F02 — xác thực và phân quyền (01/12/2026, nhánh `features/accounts-auth`)
+
+- SQL: `004_accounts_schema.sql` (TAI_KHOAN, NHAT_KY_HE_THONG, QUYEN, VAI_TRO_QUYEN + ma trận mặc định), `005_accounts_procedures.sql`.
+- C#: `XacThucTaiKhoan`, `PhanQuyen` (đọc ma trận từ SQL), `GioiHanDangNhap`, `TrangCoCsrf`, `TrangQuanTri`, `DAO_TAI_KHOAN`; guard trong `Global.asax.cs`; `Admin/Web.config`.
+- Trang: `Admin/DangNhap.aspx`, `Admin/DangXuat.aspx` (POST), `Admin/HoSo.aspx`, `Admin/DoiMatKhau.aspx`, `Admin/Loi.aspx`, `Loi.aspx`.
+- Công cụ: `scripts/tao-tai-khoan.ps1` (BCrypt đúng thư viện website).
+- Bằng chứng: `docs/auth-verification.md`, 49/49 ca HTTP tự động đạt.
+- API cho module sau: `TrangQuanTri.YeuCauQuyen("ma.quyen")`, `PhanQuyen.Co(nguoiDung, "ma.quyen")`, `TrangCoCsrf.LayToken/TokenHopLe` cho biểu mẫu HTML thường; mã quyền trong bảng `QUYEN`.
+- Collation database cố định `Vietnamese_100_CI_AS` trong 001 (máy phát triển có collation server Japanese_CI_AS).

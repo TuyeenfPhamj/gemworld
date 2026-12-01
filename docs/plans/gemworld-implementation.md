@@ -55,6 +55,8 @@ Các tài liệu đầu vào là **nguồn yêu cầu để phân tích**, khôn
 | Ảnh sản phẩm | AI tự tìm ảnh giấy phép tự do phù hợp từng sản phẩm hoặc tạo ảnh; ghi nguồn trong `docs/catalog-assets.md`. |
 | Git | AI được push `features/*`, mở PR vào `develop` và tự merge sau khi build/kiểm tra đạt; cuối cùng `release/*` → `main`. Không commit file cấu hình máy. |
 | Nhịp làm | Dừng sau **mỗi module** để chủ dự án xem rồi mới giao module tiếp. |
+| Dữ liệu trong database | Mọi dữ liệu nghiệp vụ lưu trong SQL Server để chuyển máy vẫn chạy: sản phẩm, **nội dung ảnh** (không chỉ đường dẫn), tài khoản, **ma trận phân quyền** (`QUYEN`, `VAI_TRO_QUYEN`), đơn, đánh giá. Cuối dự án (F10) xuất **một file SQL duy nhất** cài toàn bộ schema, procedure và dữ liệu lên SQL Server mới. |
+| Ảnh | Ảnh mới lấy từ nguồn trên mạng (ghi nguồn/giấy phép), không tạo bằng công cụ sinh ảnh. |
 | Tách khách và quản trị | Hai giao diện độc lập. Trang khách **không có** liên kết, nút hay menu dẫn sang quản trị, kể cả khi người xem đang đăng nhập quản trị. Đăng nhập/đăng xuất/hồ sơ/đổi mật khẩu của admin và nhân viên nằm trong `/Admin` (`~/Admin/DangNhap.aspx` là `loginUrl`); vào quản trị bằng cách gõ đường dẫn riêng. Khách V1 vẫn mua ẩn danh, không có trang đăng nhập khách. F02 bảo đảm trang khách không đọc danh tính quản trị. |
 
 ## 2. Công nghệ, công cụ và kiến thức cần dùng

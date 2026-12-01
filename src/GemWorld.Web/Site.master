@@ -65,10 +65,9 @@
         <nav id="menu-chinh" class="main-nav" aria-label="Danh mục sản phẩm">
             <div class="container">
                 <ul>
-                    <li><a href="<%= ResolveUrl("~/SanPham.aspx?danhmuc=nhan") %>">Nhẫn</a></li>
-                    <li><a href="<%= ResolveUrl("~/SanPham.aspx?danhmuc=day-chuyen") %>">Dây chuyền</a></li>
-                    <li><a href="<%= ResolveUrl("~/SanPham.aspx?danhmuc=bong-tai") %>">Bông tai</a></li>
-                    <li><a href="<%= ResolveUrl("~/SanPham.aspx?danhmuc=da-roi") %>">Đá rời</a></li>
+                    <% foreach (var dm in MenuDanhMuc.Lay()) { %>
+                    <li><a href="<%: HienThiSanPham.UrlDanhMuc(dm.Key) %>"<%= Request.QueryString["danhmuc"] == dm.Key ? " aria-current=\"page\"" : "" %>><%: dm.Value %></a></li>
+                    <% } %>
                     <li class="nav-secondary"><a href="<%= ResolveUrl("~/SanPham.aspx") %>"<%= DangXem("SanPham.aspx") %>>Bảng giá</a></li>
                     <li><a href="<%= ResolveUrl("~/LienHe.aspx") %>"<%= DangXem("LienHe.aspx") %>>Liên hệ</a></li>
                 </ul>
@@ -99,10 +98,9 @@
                     <h2 id="ft-muasam">Mua sắm</h2>
                     <ul>
                         <li><a href="<%= ResolveUrl("~/SanPham.aspx") %>">Bảng giá sản phẩm</a></li>
-                        <li><a href="<%= ResolveUrl("~/SanPham.aspx?danhmuc=nhan") %>">Nhẫn</a></li>
-                        <li><a href="<%= ResolveUrl("~/SanPham.aspx?danhmuc=day-chuyen") %>">Dây chuyền</a></li>
-                        <li><a href="<%= ResolveUrl("~/SanPham.aspx?danhmuc=bong-tai") %>">Bông tai</a></li>
-                        <li><a href="<%= ResolveUrl("~/SanPham.aspx?danhmuc=da-roi") %>">Đá rời</a></li>
+                        <% foreach (var dm in MenuDanhMuc.Lay()) { %>
+                        <li><a href="<%: HienThiSanPham.UrlDanhMuc(dm.Key) %>"><%: dm.Value %></a></li>
+                        <% } %>
                     </ul>
                 </nav>
                 <nav aria-labelledby="ft-hotro">

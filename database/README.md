@@ -25,6 +25,7 @@ Sau khi chạy 004–005, tạo tài khoản quản trị đầu tiên bằng `s
 | `003_catalog_seed.sql` | 4 danh mục, 7 loại đá, 16 sản phẩm |
 | `027_catalog_images.sql` | Nội dung ảnh sản phẩm (4 ảnh mỗi sản phẩm, JPEG 1200 × 1200), tạo tự động từ `anh-san-pham/` |
 | `004_accounts_schema.sql` | `TAI_KHOAN`, `NHAT_KY_HE_THONG`, ma trận quyền `QUYEN` + `VAI_TRO_QUYEN` (dữ liệu quyền mặc định) |
+| `022_session_cart_procedures.sql` | Đọc giá, tồn bán, trạng thái của sản phẩm trong giỏ (XML); giỏ nằm trong Session, không có bảng riêng |
 | `005_accounts_procedures.sql` | Đăng nhập, danh tính, hồ sơ, đổi mật khẩu, tạo tài khoản, đọc ma trận quyền, ghi nhật ký |
 
 ## Thứ tự chạy

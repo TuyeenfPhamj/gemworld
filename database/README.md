@@ -28,13 +28,14 @@ Sau khi chạy 004–005, tạo tài khoản quản trị đầu tiên bằng `s
 | `022_session_cart_procedures.sql` | Đọc giá, tồn bán, trạng thái của sản phẩm trong giỏ (XML); giỏ nằm trong Session, không có bảng riêng |
 | `005_accounts_procedures.sql` | Đăng nhập, danh tính, hồ sơ, đổi mật khẩu, tạo tài khoản, đọc ma trận quyền, ghi nhật ký |
 | `010_admin_catalog_procedures.sql` | Nới `SAN_PHAM.MoTa` lên `nvarchar(4000)` cho database cũ; đọc/lưu mô tả sản phẩm soạn bằng FreeTextBox (kiểm tra `RowVersion`, ghi nhật ký). Chạy sau 005 |
+| `028_store_info.sql` | `THONG_TIN_CUA_HANG` (một dòng): địa chỉ, điện thoại, giờ mở cửa và các kênh Email/Zalo/Facebook/bản đồ; kênh để `NULL` thì website không hiển thị. Chạy lại không ghi đè thông tin đã sửa |
 
 ## Thứ tự chạy
 
 Số file thể hiện module sở hữu, không phải thứ tự sắp xếp theo tên. Thứ tự đúng khi đủ module:
 
 ```text
-001 → 002 → 003 → 027 → 004 → 005 → 022 → 007 → 023 → 025 → 008 → 026 → 009 → 011 → 010 → 013 → 016 → 017 → 019 → 020 → 021 → 024 → demo
+001 → 002 → 003 → 027 → 028 → 004 → 005 → 022 → 007 → 023 → 025 → 008 → 026 → 009 → 011 → 010 → 013 → 016 → 017 → 019 → 020 → 021 → 024 → demo
 ```
 
 Chỉ chạy các file đang có trong thư mục; bảng trên được cập nhật cùng pull request thêm script mới.

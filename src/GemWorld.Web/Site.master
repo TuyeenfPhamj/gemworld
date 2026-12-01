@@ -1,0 +1,136 @@
+<%@ Master Language="C#" %>
+<script runat="server">
+    protected void Page_Load(object sender, EventArgs e)
+    {
+        // Gắn phiên bản theo thời điểm sửa tệp để trình duyệt không giữ CSS/JS cũ.
+        css_fonts.Href = TaiNguyenTinh.Url("~/Content/fonts.css");
+        css_site.Href = TaiNguyenTinh.Url("~/Content/site.css");
+    }
+
+    /// <summary>Đánh dấu mục menu của trang đang xem (aria-current).</summary>
+    protected string DangXem(string trang)
+    {
+        string duongDan = Request.AppRelativeCurrentExecutionFilePath;
+        return string.Equals(duongDan, "~/" + trang, StringComparison.OrdinalIgnoreCase) ? " aria-current=\"page\"" : "";
+    }
+</script>
+<!DOCTYPE html>
+<html lang="vi">
+<head runat="server">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#102A43" />
+    <title>GemWorld — Trang sức và đá quý</title>
+    <link rel="icon" type="image/svg+xml" href="<%= TaiNguyenTinh.Url("~/Images/brand/mark.svg") %>" />
+    <link rel="preload" href="<%= ResolveUrl("~/Content/fonts/be-vietnam-pro-vietnamese-400-normal.woff2") %>" as="font" type="font/woff2" crossorigin="anonymous" />
+    <link id="css_fonts" href="~/Content/fonts.css" rel="stylesheet" runat="server" />
+    <link id="css_site" href="~/Content/site.css" rel="stylesheet" runat="server" />
+    <asp:ContentPlaceHolder ID="HeadContent" runat="server" />
+</head>
+<body>
+    <a class="skip-link" href="#noi-dung">Đến nội dung chính</a>
+
+    <div class="topbar">
+        <div class="container">
+            <p>Thanh toán khi nhận hàng<span class="topbar-extra">, phí giao <%= ThongTinCuaHang.PhiGiaoHang.ToString("#,##0") %>đ cho mọi đơn</span></p>
+            <p class="topbar-extra">Tư vấn: <a href="tel:<%= ThongTinCuaHang.DienThoaiLienKet %>"><%= ThongTinCuaHang.DienThoai %></a></p>
+        </div>
+    </div>
+
+    <header class="site-header">
+        <div class="container header-main">
+            <button type="button" class="menu-toggle" aria-expanded="false" aria-controls="menu-chinh" data-menu-toggle>
+                <%= BieuTuong.Svg("menu") %><span class="visually-hidden">Mở danh mục</span>
+            </button>
+
+            <a class="brand" href="<%= ResolveUrl("~/Default.aspx") %>" aria-label="GemWorld, về trang chủ">
+                <img class="brand-mark" src="<%= TaiNguyenTinh.Url("~/Images/brand/mark.svg") %>" alt="" width="34" height="34" />
+                <span><span class="brand-name">GemWorld</span><span class="brand-tagline">Trang sức và đá quý</span></span>
+            </a>
+
+            <form class="search" role="search" method="get" action="<%= ResolveUrl("~/SanPham.aspx") %>">
+                <label class="visually-hidden" for="tu-khoa">Tìm sản phẩm</label>
+                <input id="tu-khoa" name="q" type="search" maxlength="100" autocomplete="off"
+                       placeholder="Tìm theo tên hoặc mã sản phẩm" value="<%: Request.QueryString["q"] %>" />
+                <button type="submit"><%= BieuTuong.Svg("search") %><span class="visually-hidden">Tìm</span></button>
+            </form>
+
+            <nav class="header-actions" aria-label="Đơn hàng và giỏ hàng">
+                <a class="header-link" href="<%= ResolveUrl("~/TraCuuDonHang.aspx") %>"><%= BieuTuong.Svg("package-search") %><span class="label">Tra cứu đơn</span></a>
+                <a class="header-link" href="<%= ResolveUrl("~/GioHang.aspx") %>"><%= BieuTuong.Svg("shopping-bag") %><span class="label">Giỏ hàng</span>
+                    <asp:ContentPlaceHolder ID="CartBadge" runat="server" />
+                </a>
+            </nav>
+        </div>
+
+        <nav id="menu-chinh" class="main-nav" aria-label="Danh mục sản phẩm">
+            <div class="container">
+                <ul>
+                    <li><a href="<%= ResolveUrl("~/SanPham.aspx?danhmuc=nhan") %>">Nhẫn</a></li>
+                    <li><a href="<%= ResolveUrl("~/SanPham.aspx?danhmuc=day-chuyen") %>">Dây chuyền</a></li>
+                    <li><a href="<%= ResolveUrl("~/SanPham.aspx?danhmuc=bong-tai") %>">Bông tai</a></li>
+                    <li><a href="<%= ResolveUrl("~/SanPham.aspx?danhmuc=da-roi") %>">Đá rời</a></li>
+                    <li class="nav-secondary"><a href="<%= ResolveUrl("~/SanPham.aspx") %>"<%= DangXem("SanPham.aspx") %>>Bảng giá</a></li>
+                    <li><a href="<%= ResolveUrl("~/LienHe.aspx") %>"<%= DangXem("LienHe.aspx") %>>Liên hệ</a></li>
+                </ul>
+            </div>
+        </nav>
+    </header>
+
+    <form id="form_chinh" runat="server">
+        <asp:ScriptManager ID="script_chinh" runat="server" EnableCdn="false">
+            <Scripts><asp:ScriptReference Name="jquery" /></Scripts>
+        </asp:ScriptManager>
+        <main id="noi-dung">
+            <asp:ContentPlaceHolder ID="MainContent" runat="server" />
+        </main>
+    </form>
+
+    <footer class="site-footer">
+        <div class="container">
+            <div class="footer-grid">
+                <section class="footer-brand" aria-label="Về GemWorld">
+                    <a class="brand" href="<%= ResolveUrl("~/Default.aspx") %>">
+                        <img class="brand-mark" src="<%= TaiNguyenTinh.Url("~/Images/brand/mark-light.svg") %>" alt="" width="34" height="34" />
+                        <span><span class="brand-name">GemWorld</span><span class="brand-tagline">Trang sức và đá quý</span></span>
+                    </a>
+                    <p>Mỗi món đều ghi rõ chất liệu, loại đá và kích thước để bạn chọn đúng thứ mình cần trước khi đặt.</p>
+                </section>
+                <nav aria-labelledby="ft-muasam">
+                    <h2 id="ft-muasam">Mua sắm</h2>
+                    <ul>
+                        <li><a href="<%= ResolveUrl("~/SanPham.aspx") %>">Bảng giá sản phẩm</a></li>
+                        <li><a href="<%= ResolveUrl("~/SanPham.aspx?danhmuc=nhan") %>">Nhẫn</a></li>
+                        <li><a href="<%= ResolveUrl("~/SanPham.aspx?danhmuc=day-chuyen") %>">Dây chuyền</a></li>
+                        <li><a href="<%= ResolveUrl("~/SanPham.aspx?danhmuc=bong-tai") %>">Bông tai</a></li>
+                        <li><a href="<%= ResolveUrl("~/SanPham.aspx?danhmuc=da-roi") %>">Đá rời</a></li>
+                    </ul>
+                </nav>
+                <nav aria-labelledby="ft-hotro">
+                    <h2 id="ft-hotro">Hỗ trợ</h2>
+                    <ul>
+                        <li><a href="<%= ResolveUrl("~/TraCuuDonHang.aspx") %>">Tra cứu đơn hàng</a></li>
+                        <li><a href="<%= ResolveUrl("~/GioHang.aspx") %>">Giỏ hàng</a></li>
+                        <li><a href="<%= ResolveUrl("~/LienHe.aspx") %>">Liên hệ cửa hàng</a></li>
+                    </ul>
+                </nav>
+                <section aria-labelledby="ft-cuahang">
+                    <h2 id="ft-cuahang">Cửa hàng</h2>
+                    <ul class="footer-contact">
+                        <li><%= BieuTuong.Svg("map-pin") %><span><%= ThongTinCuaHang.DiaChi %></span></li>
+                        <li><%= BieuTuong.Svg("phone") %><a href="tel:<%= ThongTinCuaHang.DienThoaiLienKet %>"><%= ThongTinCuaHang.DienThoai %></a></li>
+                        <li><%= BieuTuong.Svg("clock") %><span><%= ThongTinCuaHang.GioMoCua %></span></li>
+                        <li><%= BieuTuong.Svg("mail") %><a href="mailto:<%= ThongTinCuaHang.Email %>"><%= ThongTinCuaHang.Email %></a></li>
+                    </ul>
+                </section>
+            </div>
+            <div class="footer-bottom">
+                <small>© <%= DateTime.Now.Year %> GemWorld</small>
+                <small>Thanh toán khi nhận hàng trên toàn quốc</small>
+            </div>
+        </div>
+    </footer>
+
+    <script src="<%= TaiNguyenTinh.Url("~/Scripts/site.js") %>" defer></script>
+</body>
+</html>

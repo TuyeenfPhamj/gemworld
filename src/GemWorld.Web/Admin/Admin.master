@@ -1,0 +1,135 @@
+<%@ Master Language="C#" %>
+<script runat="server">
+    protected void Page_Load(object sender, EventArgs e)
+    {
+        css_fonts.Href = TaiNguyenTinh.Url("~/Content/fonts.css");
+        css_admin.Href = TaiNguyenTinh.Url("~/Content/admin.css");
+    }
+
+    /// <summary>aria-current cho mục menu ứng với trang đang mở (so theo tiền tố tên trang).</summary>
+    protected string DangXem(params string[] tienTo)
+    {
+        string trang = System.IO.Path.GetFileNameWithoutExtension(Request.AppRelativeCurrentExecutionFilePath);
+        foreach (string t in tienTo)
+        {
+            if (trang.StartsWith(t, StringComparison.OrdinalIgnoreCase))
+                return " aria-current=\"page\"";
+        }
+        return "";
+    }
+
+    protected bool DaDangNhap
+    {
+        get { return Context.User != null && Context.User.Identity.IsAuthenticated; }
+    }
+
+    protected bool LaAdmin
+    {
+        get { return DaDangNhap && Context.User.IsInRole("admin"); }
+    }
+
+    protected string TenHienThi
+    {
+        get { return DaDangNhap ? Context.User.Identity.Name : ""; }
+    }
+
+    protected string ChuCaiDau
+    {
+        get
+        {
+            string ten = TenHienThi.Trim();
+            return ten.Length == 0 ? "?" : ten.Substring(ten.LastIndexOf(' ') + 1, 1).ToUpperInvariant();
+        }
+    }
+</script>
+<!DOCTYPE html>
+<html lang="vi">
+<head runat="server">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Quản trị GemWorld</title>
+    <link rel="icon" type="image/svg+xml" href="<%= TaiNguyenTinh.Url("~/Images/brand/mark.svg") %>" />
+    <link id="css_fonts" href="~/Content/fonts.css" rel="stylesheet" runat="server" />
+    <link id="css_admin" href="~/Content/admin.css" rel="stylesheet" runat="server" />
+    <asp:ContentPlaceHolder ID="HeadContent" runat="server" />
+</head>
+<body class="admin">
+    <script>try { if (localStorage.getItem("gw.sidebar") === "collapsed" && window.innerWidth >= 992) document.body.classList.add("sidebar-collapsed"); } catch (e) { }</script>
+    <a class="admin-skip" href="#admin-main">Đến nội dung chính</a>
+
+    <header class="app-header">
+        <div class="app-header__logo">
+            <a class="app-logo" href="<%= ResolveUrl("~/Admin/Default.aspx") %>" aria-label="GemWorld, trang tổng quan quản trị">
+                <img src="<%= TaiNguyenTinh.Url("~/Images/brand/mark.svg") %>" alt="" width="28" height="28" />
+                <span><strong>GemWorld</strong><small>Quản trị cửa hàng</small></span>
+            </a>
+            <button type="button" class="hamburger" aria-expanded="true" aria-controls="sidebar" data-sidebar-toggle>
+                <%= BieuTuong.Svg("menu") %><span class="visually-hidden">Thu gọn hoặc mở menu</span>
+            </button>
+        </div>
+        <div class="app-header__content">
+            <form class="header-search" role="search" method="get" action="<%= ResolveUrl("~/Admin/DonHang.aspx") %>">
+                <%= BieuTuong.Svg("search") %>
+                <label class="visually-hidden" for="tim-don">Tìm đơn hàng</label>
+                <input id="tim-don" name="q" type="search" maxlength="60" placeholder="Tìm đơn theo mã, tên, điện thoại" />
+            </form>
+            <div class="header-right">
+                <a class="header-store" href="<%= ResolveUrl("~/Default.aspx") %>" target="_blank" rel="noopener"><%= BieuTuong.Svg("store") %><span class="label">Xem cửa hàng</span></a>
+                <% if (DaDangNhap) { %>
+                <div class="widget-user">
+                    <span class="avatar" aria-hidden="true"><%: ChuCaiDau %></span>
+                    <span class="who"><strong><%: TenHienThi %></strong><span><%= LaAdmin ? "Quản trị viên" : "Nhân viên" %></span></span>
+                </div>
+                <% } %>
+            </div>
+        </div>
+    </header>
+
+    <aside id="sidebar" class="app-sidebar" aria-label="Menu quản trị">
+        <nav class="app-sidebar__inner">
+            <p class="app-sidebar__heading">Tổng quan</p>
+            <ul class="vertical-nav">
+                <li><a href="<%= ResolveUrl("~/Admin/Default.aspx") %>"<%= DangXem("Default") %>><%= BieuTuong.Svg("layout-dashboard") %><span class="label">Bảng điều khiển</span></a></li>
+            </ul>
+            <p class="app-sidebar__heading">Bán hàng</p>
+            <ul class="vertical-nav">
+                <li><a href="<%= ResolveUrl("~/Admin/DonHang.aspx") %>"<%= DangXem("DonHang", "TaoDonHang", "ChiTietDonHang") %>><%= BieuTuong.Svg("clipboard-list") %><span class="label">Đơn hàng</span></a></li>
+                <li><a href="<%= ResolveUrl("~/Admin/DanhGia.aspx") %>"<%= DangXem("DanhGia") %>><%= BieuTuong.Svg("star") %><span class="label">Đánh giá</span></a></li>
+            </ul>
+            <p class="app-sidebar__heading">Sản phẩm</p>
+            <ul class="vertical-nav">
+                <li><a href="<%= ResolveUrl("~/Admin/SanPham.aspx") %>"<%= DangXem("SanPham") %>><%= BieuTuong.Svg("gem") %><span class="label">Sản phẩm</span></a></li>
+                <li><a href="<%= ResolveUrl("~/Admin/DanhMuc.aspx") %>"<%= DangXem("DanhMuc") %>><%= BieuTuong.Svg("tags") %><span class="label">Danh mục</span></a></li>
+            </ul>
+            <p class="app-sidebar__heading">Hệ thống</p>
+            <ul class="vertical-nav">
+                <% if (LaAdmin || !DaDangNhap) { %>
+                <li><a href="<%= ResolveUrl("~/Admin/TaiKhoan.aspx") %>"<%= DangXem("TaiKhoan") %>><%= BieuTuong.Svg("users") %><span class="label">Tài khoản</span></a></li>
+                <% } else { %>
+                <li><span class="is-locked" title="Chỉ quản trị viên được quản lý tài khoản"><%= BieuTuong.Svg("users") %><span class="label">Tài khoản</span><%= BieuTuong.Svg("lock", "lock") %></span></li>
+                <% } %>
+                <li><a href="<%= ResolveUrl("~/DoiMatKhau.aspx") %>"><%= BieuTuong.Svg("key-round") %><span class="label">Đổi mật khẩu</span></a></li>
+            </ul>
+        </nav>
+    </aside>
+    <div class="sidebar-backdrop" data-sidebar-close></div>
+
+    <div class="app-main">
+        <form id="form_quantri" runat="server">
+            <asp:ScriptManager ID="script_quantri" runat="server" EnableCdn="false">
+                <Scripts><asp:ScriptReference Name="jquery" /></Scripts>
+            </asp:ScriptManager>
+            <main id="admin-main" class="app-main__inner">
+                <asp:ContentPlaceHolder ID="AdminContent" runat="server" />
+            </main>
+        </form>
+        <footer class="app-footer">
+            <span>© <%= DateTime.Now.Year %> GemWorld</span>
+            <span>Phiên bản 1.0</span>
+        </footer>
+    </div>
+
+    <script src="<%= TaiNguyenTinh.Url("~/Scripts/admin.js") %>" defer></script>
+</body>
+</html>

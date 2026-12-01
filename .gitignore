@@ -1,0 +1,39 @@
+# IDE, công cụ và kết quả build
+.vs/
+.vscode/
+.claude/
+.codex/
+*.suo
+*.user
+*.userosscache
+.artifacts/
+src/GemWorld.Web/obj/
+
+# Package NuGet được restore, không commit DLL
+packages/
+src/GemWorld.Web/Bin/*
+!src/GemWorld.Web/Bin/*.dll.refresh
+
+# Cấu hình máy cá nhân: chỉ commit bản *.example.config
+src/GemWorld.Web/ConnectionStrings.config
+src/GemWorld.Web/AppSettings.local.config
+scripts/*.local.ps1
+scripts/*.local.json
+*.local.config
+.env
+.env.*
+*.pfx
+*.publishsettings
+appsettings.*.json
+
+# Dữ liệu runtime: ảnh tải lên, database, sao lưu, log
+src/GemWorld.Web/App_Data/*
+!src/GemWorld.Web/App_Data/.gitkeep
+*.mdf
+*.ldf
+*.bak
+*.log
+
+# Kế hoạch phát triển chỉ theo dõi trên develop (git add -f).
+# Ignore không chặn merge; main được bảo vệ bằng check main-no-plans.
+/docs/plans/

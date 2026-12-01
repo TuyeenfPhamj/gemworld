@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480" role="img" aria-labelledby="t">
+<title id="t">Viên sapphire giác cắt tròn nhìn từ trên xuống</title>
+<defs><radialGradient id="tb" cx="38%" cy="32%" r="80%"><stop offset="0" stop-color="#8db4ea"/><stop offset=".55" stop-color="#2c67b5"/><stop offset="1" stop-color="#143866"/></radialGradient>
+<radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset=".7" stop-color="#1e5aa8" stop-opacity="0"/><stop offset="1" stop-color="#1e5aa8" stop-opacity=".14"/></radialGradient></defs>
+<circle cx="240" cy="240" r="228" fill="url(#glow)"/>
+<circle cx="240" cy="240" r="218" fill="none" stroke="#b79a63" stroke-width="1.2"/>
+<g stroke="#dfeaf8" stroke-opacity=".45" stroke-width="1" stroke-linejoin="round">
+<polygon points="274.6,156.6 343.9,136.1 323.4,205.4" fill="#4a6c9a"/>
+<polygon points="274.6,156.6 240.0,93.0 320.4,46.0 343.9,136.1" fill="#4d6f9e"/>
+<polygon points="323.4,205.4 387.0,240.0 323.4,274.6" fill="#274369"/>
+<polygon points="323.4,205.4 343.9,136.1 434.0,159.6 387.0,240.0" fill="#274368"/>
+<polygon points="323.4,274.6 343.9,343.9 274.6,323.4" fill="#193254"/>
+<polygon points="323.4,274.6 387.0,240.0 434.0,320.4 343.9,343.9" fill="#0c2442"/>
+<polygon points="274.6,323.4 240.0,387.0 205.4,323.4" fill="#274369"/>
+<polygon points="274.6,323.4 343.9,343.9 320.4,434.0 240.0,387.0" fill="#0c2442"/>
+<polygon points="205.4,323.4 136.1,343.9 156.6,274.6" fill="#4a6c9a"/>
+<polygon points="205.4,323.4 240.0,387.0 159.6,434.0 136.1,343.9" fill="#274368"/>
+<polygon points="156.6,274.6 93.0,240.0 156.6,205.4" fill="#6d94cc"/>
+<polygon points="156.6,274.6 136.1,343.9 46.0,320.4 93.0,240.0" fill="#4d6f9e"/>
+<polygon points="156.6,205.4 136.1,136.1 205.4,156.6" fill="#7ca5e1"/>
+<polygon points="156.6,205.4 93.0,240.0 46.0,159.6 136.1,136.1" fill="#688ec4"/>
+<polygon points="205.4,156.6 240.0,93.0 274.6,156.6" fill="#6d94cc"/>
+<polygon points="205.4,156.6 136.1,136.1 159.6,46.0 240.0,93.0" fill="#688ec4"/>
+<polygon points="240.0,93.0 159.6,46.0 240.0,30.0" fill="#6b92c9"/>
+<polygon points="240.0,93.0 240.0,30.0 320.4,46.0" fill="#4f71a1"/>
+<polygon points="343.9,136.1 320.4,46.0 388.5,91.5" fill="#4c6d9c"/>
+<polygon points="343.9,136.1 388.5,91.5 434.0,159.6" fill="#2a466c"/>
+<polygon points="387.0,240.0 434.0,159.6 450.0,240.0" fill="#274267"/>
+<polygon points="387.0,240.0 450.0,240.0 434.0,320.4" fill="#0b2240"/>
+<polygon points="343.9,343.9 434.0,320.4 388.5,388.5" fill="#122a4a"/>
+<polygon points="343.9,343.9 388.5,388.5 320.4,434.0" fill="#0b2240"/>
+<polygon points="240.0,387.0 320.4,434.0 240.0,450.0" fill="#193354"/>
+<polygon points="240.0,387.0 240.0,450.0 159.6,434.0" fill="#173052"/>
+<polygon points="136.1,343.9 159.6,434.0 91.5,388.5" fill="#395781"/>
+<polygon points="136.1,343.9 91.5,388.5 46.0,320.4" fill="#3c5c87"/>
+<polygon points="93.0,240.0 46.0,320.4 30.0,240.0" fill="#5e82b6"/>
+<polygon points="93.0,240.0 30.0,240.0 46.0,159.6" fill="#5c80b4"/>
+<polygon points="136.1,136.1 46.0,159.6 91.5,91.5" fill="#729ad4"/>
+<polygon points="136.1,136.1 91.5,91.5 159.6,46.0" fill="#6389bf"/>
+<polygon points="274.6,156.6 323.4,205.4 323.4,274.6 274.6,323.4 205.4,323.4 156.6,274.6 156.6,205.4 205.4,156.6" fill="url(#tb)"/>
+</g>
+</svg>

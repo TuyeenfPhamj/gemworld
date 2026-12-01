@@ -1,0 +1,28 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{E24C65DC-7377-472B-9ABA-BC803B73C61A}") = "GemWorld.Web", "src\GemWorld.Web\", "{76CE75D3-2CE8-4D01-9C51-1BBBB9537F21}"
+	ProjectSection(WebsiteProperties) = preProject
+		UseIISExpress = "true"
+		TargetFrameworkMoniker = ".NETFramework,Version%3Dv4.8"
+		Debug.AspNetCompiler.VirtualPath = "/GemWorld"
+		Debug.AspNetCompiler.PhysicalPath = "src\GemWorld.Web\"
+		Debug.AspNetCompiler.TargetPath = ".artifacts\precompiled\"
+		Debug.AspNetCompiler.Updateable = "true"
+		Debug.AspNetCompiler.ForceOverwrite = "true"
+		Debug.AspNetCompiler.FixedNames = "false"
+		Debug.AspNetCompiler.Debug = "True"
+		VWDPort = "8089"
+		SlnRelativePath = "src\GemWorld.Web\"
+	EndProjectSection
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{76CE75D3-2CE8-4D01-9C51-1BBBB9537F21}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{76CE75D3-2CE8-4D01-9C51-1BBBB9537F21}.Debug|Any CPU.Build.0 = Debug|Any CPU
+	EndGlobalSection
+EndGlobal

@@ -8,10 +8,11 @@ Yêu cầu: Python 3.10+, `sqlcmd`, website chạy tại `http://localhost:8089`
 python tests/http/kiem-tra-xac-thuc.py scripts/tai-khoan-thu.local.json
 python tests/http/kiem-tra-gio-hang.py
 python tests/http/kiem-tra-thu-vien.py scripts/tai-khoan-thu.local.json
+python tests/http/kiem-tra-lien-he.py
 powershell -ExecutionPolicy Bypass -File tests/unit/kiem-tra-html-an-toan.ps1
 ```
 
-`kiem-tra-thu-vien.py` (v1.1, BS01–BS03) soạn mô tả bằng FreeTextBox qua HTTP, thử HTML độc hại, sai quyền, thiếu CSRF, form cũ (RowVersion), rồi trả lại mô tả và quyền `sanpham.sua` của nhân viên; script khởi động lại website vài lần để xóa bộ đệm quyền. `kiem-tra-html-an-toan.ps1` kiểm tra bộ lọc HTML không cần website.
+`kiem-tra-thu-vien.py` (v1.1, BS01–BS03) soạn mô tả bằng FreeTextBox qua HTTP, thử HTML độc hại, sai quyền, thiếu CSRF, form cũ (RowVersion), rồi trả lại mô tả và quyền `sanpham.sua` của nhân viên; script khởi động lại website vài lần để xóa bộ đệm quyền. `kiem-tra-html-an-toan.ps1` kiểm tra bộ lọc HTML không cần website. `kiem-tra-lien-he.py` (F09) tạm sửa rồi xóa dòng `THONG_TIN_CUA_HANG` để thử kênh liên hệ và trường hợp thiếu thông tin, sau đó trả lại như cũ.
 
 `scripts/tai-khoan-thu.local.json` (Git bỏ qua) chứa tài khoản thử `quanly` (admin) và `nhanvien` (staff):
 

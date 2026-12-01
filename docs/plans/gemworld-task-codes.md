@@ -50,7 +50,7 @@ Trạng thái ban đầu: **MỚI** = chưa bắt đầu; **XONG** = có bằng 
 | P00.02 | Chuẩn bị checkout GemWorld | Checkout riêng, đúng remote, kiểm tra trạng thái/nhánh, không đụng repo PetDream; giữ mọi thay đổi mới nếu repo đã có người làm | P00.01 | XONG |
 | P00.03 | Dựng solution và dependency | GemWorld.sln dạng Web Site net48, src/GemWorld.Web, DAO_CoSo, packages.config, NuGet.Config, DLL refresh; đường dẫn tương đối đúng | P00.02 | XONG |
 | P00.04 | Tạo khung trang khách/quản trị | Site.master, Admin.master, Default.aspx và CSS khung theo sapphire; chưa giả lập chức năng nghiệp vụ | P00.03 | XONG |
-| P00.05 | Cấu hình và quản lý Git | Config mẫu không có bí mật, ignore, main/develop, plan chỉ develop, main-no-plans; commit docs/source tách, README theo nhánh không hỏng link | P00.03, P00.04 | ĐANG LÀM: chờ đăng nhập gh để bật bảo vệ nhánh/required check |
+| P00.05 | Cấu hình và quản lý Git | Config mẫu không có bí mật, ignore, main/develop, plan chỉ develop, main-no-plans; commit docs/source tách, README theo nhánh không hỏng link | P00.03, P00.04 | XONG (giới hạn: repo Private gói Free không bật được branch protection) |
 | P00.06 | Kiểm chứng khung | Restore/Build GemWorld và mở trang khung IIS Express; hướng dẫn máy khác, kết quả thật và giới hạn ghi rõ | P00.05 | XONG |
 | F01.01 | Schema catalog | DANH_MUC, LOAI_DA, SAN_PHAM, ANH_SAN_PHAM; kiểu tiền/tồn/thông số, FK/UNIQUE/CHECK và migration chạy lại an toàn | Không | MỚI |
 | F01.02 | Procedure đọc và DAO sản phẩm | Đọc danh mục/danh sách/chi tiết qua ADO.NET; tìm tên/mã, lọc danh mục/đá/giá, sort, phân trang, tham số có kiểu | F01.01 | MỚI |
@@ -129,4 +129,6 @@ Khi cập nhật tiến độ, dùng bảng chuẩn này và mục 9 của kế 
 - `Web.config` đọc `ConnectionStrings.config` (ignore); bản mẫu `ConnectionStrings.example.config`; `scripts/setup-local.ps1`.
 - Build: `MSBuild GemWorld.sln /p:Configuration=Debug` → aspnet_compiler, 0 lỗi, 0 cảnh báo.
 - IIS Express `http://localhost:8089/`: `/` và `/Admin/Default.aspx` trả 200, font `font/woff2`, header bảo mật có mặt; xem ở 1366/768/390 px, menu mobile và sidebar quản trị đóng/mở hoạt động, console không lỗi.
-- Chưa làm: bật branch protection/required check `main-no-plans` (cần `gh auth login` của chủ repo). Khu `/Admin` chưa có xác thực — thuộc F02.
+- Nhánh mặc định đổi sang `develop`. Bật branch protection/required check cho `main` bị GitHub từ chối (HTTP 403: repo Private cần GitHub Pro). Workflow `main-no-plans` vẫn chạy trên PR/push vào `main` nhưng không bắt buộc; khi release phải tự kiểm tra check này xanh trước khi merge.
+- PR #1 (merge `de9f729`): đăng nhập/hồ sơ/đổi mật khẩu quản trị chuyển vào `/Admin`, trang khách không liên kết sang quản trị; thông tin cửa hàng Hạ Long, Quảng Ninh, 0962 392 723.
+- Khu `/Admin` chưa có xác thực — thuộc F02.

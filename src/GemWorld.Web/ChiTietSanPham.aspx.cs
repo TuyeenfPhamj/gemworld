@@ -242,7 +242,7 @@ public partial class ChiTietSanPham : TrangCoCsrf
     private void LoiDuLieu(Exception ex)
     {
         Trace.Warn("Catalog", "Không đọc được chi tiết sản phẩm.", ex);
-        BaoLoi(503, "Trang sản phẩm tạm thời chưa mở được", "Hệ thống đang bận, bạn vui lòng tải lại trang sau ít phút hoặc gọi " + ThongTinCuaHang.DienThoai + ".");
+        BaoLoi(503, "Trang sản phẩm tạm thời chưa mở được", "Hệ thống đang bận, bạn vui lòng tải lại trang sau ít phút" + ThongTinCuaHang.HoacGoi + ".");
     }
 
     private void BaoLoi(int ma, string tieuDe, string thongBao)

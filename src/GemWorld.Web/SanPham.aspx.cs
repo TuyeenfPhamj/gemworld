@@ -196,7 +196,7 @@ public partial class BangGia : Page
     private void LoiDuLieu(Exception ex)
     {
         Trace.Warn("Catalog", "Không đọc được bảng giá.", ex);
-        BaoLoi(503, "Bảng giá tạm thời chưa mở được", "Hệ thống đang bận, bạn vui lòng tải lại trang sau ít phút hoặc gọi " + ThongTinCuaHang.DienThoai + " để được báo giá.");
+        BaoLoi(503, "Bảng giá tạm thời chưa mở được", "Hệ thống đang bận, bạn vui lòng tải lại trang sau ít phút" + ThongTinCuaHang.HoacGoi + ".");
     }
 
     private void BaoLoi(int ma, string tieuDe, string thongBao)

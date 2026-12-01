@@ -9,7 +9,11 @@
                 <p class="hero-lead">Nhẫn, dây chuyền, bông tai và đá rời được chọn kỹ từng món. Chất liệu, loại đá và kích thước ghi rõ trên mỗi sản phẩm, giá niêm yết công khai.</p>
                 <div class="hero-actions">
                     <a class="btn btn-primary" href="<%= ResolveUrl("~/SanPham.aspx") %>">Khám phá sản phẩm</a>
+                    <% if (DieuHuong.CoTraCuuDon) { %>
                     <a class="btn-link" href="<%= ResolveUrl("~/TraCuuDonHang.aspx") %>">Tra cứu đơn đã đặt</a>
+                    <% } else { %>
+                    <a class="btn-link" href="<%= ResolveUrl("~/LienHe.aspx") %>">Liên hệ cửa hàng</a>
+                    <% } %>
                 </div>
             </div>
             <figure class="hero-visual">
@@ -64,7 +68,7 @@
     </asp:PlaceHolder>
 
     <asp:Panel ID="pnl_loi" runat="server" Visible="false" CssClass="container">
-        <p class="notice notice-wait" role="status">Danh sách sản phẩm tạm thời chưa tải được. Bạn vui lòng tải lại trang sau ít phút hoặc gọi <%= ThongTinCuaHang.DienThoai %>.</p>
+        <p class="notice notice-wait" role="status">Danh sách sản phẩm tạm thời chưa tải được. Bạn vui lòng tải lại trang sau ít phút<%: ThongTinCuaHang.HoacGoi %>.</p>
     </asp:Panel>
 
     <section class="section" aria-labelledby="story-title">
@@ -76,7 +80,7 @@
                     <li><strong>Thông số minh bạch</strong><span>Chất liệu, hàm lượng, carat và kích cỡ ghi trên từng món.</span></li>
                     <li><strong>Giá chốt khi đặt</strong><span>Giá trên đơn giữ nguyên dù bảng giá thay đổi sau đó.</span></li>
                     <li><strong>Giữ hàng 24 giờ</strong><span>Đơn mới được giữ hàng trong lúc chờ cửa hàng xác nhận.</span></li>
-                    <li><strong>Tư vấn trước khi mua</strong><span>Gọi <%= ThongTinCuaHang.DienThoai %> để được tư vấn chọn size, chọn đá.</span></li>
+                    <li><strong>Tư vấn trước khi mua</strong><span><a href="<%= ResolveUrl("~/LienHe.aspx") %>">Gọi hoặc ghé cửa hàng</a> để được tư vấn chọn size, chọn đá.</span></li>
                 </ul>
             </div>
         </div>

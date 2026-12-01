@@ -33,7 +33,9 @@
     <div class="topbar">
         <div class="container">
             <p>Thanh toán khi nhận hàng<span class="topbar-extra">, phí giao <%= ThongTinCuaHang.PhiGiaoHang.ToString("#,##0") %>đ cho mọi đơn</span></p>
-            <p class="topbar-extra">Tư vấn: <a href="tel:<%= ThongTinCuaHang.DienThoaiLienKet %>"><%= ThongTinCuaHang.DienThoai %></a></p>
+            <% if (ThongTinCuaHang.DienThoai.Length > 0) { %>
+            <p class="topbar-extra">Tư vấn: <a href="tel:<%: ThongTinCuaHang.DienThoaiLienKet %>"><%: ThongTinCuaHang.DienThoai %></a></p>
+            <% } %>
         </div>
     </div>
 
@@ -56,8 +58,10 @@
             </form>
 
             <nav class="header-actions" aria-label="Đơn hàng và giỏ hàng">
-                <a class="header-link" href="<%= ResolveUrl("~/TraCuuDonHang.aspx") %>"><%= BieuTuong.Svg("package-search") %><span class="label">Tra cứu đơn</span></a>
-                <% int soTrongGio = GioHangPhien.TongSoLuong(Session); %>
+                <% if (DieuHuong.CoTraCuuDon) { %>
+                <a class="header-link" href="<%= ResolveUrl("~/TraCuuDonHang.aspx") %>"<%= DangXem("TraCuuDonHang.aspx") %>><%= BieuTuong.Svg("package-search") %><span class="label">Tra cứu đơn</span></a>
+                <% } %>
+                <% int soTrongGio = GioHangPhien.TongSoLuong(Context.Session); %>
                 <a class="header-link" href="<%= ResolveUrl("~/GioHang.aspx") %>"<%= DangXem("GioHang.aspx") %>><%= BieuTuong.Svg("shopping-bag") %><span class="label">Giỏ hàng</span><% if (soTrongGio > 0) { %><span class="cart-count" aria-label="<%= soTrongGio %> sản phẩm trong giỏ"><%= soTrongGio %></span><% } %></a>
             </nav>
         </div>
@@ -70,6 +74,9 @@
                     <% } %>
                     <li class="nav-secondary"><a href="<%= ResolveUrl("~/SanPham.aspx") %>"<%= DangXem("SanPham.aspx") %>>Bảng giá</a></li>
                     <li><a href="<%= ResolveUrl("~/LienHe.aspx") %>"<%= DangXem("LienHe.aspx") %>>Liên hệ</a></li>
+                    <% if (ThongTinCuaHang.DienThoai.Length > 0) { %>
+                    <li class="nav-call"><a href="tel:<%: ThongTinCuaHang.DienThoaiLienKet %>"><%= BieuTuong.Svg("phone") %>Gọi cửa hàng <%: ThongTinCuaHang.DienThoai %></a></li>
+                    <% } %>
                 </ul>
             </div>
         </nav>
@@ -106,7 +113,9 @@
                 <nav aria-labelledby="ft-hotro">
                     <h2 id="ft-hotro">Hỗ trợ</h2>
                     <ul>
+                        <% if (DieuHuong.CoTraCuuDon) { %>
                         <li><a href="<%= ResolveUrl("~/TraCuuDonHang.aspx") %>">Tra cứu đơn hàng</a></li>
+                        <% } %>
                         <li><a href="<%= ResolveUrl("~/GioHang.aspx") %>">Giỏ hàng</a></li>
                         <li><a href="<%= ResolveUrl("~/LienHe.aspx") %>">Liên hệ cửa hàng</a></li>
                     </ul>
@@ -114,10 +123,11 @@
                 <section aria-labelledby="ft-cuahang">
                     <h2 id="ft-cuahang">Cửa hàng</h2>
                     <ul class="footer-contact">
-                        <li><%= BieuTuong.Svg("map-pin") %><span><%= ThongTinCuaHang.DiaChi %></span></li>
-                        <li><%= BieuTuong.Svg("phone") %><a href="tel:<%= ThongTinCuaHang.DienThoaiLienKet %>"><%= ThongTinCuaHang.DienThoai %></a></li>
-                        <li><%= BieuTuong.Svg("clock") %><span><%= ThongTinCuaHang.GioMoCua %></span></li>
-                        <li><%= BieuTuong.Svg("mail") %><a href="mailto:<%= ThongTinCuaHang.Email %>"><%= ThongTinCuaHang.Email %></a></li>
+                        <% if (ThongTinCuaHang.DiaChi.Length > 0) { %><li><%= BieuTuong.Svg("map-pin") %><span><%: ThongTinCuaHang.DiaChi %></span></li><% } %>
+                        <% if (ThongTinCuaHang.DienThoai.Length > 0) { %><li><%= BieuTuong.Svg("phone") %><a href="tel:<%: ThongTinCuaHang.DienThoaiLienKet %>"><%: ThongTinCuaHang.DienThoai %></a></li><% } %>
+                        <% if (ThongTinCuaHang.GioMoCua.Length > 0) { %><li><%= BieuTuong.Svg("clock") %><span><%: ThongTinCuaHang.GioMoCua %></span></li><% } %>
+                        <% if (ThongTinCuaHang.Email.Length > 0) { %><li><%= BieuTuong.Svg("mail") %><a href="mailto:<%: ThongTinCuaHang.Email %>"><%: ThongTinCuaHang.Email %></a></li><% } %>
+                        <% if (ThongTinCuaHang.Zalo.Length > 0) { %><li><%= BieuTuong.Svg("message-circle") %><a href="<%: ThongTinCuaHang.ZaloUrl %>" rel="noopener" target="_blank">Nhắn Zalo</a></li><% } %>
                     </ul>
                 </section>
             </div>

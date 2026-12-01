@@ -105,6 +105,8 @@ public partial class UngDung : HttpApplication
         if (!PhanQuyen.DuocMoTrang(nguoiDung, trang))
         {
             Response.StatusCode = 403;
+            // Giữ trang báo lỗi của khu quản trị, không để IIS thay bằng trang 403 mặc định (httpErrors errorMode="Custom").
+            Response.TrySkipIisCustomErrors = true;
             Context.Items["GemWorld.ThongBaoLoi"] = "Tài khoản của bạn không có quyền mở trang này.";
             Context.RewritePath("~/Admin/Loi.aspx", false);
         }

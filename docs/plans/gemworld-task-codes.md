@@ -93,8 +93,8 @@ Trạng thái ban đầu: **MỚI** = chưa bắt đầu; **XONG** = có bằng 
 | F08.02 | Admin CRUD đánh giá | DanhGia.aspx/DanhGiaSua.aspx; đủ danh sách/thêm/sửa/xóa thử, tên/nội dung/nguồn/lý do chỉnh sửa, nhật ký | F08.01 | MỚI |
 | F08.03 | Duyệt/ẩn và tích hợp công khai | Staff duyệt/ẩn đúng quyền; cập nhật đánh giá ở chi tiết sản phẩm, điểm trung bình tính đúng; không tạo đăng ký khách | F08.02 | MỚI |
 | F08.04 | Kiểm tra đánh giá | Sao ngoài miền, nội dung XSS, bài chưa duyệt, ẩn/xóa/sửa và điểm công khai, quyền staff/admin; ghi bằng chứng | F08.03 | MỚI |
-| F09.01 | Trang liên hệ | LienHe.aspx, thông tin cửa hàng và tình trạng kênh tiếp nhận; chưa gửi email/lưu lời nhắn, không báo thành công giả | Không | MỚI |
-| F09.02 | Điều hướng và responsive hỗ trợ | Header/footer/menu, liên kết quay lại và trạng thái trống/lỗi nhất quán; đồng bộ link tài khoản khi F02 có | F09.01 | MỚI |
+| F09.01 | Trang liên hệ | LienHe.aspx, thông tin cửa hàng và tình trạng kênh tiếp nhận; chưa gửi email/lưu lời nhắn, không báo thành công giả | Không | XONG |
+| F09.02 | Điều hướng và responsive hỗ trợ | Header/footer/menu, liên kết quay lại và trạng thái trống/lỗi nhất quán; đồng bộ link tài khoản khi F02 có | F09.01 | XONG |
 | F10.01 | Dữ liệu demo tích hợp | Bộ 4/16/5/8/20, 16 bài duyệt phủ đủ hàng; 2 admin + 3 staff; trạng thái đơn/tồn/tiền nhất quán, seed chạy lại không reset | Không | MỚI |
 | F10.02 | Công cụ nạp mẫu và tài liệu chạy | Scripts + database/README + README IDE; connection local không secret; backup/restore DB và upload đã kiểm tra trên bản test; **v1.1:** xuất một file SQL schema + toàn bộ dữ liệu; `nap-csdl.cmd` đọc `ConnectionStrings.config`, không DROP DB có sẵn, dừng khi lỗi | F10.01 | MỚI |
 | F10.03 | Cài và kiểm tra tác vụ hết hạn | Windows Task Scheduler gọi hợp đồng F04.05 mỗi phút; web không có truy cập vẫn xử lý, restart dọn tồn đọng, có hướng dẫn cài/gỡ | F10.02 | MỚI |
@@ -193,3 +193,11 @@ Khi cập nhật tiến độ, dùng bảng chuẩn này và mục 9 của kế 
 - Request validation: chỉ control soạn thảo tắt; HTML ở ô khác trả 400.
 - Bằng chứng: `tests/http/kiem-tra-thu-vien.py` 35/35 (BS01–BS03), `tests/unit/kiem-tra-html-an-toan.ps1` 28/28; hồi quy F02 49/49, F03 31/31.
 - `GiaoDich` chưa có nghiệp vụ dùng (sẽ dùng ở F04/F05 khi có đơn hàng).
+
+### F09 Liên hệ và điều hướng (02/12/2026, nhánh `features/contact-form`)
+
+- `LienHe.aspx`: địa chỉ, điện thoại, giờ mở cửa, kênh liên hệ đọc từ `THONG_TIN_CUA_HANG` (`database/028_store_info.sql`, chạy sau 027); kênh `NULL` không hiển thị. Không có biểu mẫu, ghi rõ website chưa nhận lời nhắn (không báo thành công giả).
+- `ThongTinCuaHang` đọc SQL qua `DAO_CUA_HANG` (lưu đệm 5 phút, giữ bản gần nhất khi DB lỗi, không bịa số); phí giao vẫn là hằng số nghiệp vụ.
+- Điều hướng: `DieuHuong` chỉ hiện Tra cứu đơn/Đặt hàng khi trang F04 có; giỏ có nút gọi đặt hàng trước F04; menu điện thoại có mục gọi; trang lỗi thống nhất (IIS `httpErrors` cho 404 tĩnh, thêm nút về trang chủ/bảng giá/liên hệ). Phía khách không có tài khoản nên không có link tài khoản (khu quản trị tách riêng theo yêu cầu chủ dự án).
+- Sửa kèm: trang 404 `.aspx` bị cắt cụt do `Page.Session` (đổi sang `Context.Session`); trang 403 quản trị và 503 đăng nhập đặt `TrySkipIisCustomErrors`.
+- Bằng chứng: `docs/contact-verification.md`; `tests/http/kiem-tra-lien-he.py` 51/51; hồi quy F02 49/49, F03 31/31 (cập nhật điều kiện nút đặt hàng), v1.1 35/35, bộ lọc HTML 28/28.

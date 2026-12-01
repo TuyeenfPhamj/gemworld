@@ -55,3 +55,13 @@ Xem ở 1366, 768 và 390 px: không tràn ngang (`scrollWidth` bằng chiều r
 | Trang chủ, bảng giá, chi tiết | Ảnh tải từ database; ô danh mục và thẻ sản phẩm vuông, ảnh hiển thị trọn, sản phẩm nằm giữa; trang chi tiết có 4 ảnh nhỏ và đổi ảnh lớn đúng |
 | Responsive 1366 / 390 px | Không tràn ngang, ảnh đều |
 | Hồi quy xác thực F02 | 49/49 ca vẫn đạt |
+
+## Bổ sung dữ liệu (02/12/2026)
+
+| Kiểm tra | Kết quả |
+| --- | --- |
+| Chạy 001 → 002 → 003 → 027 trên database đang có | 6 danh mục (Nhẫn 10, Nhẫn cưới 8, Dây chuyền 8, Bông tai 10, Lắc tay 16, Đá rời 8), 60 sản phẩm, 237 ảnh; mỗi sản phẩm 3–6 ảnh; không sản phẩm nào thiếu ảnh; dữ liệu cũ, tài khoản và giỏ không bị ảnh hưởng |
+| Bảng giá | Tất cả 60 sản phẩm, 5 trang; lọc `nhan-cuoi` 8, `lac-tay` 16 (2 trang), loại đá `tanzanite` 1; tìm “lac tay” (không dấu) 16 |
+| Chi tiết | GW-C007 6 ảnh, GW-L010 4 ảnh, GW-R007 3 ảnh, đổi ảnh đúng |
+| Menu | Menu đầu trang và footer đọc danh mục từ database (đệm 5 phút), hiện đủ 6 danh mục; lưới danh mục trang chủ 3 cột |
+| Hồi quy | Giỏ hàng 31/31, xác thực 49/49 |

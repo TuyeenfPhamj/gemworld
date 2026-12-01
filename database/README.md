@@ -10,6 +10,10 @@ sqlcmd -S localhost -E -C -f 65001 -b -i database\002_catalog_procedures.sql
 sqlcmd -S localhost -E -C -f 65001 -b -i database\003_catalog_seed.sql
 ```
 
+Database được tạo với collation `Vietnamese_100_CI_AS` cố định, không phụ thuộc collation mặc định của SQL Server trên từng máy.
+
+Sau khi chạy 004–005, tạo tài khoản quản trị đầu tiên bằng `scripts/tao-tai-khoan.ps1` (xem `docs/auth-verification.md`).
+
 `-E` đăng nhập Windows; dùng SQL Authentication thì thay bằng `-U <user> -P <mật khẩu>` (không lưu mật khẩu vào file trong repo). Script đã tự bật `QUOTED_IDENTIFIER` và `ANSI_NULLS` cần cho index có điều kiện.
 
 ## Các file hiện có
@@ -19,6 +23,8 @@ sqlcmd -S localhost -E -C -f 65001 -b -i database\003_catalog_seed.sql
 | `001_catalog_schema.sql` | Tạo database nếu chưa có; bảng `DANH_MUC`, `LOAI_DA`, `SAN_PHAM`, `ANH_SAN_PHAM` và ràng buộc giá, tồn, lượng giữ, hàng độc bản |
 | `002_catalog_procedures.sql` | `sp_DanhMuc_DanhSachCongKhai`, `sp_LoaiDa_DanhSachCongKhai`, `sp_SanPham_DanhSach`, `sp_SanPham_ChiTiet` |
 | `003_catalog_seed.sql` | 4 danh mục, 7 loại đá, 16 sản phẩm, 32 ảnh |
+| `004_accounts_schema.sql` | `TAI_KHOAN`, `NHAT_KY_HE_THONG`, ma trận quyền `QUYEN` + `VAI_TRO_QUYEN` (dữ liệu quyền mặc định) |
+| `005_accounts_procedures.sql` | Đăng nhập, danh tính, hồ sơ, đổi mật khẩu, tạo tài khoản, đọc ma trận quyền, ghi nhật ký |
 
 ## Thứ tự chạy
 

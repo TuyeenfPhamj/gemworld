@@ -6,9 +6,9 @@ public static class ThongTinCuaHang
 {
     public const string Ten = "GemWorld";
     public const string MoTaNgan = "Trang sức và đá quý";
-    public const string DiaChi = "68 Nguyễn Huệ, phường Sài Gòn, TP. Hồ Chí Minh";
-    public const string DienThoai = "028 3822 6868";
-    public const string DienThoaiLienKet = "+842838226868";
+    public const string DiaChi = "Hạ Long, Quảng Ninh";
+    public const string DienThoai = "0962 392 723";
+    public const string DienThoaiLienKet = "+84962392723";
     public const string Email = "cskh@gemworld.vn";
     public const string GioMoCua = "9:00 – 21:00, thứ Hai đến Chủ nhật";
 

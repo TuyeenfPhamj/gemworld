@@ -63,10 +63,10 @@ Trạng thái ban đầu: **MỚI** = chưa bắt đầu; **XONG** = có bằng 
 | F02.03 | Guard, principal và CSRF dùng chung | Kiểm tra quyền server trong pipeline/trang; token thao tác ghi; công bố API dùng chung; checkout khách vẫn ẩn danh | F02.02 | XONG |
 | F02.04 | Hồ sơ, mật khẩu và đăng xuất | `Admin/HoSo.aspx`, `Admin/DoiMatKhau.aspx`, `Admin/DangXuat.aspx`; chỉ sửa hồ sơ bản thân; đổi mật khẩu tăng phiên bản; logout POST; phiên cũ mất hiệu lực | F02.03 | XONG |
 | F02.05 | Kiểm tra xác thực/phân quyền | Sai mật khẩu, khóa/hết phiên, CSRF sai, truy cập URL/POST vượt quyền và hồi quy khách ẩn danh; ghi bằng chứng | F02.04 | XONG |
-| F03.01 | Lõi giỏ Session | ID → số lượng; thêm/cộng/tăng/giảm/xóa; giới hạn món riêng lẻ bằng 1; giỏ không giữ tồn | Không | MỚI |
-| F03.02 | Đọc giá/tồn giỏ từ SQL | Procedure 022 và DAO/helper đọc danh sách XML, trả thông tin hiện tại; không tin giá từ client | F03.01 | MỚI |
-| F03.03 | Giao diện Giỏ hàng | GioHang.aspx, dòng hàng và tổng tạm tính; đổi lượng/xóa/giỏ rỗng/giá đổi/hết hàng; nối tới checkout | F03.02 | MỚI |
-| F03.04 | Tích hợp CSRF và kiểm tra giỏ | Dùng CSRF F02, giữ giỏ qua refresh trong phiên, nhập lượng sai bị chặn; minh bạch Session hết hạn | F03.03, F02.03 | MỚI |
+| F03.01 | Lõi giỏ Session | ID → số lượng; thêm/cộng/tăng/giảm/xóa; giới hạn món riêng lẻ bằng 1; giỏ không giữ tồn | Không | XONG |
+| F03.02 | Đọc giá/tồn giỏ từ SQL | Procedure 022 và DAO/helper đọc danh sách XML, trả thông tin hiện tại; không tin giá từ client | F03.01 | XONG |
+| F03.03 | Giao diện Giỏ hàng | GioHang.aspx, dòng hàng và tổng tạm tính; đổi lượng/xóa/giỏ rỗng/giá đổi/hết hàng; nối tới checkout | F03.02 | XONG |
+| F03.04 | Tích hợp CSRF và kiểm tra giỏ | Dùng CSRF F02, giữ giỏ qua refresh trong phiên, nhập lượng sai bị chặn; minh bạch Session hết hạn | F03.03, F02.03 | XONG |
 | F04.01 | Schema đơn và giao dịch | DON_HANG/chi tiết/lịch sử, snapshot, khóa tra cứu hash, chống lặp, deadline UTC, sổ tồn và cấu trúc thu/hoàn/hoàn hàng | Không | MỚI |
 | F04.02 | Transaction tạo đơn COD | Procedure/DAO tạo đơn ẩn danh, chốt giá/phí, kiểm tra tồn, giữ mọi dòng nguyên khối và idempotency; lỗi thì rollback | F04.01 | MỚI |
 | F04.03 | Checkout và tra cứu khách | DatHang.aspx và TraCuuDonHang.aspx; form nhận hàng, xác nhận giá/phí, liên kết khóa riêng/nút sao chép; không bắt đăng nhập, không lộ đơn khác | F04.02 | MỚI |
@@ -160,3 +160,13 @@ Khi cập nhật tiến độ, dùng bảng chuẩn này và mục 9 của kế 
 - `AnhSanPham.ashx` phục vụ ảnh sản phẩm đang hiển thị, ETag + cache theo phiên bản; bỏ thư mục `Images/products`.
 - Nguồn ảnh: đã thử nguồn mạng có giấy phép (Openverse) nhưng không đủ 3–8 góc đồng đều cho cùng một món; ảnh tạo bằng Codex theo quy tắc dự phòng của chủ dự án (`docs/catalog-assets.md`).
 - F05 (upload ảnh) phải ghi vào cùng bảng, không lưu tệp trong `App_Data/Uploads`; F10 gộp toàn bộ SQL kể cả ảnh vào một file cài đặt.
+
+### F03 — giỏ hàng Session (02/12/2026, nhánh `features/session-cart`)
+
+- SQL: `022_session_cart_procedures.sql` (`sp_GioHang_Doc` nhận XML, `sp_GioHang_SanPhamTheoMa`).
+- C#: `GioHangPhien` (Session: Id, số lượng, giá đã xem), `GioHangHienTai` (ghép giá/tồn/trạng thái SQL, tự giảm số lượng vượt tồn, cờ đổi giá/hết hàng/ngừng bán), `DAO_GIO_HANG`.
+- Trang: nút Thêm vào giỏ ở `ChiTietSanPham.aspx` (chọn số lượng, món độc bản tối đa 1, hàng thường tối đa 10/dòng và không vượt tồn bán), `GioHang.aspx` (tăng/giảm/xóa/xóa hết, đồng ý giá mới, tóm tắt kèm phí giao 30.000đ), số lượng trên icon giỏ ở header.
+- Mọi thao tác ghi là POST có CSRF (`TrangCoCsrf` của F02) rồi chuyển hướng (PRG).
+- Hợp đồng cho F04: `GioHangHienTai.Nap(Session)`, `SanSangDat`, `GiaDaXem` từng dòng; `GioHangPhien.XoaHet` sau khi đặt thành công.
+- Bằng chứng: `docs/cart-verification.md`; `tests/http/kiem-tra-gio-hang.py` 31/31 đạt; hồi quy F02 49/49.
+- Nút “Tiến hành đặt hàng” trỏ `DatHang.aspx` (F04).

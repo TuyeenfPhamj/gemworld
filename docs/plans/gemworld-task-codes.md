@@ -59,9 +59,9 @@ Trạng thái ban đầu: **MỚI** = chưa bắt đầu; **XONG** = có bằng 
 | F01.05 | Chi tiết sản phẩm | Gallery, thông số đúng loại, giá/tồn, hàng liên quan; hết hàng vẫn xem được; hàng ẩn trả đúng lỗi; điểm nối đánh giá dành cho F08 | F01.02, F01.03 | MỚI |
 | F01.06 | Kiểm tra catalog và ghi bằng chứng | Build, bộ lọc sai/rỗng/ID sai/SQL lỗi, dữ liệu không nhân khi nạp lại, responsive 390/768/1366; docs kiểm chứng | F01.04, F01.05 | MỚI |
 | F02.01 | Schema tài khoản và nhật ký nền | TAI_KHOAN admin/staff, username chuẩn hóa duy nhất, hash, phiên bản xác thực và NHAT_KY_HE_THONG | Không | MỚI |
-| F02.02 | Đăng nhập quản trị | Login bằng username, BCrypt Enhanced, Forms Authentication, timeout và giới hạn thử; thông báo lỗi chung | F02.01 | MỚI |
+| F02.02 | Đăng nhập quản trị | `Admin/DangNhap.aspx` (đường dẫn riêng, trang khách không liên kết tới); login bằng username, BCrypt Enhanced, Forms Authentication, timeout và giới hạn thử; thông báo lỗi chung | F02.01 | MỚI |
 | F02.03 | Guard, principal và CSRF dùng chung | Kiểm tra quyền server trong pipeline/trang; token thao tác ghi; công bố API dùng chung; checkout khách vẫn ẩn danh | F02.02 | MỚI |
-| F02.04 | Hồ sơ, mật khẩu và đăng xuất | Chỉ sửa hồ sơ bản thân; đổi mật khẩu tăng phiên bản; logout POST; phiên cũ mất hiệu lực | F02.03 | MỚI |
+| F02.04 | Hồ sơ, mật khẩu và đăng xuất | `Admin/HoSo.aspx`, `Admin/DoiMatKhau.aspx`, `Admin/DangXuat.aspx`; chỉ sửa hồ sơ bản thân; đổi mật khẩu tăng phiên bản; logout POST; phiên cũ mất hiệu lực | F02.03 | MỚI |
 | F02.05 | Kiểm tra xác thực/phân quyền | Sai mật khẩu, khóa/hết phiên, CSRF sai, truy cập URL/POST vượt quyền và hồi quy khách ẩn danh; ghi bằng chứng | F02.04 | MỚI |
 | F03.01 | Lõi giỏ Session | ID → số lượng; thêm/cộng/tăng/giảm/xóa; giới hạn món riêng lẻ bằng 1; giỏ không giữ tồn | Không | MỚI |
 | F03.02 | Đọc giá/tồn giỏ từ SQL | Procedure 022 và DAO/helper đọc danh sách XML, trả thông tin hiện tại; không tin giá từ client | F03.01 | MỚI |

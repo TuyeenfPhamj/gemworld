@@ -109,7 +109,8 @@
                 <% } else { %>
                 <li><span class="is-locked" title="Chỉ quản trị viên được quản lý tài khoản"><%= BieuTuong.Svg("users") %><span class="label">Tài khoản</span><%= BieuTuong.Svg("lock", "lock") %></span></li>
                 <% } %>
-                <li><a href="<%= ResolveUrl("~/DoiMatKhau.aspx") %>"><%= BieuTuong.Svg("key-round") %><span class="label">Đổi mật khẩu</span></a></li>
+                <li><a href="<%= ResolveUrl("~/Admin/HoSo.aspx") %>"<%= DangXem("HoSo") %>><%= BieuTuong.Svg("user") %><span class="label">Hồ sơ của tôi</span></a></li>
+                <li><a href="<%= ResolveUrl("~/Admin/DoiMatKhau.aspx") %>"<%= DangXem("DoiMatKhau") %>><%= BieuTuong.Svg("key-round") %><span class="label">Đổi mật khẩu</span></a></li>
             </ul>
         </nav>
     </aside>

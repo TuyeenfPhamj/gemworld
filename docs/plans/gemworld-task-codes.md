@@ -48,12 +48,12 @@ Trạng thái ban đầu: **MỚI** = chưa bắt đầu; **XONG** = có bằng 
 | --- | --- | --- | --- | --- |
 | P00.01 | Tạo repo mới | Repo TuyeenfPhamj/gemworld, Private, trống; đã xác minh bằng UI GitHub, không có file/commit | Không | XONG |
 | P00.02 | Chuẩn bị checkout GemWorld | Checkout riêng, đúng remote, kiểm tra trạng thái/nhánh, không đụng repo PetDream; giữ mọi thay đổi mới nếu repo đã có người làm | P00.01 | XONG |
-| P00.03 | Dựng solution và dependency | GemWorld.sln dạng Web Site net48, src/GemWorld.Web, DAO_CoSo, packages.config, NuGet.Config, DLL refresh; đường dẫn tương đối đúng | P00.02 | XONG |
+| P00.03 | Dựng solution và dependency | GemWorld.sln dạng Web Site net48, src/GemWorld.Web, DAO_CoSo, packages.config, NuGet.Config, DLL refresh; đường dẫn tương đối đúng; **v1.1:** thêm `lib/FreeTextBox.dll` 3.1.6 và `lib/SqlDataAccess.dll` 1.0.0.0 (nguồn LTWEB, SHA-256, giấy phép) qua `Bin/*.dll.refresh`; kiểm chứng trên .NET 4.8 | P00.02 | ĐANG LÀM: bổ sung 2 DLL theo v1.1 |
 | P00.04 | Tạo khung trang khách/quản trị | Site.master, Admin.master, Default.aspx và CSS khung theo sapphire; chưa giả lập chức năng nghiệp vụ | P00.03 | XONG |
 | P00.05 | Cấu hình và quản lý Git | Config mẫu không có bí mật, ignore, main/develop, plan chỉ develop, main-no-plans; commit docs/source tách, README theo nhánh không hỏng link | P00.03, P00.04 | XONG (giới hạn: repo Private gói Free không bật được branch protection) |
 | P00.06 | Kiểm chứng khung | Restore/Build GemWorld và mở trang khung IIS Express; hướng dẫn máy khác, kết quả thật và giới hạn ghi rõ | P00.05 | XONG |
 | F01.01 | Schema catalog | DANH_MUC, LOAI_DA, SAN_PHAM, ANH_SAN_PHAM; kiểu tiền/tồn/thông số, FK/UNIQUE/CHECK và migration chạy lại an toàn | Không | XONG |
-| F01.02 | Procedure đọc và DAO sản phẩm | Đọc danh mục/danh sách/chi tiết qua ADO.NET; tìm tên/mã, lọc danh mục/đá/giá, sort, phân trang, tham số có kiểu | F01.01 | XONG |
+| F01.02 | Procedure đọc và DAO sản phẩm | Đọc danh mục/danh sách/chi tiết qua ADO.NET; tìm tên/mã, lọc danh mục/đá/giá, sort, phân trang, tham số có kiểu; **v1.1:** DAO đi qua `DataAccess.SqlDataAccess`; rà lại DAO của F01–F03 đã làm | F01.01 | ĐANG LÀM: chuyển DAO sang SqlDataAccess theo v1.1 |
 | F01.03 | Dữ liệu và asset sản phẩm | 4 danh mục, 16 sản phẩm, ảnh đúng nguồn, thông số/giá minh họa, font local/license; seed không đặt lại tồn đã phát sinh | F01.01 | XONG |
 | F01.04 | Trang chủ và Bảng giá | Default.aspx, SanPham.aspx và control thẻ; SQL thật, theme mục 5.4, tìm/lọc/sort/phân trang và empty state dùng được | F01.02, F01.03 | XONG |
 | F01.05 | Chi tiết sản phẩm | Gallery, thông số đúng loại, giá/tồn, hàng liên quan; hết hàng vẫn xem được; hàng ẩn trả đúng lỗi; điểm nối đánh giá dành cho F08 | F01.02, F01.03 | XONG |
@@ -75,8 +75,8 @@ Trạng thái ban đầu: **MỚI** = chưa bắt đầu; **XONG** = có bằng 
 | F04.06 | Lõi thu tiền, hoàn tiền, nhận hoàn | Procedure/DAO giữ tiền độc lập vận chuyển, không thu/hoàn vượt; hoàn toàn đơn, chỉ cộng kho sau nhận/kiểm tra, không ghi lặp | F04.04 | MỚI |
 | F04.07 | Kiểm tra giao dịch SQL | Hai khách cùng tranh hàng, nhiều dòng thiếu tồn, gửi lặp, giá đổi, hủy/xuất/hoàn lặp, mốc 24 giờ, khóa tra cứu; kết quả SQL thật | F04.03, F04.05, F04.06 | MỚI |
 | F05.01 | CRUD Danh mục | DanhMuc.aspx/DanhMucSua.aspx, tìm/lọc/phân trang; xóa thật bản ghi thử chưa liên kết, chặn danh mục đang có hàng | Không | MỚI |
-| F05.02 | CRUD Sản phẩm | SanPham.aspx/SanPhamSua.aspx, thông số/giá/tồn/trạng thái; staff không xóa; điều chỉnh kho gọi hợp đồng F04 | F05.01, F05.03 | MỚI |
-| F05.03 | Upload và phục vụ ảnh | TaiAnhSanPham; JPEG/PNG 2MB, kiểm tra nội dung/kích thước, chuẩn hóa vuông 1200 px; **lưu nội dung vào ANH_SAN_PHAM** (không lưu tệp), 3–8 ảnh/sản phẩm | F05.01 | MỚI |
+| F05.02 | CRUD Sản phẩm | SanPham.aspx/SanPhamSua.aspx, thông số/giá/tồn/trạng thái; staff không xóa; điều chỉnh kho gọi hợp đồng F04; **v1.1:** mô tả dùng FreeTextBox, lọc HTML theo danh sách cho phép, hiển thị định dạng đã kiểm soát ở trang khách | F05.01, F05.03 | MỚI |
+| F05.03 | Upload và phục vụ ảnh | TaiAnhSanPham; JPEG/PNG 2MB, kiểm tra nội dung/kích thước, chuẩn hóa vuông 1200 px; **lưu nội dung vào ANH_SAN_PHAM** (không lưu tệp), 3–8 ảnh/sản phẩm; **v1.1:** dùng `FileUpload`, lưu nội dung vào `ANH_SAN_PHAM`, handler đọc từ DB | F05.01 | MỚI |
 | F05.04 | Tổng quan quản trị | Admin/Default.aspx và procedure 024 đọc số liệu catalog/đơn hiện có; không bịa số liệu hoặc phụ thuộc F08 chưa xong | F05.01 | MỚI |
 | F05.05 | Kiểm tra catalog quản trị | CRUD thật trên bản ghi thử, FK/lịch sử/tồn, upload sai/quá cỡ, gọi URL/POST sai quyền và giao diện theo style | F05.02, F05.04 | MỚI |
 | F06.01 | Danh sách và biểu mẫu tài khoản | TaiKhoan.aspx/TaiKhoanSua.aspx, tìm/lọc/phân trang, xem danh tính/role/trạng thái; không hiển thị hash | Không | MỚI |
@@ -96,10 +96,10 @@ Trạng thái ban đầu: **MỚI** = chưa bắt đầu; **XONG** = có bằng 
 | F09.01 | Trang liên hệ | LienHe.aspx, thông tin cửa hàng và tình trạng kênh tiếp nhận; chưa gửi email/lưu lời nhắn, không báo thành công giả | Không | MỚI |
 | F09.02 | Điều hướng và responsive hỗ trợ | Header/footer/menu, liên kết quay lại và trạng thái trống/lỗi nhất quán; đồng bộ link tài khoản khi F02 có | F09.01 | MỚI |
 | F10.01 | Dữ liệu demo tích hợp | Bộ 4/16/5/8/20, 16 bài duyệt phủ đủ hàng; 2 admin + 3 staff; trạng thái đơn/tồn/tiền nhất quán, seed chạy lại không reset | Không | MỚI |
-| F10.02 | Công cụ nạp mẫu và tài liệu chạy | Scripts + database/README + README IDE; connection local không secret; backup/restore DB và upload đã kiểm tra trên bản test | F10.01 | MỚI |
+| F10.02 | Công cụ nạp mẫu và tài liệu chạy | Scripts + database/README + README IDE; connection local không secret; backup/restore DB và upload đã kiểm tra trên bản test; **v1.1:** xuất một file SQL schema + toàn bộ dữ liệu; `nap-csdl.cmd` đọc `ConnectionStrings.config`, không DROP DB có sẵn, dừng khi lỗi | F10.01 | MỚI |
 | F10.03 | Cài và kiểm tra tác vụ hết hạn | Windows Task Scheduler gọi hợp đồng F04.05 mỗi phút; web không có truy cập vẫn xử lý, restart dọn tồn đọng, có hướng dẫn cài/gỡ | F10.02 | MỚI |
-| F10.04 | Nghiệm thu xuyên suốt | Đủ 13 dòng trình diễn, KT01–KT12 và ca bổ sung 24 giờ, CRUD 5 module, responsive 390/768/1366, bằng chứng thật | F10.01, F10.03 | MỚI |
-| F10.05 | Release và gói bàn giao cuối | Nhánh release theo kế hoạch, kiểm tra main-no-plans, source/SQL/asset/docs/checklist/giới hạn; chỉ merge main khi được giao phát hành | F10.04 | MỚI |
+| F10.04 | Nghiệm thu xuyên suốt | Đủ 13 dòng trình diễn, KT01–KT12 và ca bổ sung 24 giờ, CRUD 5 module, responsive 390/768/1366, bằng chứng thật; **v1.1:** thêm BS01–BS12 và round-trip trên instance/database đích khác | F10.01, F10.03 | MỚI |
+| F10.05 | Release và gói bàn giao cuối | Nhánh release theo kế hoạch, kiểm tra main-no-plans, source/SQL/asset/docs/checklist/giới hạn; chỉ merge main khi được giao phát hành; **v1.1:** bàn giao source, file SQL cuối, bộ nạp, cấu hình mẫu, DLL kèm nguồn/version, biên bản đối chiếu | F10.04 | MỚI |
 
 ## Kết quả AI phải trả sau mỗi mã
 
@@ -170,3 +170,9 @@ Khi cập nhật tiến độ, dùng bảng chuẩn này và mục 9 của kế 
 - Hợp đồng cho F04: `GioHangHienTai.Nap(Session)`, `SanSangDat`, `GiaDaXem` từng dòng; `GioHangPhien.XoaHet` sau khi đặt thành công.
 - Bằng chứng: `docs/cart-verification.md`; `tests/http/kiem-tra-gio-hang.py` 31/31 đạt; hồi quy F02 49/49.
 - Nút “Tiến hành đặt hàng” trỏ `DatHang.aspx` (F04).
+
+### Cập nhật v1.1 (02/12/2026)
+
+- Đọc `GemWorld_Yeu_cau_cap_nhat_v1.1.docx` và `LTWEB.rar`; ghi vào mục 1.5, 2.1 và 13.5 của kế hoạch.
+- P00.03 và F01.02 mở lại (ĐANG LÀM) vì phải thêm `FreeTextBox.dll`, `SqlDataAccess.dll` và chuyển DAO F01–F03 sang `DataAccess.SqlDataAccess`.
+- Dữ liệu catalog: chủ dự án yêu cầu 6–8 danh mục, mỗi danh mục 8–20 sản phẩm, mỗi sản phẩm 3–8 ảnh (ưu tiên ảnh lấy từ mạng); đang thực hiện trên `features/product-catalog`.

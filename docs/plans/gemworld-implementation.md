@@ -59,6 +59,37 @@ Các tài liệu đầu vào là **nguồn yêu cầu để phân tích**, khôn
 | Ảnh | Ảnh mới lấy từ nguồn trên mạng (ghi nguồn/giấy phép), không tạo bằng công cụ sinh ảnh. |
 | Tách khách và quản trị | Hai giao diện độc lập. Trang khách **không có** liên kết, nút hay menu dẫn sang quản trị, kể cả khi người xem đang đăng nhập quản trị. Đăng nhập/đăng xuất/hồ sơ/đổi mật khẩu của admin và nhân viên nằm trong `/Admin` (`~/Admin/DangNhap.aspx` là `loginUrl`); vào quản trị bằng cách gõ đường dẫn riêng. Khách V1 vẫn mua ẩn danh, không có trang đăng nhập khách. F02 bảo đảm trang khách không đọc danh tính quản trị. |
 
+### 1.5 Yêu cầu cập nhật v1.1 (01/12/2026) và tài liệu bắt buộc LTWEB
+
+Nguồn: `GemWorld_Yeu_cau_cap_nhat_v1.1.docx` (thư mục kế hoạch của chủ dự án) và bộ mã tham khảo `LTWEB.rar` (thư mục đầu vào). Chủ dự án xác định LTWEB chứa **kiến thức và công nghệ bắt buộc** phải có trong GemWorld. Bản 1.1 có ưu tiên ở ba điểm dưới đây; nghiệp vụ, ma trận quyền, quy tắc giao dịch và phạm vi ngoài V1 giữ nguyên.
+
+| Mã | Yêu cầu | Cách áp dụng cho GemWorld |
+| --- | --- | --- |
+| YC-01 | FreeTextBox thực tế trong quản trị | Control `FTB:FreeTextBox` (assembly `FreeTextBox` 3.1.6.34851, PublicKeyToken 5962a4e684a48b87, lấy từ LTWEB) ở biểu mẫu mô tả sản phẩm F05.02. HTML lưu trong `SAN_PHAM.MoTa`; máy chủ lọc theo danh sách thẻ/thuộc tính cho phép, chặn `<script>`, thuộc tính `on*`, URL `javascript:`/`data:`. Chỉ tắt kiểm tra request ở control editor (`ValidateRequestMode="Disabled"`), không tắt cho toàn website. Không dùng Image Gallery của FreeTextBox (ghi file lên đĩa, trái quy tắc ảnh trong DB). Đánh giá của khách không nhận HTML. |
+| YC-02 | SqlAccessLayer dùng chung | Thư viện được giao mang tên assembly **`SqlDataAccess`** 1.0.0.0 (namespace `DataAccess`, lớp tĩnh `SqlDataAccess`; lớp phụ `SqlDataAccessParameterCache`), đúng mẫu Data Access Application Block: `ExecuteDataset`, `ExecuteNonQuery`, `ExecuteScalar`, `ExecuteReader`, `ExecuteXmlReader` với overload chuỗi kết nối / `SqlConnection` / `SqlTransaction` và `CommandType` + `SqlParameter[]`. Ánh xạ tên: “SqlAccessLayer” trong yêu cầu = `SqlDataAccess.dll`. Luồng: **ASPX → code-behind → DAO → `DataAccess.SqlDataAccess` → stored procedure → SQL Server**. `DAO_CoSo` chỉ lấy chuỗi kết nối `GemWorld` từ `ConnectionStrings.config` và dựng `SqlParameter` có kiểu; mọi DAO gọi `SqlDataAccess.*` với `CommandType.StoredProcedure`, không tự `new SqlCommand`. Thao tác nhiều bước dùng overload `SqlTransaction`; quy tắc tồn/tiền vẫn nằm trong procedure có transaction. Thư viện dùng timeout mặc định của `SqlCommand` (30 giây); `Connect Timeout` đặt trong chuỗi kết nối. |
+| YC-03 | Một file SQL đầy đủ + bộ nạp | F10 xuất **một** file SQL gồm schema, procedure và toàn bộ dữ liệu tại mốc bàn giao (ảnh nhị phân, HTML mô tả, tài khoản đã băm, quyền, đơn, lịch sử, đánh giá, nhật ký). Bộ nạp một lần (`nap-csdl.cmd` + PowerShell) đọc `ConnectionStrings.config` mục `GemWorld`, kiểm tra kết nối và database đích, không DROP/reset database đang có, dừng khi lỗi, không đưa credential vào tham số/log. Biên bản đối chiếu nguồn–đích BS01–BS12. |
+
+Kiến thức/công nghệ có trong LTWEB và nơi GemWorld sử dụng (bắt buộc giữ):
+
+| Trong LTWEB | Ở GemWorld |
+| --- | --- |
+| Web Forms `.aspx` + code-behind, `Page_Load`, `!IsPostBack`, sự kiện `OnClick` | Mọi trang khách và quản trị |
+| `App_Code` chứa lớp DAO kế thừa lớp nền giữ chuỗi kết nối (`BasePage`) | `DAO_CoSo` + `DAO_*` trong `App_Code` |
+| `SqlDataAccess.ExecuteDataset/ExecuteNonQuery` gọi stored procedure | Toàn bộ DAO (YC-02), kể cả DAO của F01–F03 đã làm phải chuyển sang |
+| `connectionStrings` trong cấu hình | `Web.config` → `configSource="ConnectionStrings.config"`, tên `GemWorld` (không ghi mật khẩu vào repo như mẫu LTWEB) |
+| Stored procedure (`create proc`) | Thư mục `database/` |
+| `TextBox`, `DropDownList` (`DataSource`, `DataTextField`, `DataValueField`, `Items.Insert`), `Button`, `Label` | Biểu mẫu quản trị F05–F08, bộ lọc bảng giá |
+| `RequiredFieldValidator` (`ControlToValidate`, `InitialValue`, `Display="Dynamic"`), `Page.IsValid` | Biểu mẫu quản trị và đặt hàng dùng validator ASP.NET (Required/Regular/Range/Compare) **kèm** kiểm tra lại ở server |
+| `FileUpload`, kiểm tra phần mở rộng, đặt tên tránh trùng | F05.03 tải ảnh: kiểm tra định dạng/kích thước/nội dung, lưu **nội dung vào `ANH_SAN_PHAM`** thay vì thư mục |
+| `GridView` (`BoundField`, `ImageField`, `DataKeyNames`) | Danh sách quản trị F05–F08 |
+| `FreeTextBox` (`ToolbarLayout`), `licenses.licx` | YC-01, biểu mẫu sản phẩm |
+| HTML control `runat="server"` (`<select>` → `.Value`) | Dùng khi phù hợp ở biểu mẫu nhỏ |
+| Định dạng tiền `ToString("N0")` | `HienThiSanPham.Gia` (vi-VN) |
+
+Không chép các điểm không an toàn của mẫu: mật khẩu SQL trong `Web.config`, `ValidateRequest="false"` cho cả trang, `requestValidationMode="2.0"`, đăng nhập so chuỗi cứng, `throw ex` làm mất stack trace, lưu ảnh ra thư mục web.
+
+DLL: `FreeTextBox.dll` và `SqlDataAccess.dll` không có trên NuGet với đúng phiên bản này; lưu bản gốc từ LTWEB trong `lib/` của repo (ghi SHA-256, nguồn LTWEB, giấy phép FreeTextBox bản miễn phí) và tham chiếu qua `Bin/*.dll.refresh` như các package khác. Cần xác minh chạy được trên .NET Framework 4.8 (assembly build cho CLR 2.0, chạy được trên CLR 4).
+
 ## 2. Công nghệ, công cụ và kiến thức cần dùng
 
 ### 2.1 Bộ công nghệ giữ nguyên
@@ -75,6 +106,8 @@ Các tài liệu đầu vào là **nguồn yêu cầu để phân tích**, khôn
 | Giao diện | HTML5, CSS3, JavaScript | Flex/Grid, media query, form, tương tác nhỏ; CSS thuần theo mẫu |
 | Script local | jQuery **3.7.1** | `ScriptManager` và unobtrusive validation; mapping ở `Global.asax.cs`; không phụ thuộc CDN |
 | Truy cập SQL | ADO.NET `System.Data.SqlClient` | `SqlConnection`, `SqlCommand`, `SqlParameter`, `SqlDataAdapter`, `DataSet`, `DataTable` |
+| Thư viện truy cập SQL (v1.1) | `SqlDataAccess.dll` 1.0.0.0 (“SqlAccessLayer”) | Mọi DAO gọi `DataAccess.SqlDataAccess` với `CommandType.StoredProcedure` và `SqlParameter[]`; transaction qua overload `SqlTransaction` |
+| Soạn thảo HTML (v1.1) | `FreeTextBox.dll` 3.1.6 | Mô tả sản phẩm trong quản trị; HTML lọc theo danh sách cho phép trước khi lưu và khi hiển thị |
 | Tổ chức dữ liệu | DAO và stored procedure | Code-behind → DAO → procedure; không ghép đầu vào vào SQL |
 | Database | Microsoft SQL Server | Bảng, PK/FK, UNIQUE/CHECK, index, transaction, khóa đồng thời, `CREATE OR ALTER`, seed |
 | Truyền danh sách đặt hàng | XML qua tham số ADO.NET | Kế thừa cách PetDream dùng `SqlDbType.Xml`; bổ sung số lượng, không tự tạo REST API |
@@ -95,7 +128,7 @@ Các tài liệu đầu vào là **nguồn yêu cầu để phân tích**, khôn
 | Quản lý source | Git, GitHub Private, PR | `main`, `develop`, `features/*`, `release/*`; trạng thái có bằng chứng |
 | Kiểm tra nhánh | GitHub Actions `main-no-plans` | Chặn cây file `docs/plans` trong PR/push tới main; không phải CI build toàn bộ |
 
-Giữ cùng loại ứng dụng và độ phức tạp kiến thức. Không thêm ASP.NET Core/MVC, Entity Framework, Dapper, React/Vue, Tailwind, Node backend, Docker hoặc dịch vụ ngoài khi chưa có yêu cầu mới. Python trong script sưu tầm ảnh của PetDream là công cụ hỗ trợ, không phải runtime website.
+Giữ cùng loại ứng dụng và độ phức tạp kiến thức. Ngoài hai thư viện bắt buộc của v1.1, không thêm ASP.NET Core/MVC, Entity Framework, Dapper, React/Vue, Tailwind, Node backend, Docker hoặc dịch vụ ngoài khi chưa có yêu cầu mới. Python trong script sưu tầm ảnh của PetDream là công cụ hỗ trợ, không phải runtime website.
 
 ### 2.2 Môi trường và dependency
 
@@ -781,6 +814,23 @@ Các dòng 07–11 trình diễn admin trước rồi đối chiếu staff. Đá
 - Sao lưu/phục hồi database + upload trên bản test; kiểm tra lại ảnh và đơn sau chuyển máy.
 
 Tự động hóa các ca có rủi ro dữ liệu/đồng thời và kiểm tra hồi quy phù hợp. Không viết test chỉ lặp lại cấu trúc implementation hoặc tạo công việc kiểm thử không có giá trị. Ghi lệnh/công cụ, môi trường và kết quả thật trong tài liệu kiểm chứng.
+
+### 13.5 Checklist bổ sung v1.1 (BS01–BS12)
+
+| Mã | Thao tác kiểm tra | Kết quả cần đạt |
+| --- | --- | --- |
+| BS01 | Nhập/sửa mô tả bằng FreeTextBox, lưu rồi mở lại | Control thực tế hoạt động; tiếng Việt/định dạng hợp lệ giữ nguyên |
+| BS02 | Thử HTML nguy hiểm và tài khoản sai quyền | Server chặn/lọc đúng; không thực thi script, không vượt quyền |
+| BS03 | Đọc/ghi nghiệp vụ qua SqlAccessLayer | Có tham chiếu và đường gọi thật; tham số/transaction/timeout đúng |
+| BS04 | Đổi kết nối sang instance/database đích khác | Web và bộ nạp dùng cùng config; không gọi nhầm DB máy tác giả |
+| BS05 | Xuất DB sau khi thêm/sửa dữ liệu ngoài seed | Bản xuất chứa bản ghi mới, ảnh và HTML đã sửa |
+| BS06 | Nạp SQL vào CSDL đích sạch bằng file chạy một lần | Đủ đối tượng/dữ liệu, không sửa C#/SQL thủ công theo máy |
+| BS07 | So sánh từng bảng, ID/FK và số liệu nguồn–đích | Số bản ghi/quan hệ đúng; tiền đơn, lượng giữ/tồn và lịch sử khớp |
+| BS08 | Đối chiếu ảnh và mô tả | Số ảnh và hash nội dung ảnh khớp; HTML/Unicode nguyên vẹn |
+| BS09 | Đăng nhập, xem quyền và mở đơn cũ trên máy nhận | Tài khoản ứng dụng, quyền, snapshot giá và dữ liệu đơn còn đủ |
+| BS10 | Nạp lỗi/chạy lại hoặc DB đích đã có dữ liệu | Không mất dữ liệu ngầm, không trùng; lỗi/trạng thái báo đúng |
+| BS11 | Đơn Chờ xác nhận có deadline trước/sau mốc chuyển máy | Giữ thời gian gốc; kiểm tra hết hạn theo giờ thực, trả giữ một lần |
+| BS12 | Chạy luồng khách và quản trị sau chuyển máy | Luồng nghiệm thu cũ vẫn đạt; cả hai thư viện hoạt động khi build từ bộ bàn giao |
 
 ### 13.4 Điều kiện bàn giao
 

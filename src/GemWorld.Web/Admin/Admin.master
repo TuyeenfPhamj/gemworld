@@ -110,6 +110,7 @@
             <p class="app-sidebar__heading">Sản phẩm</p>
             <ul class="vertical-nav">
                 <li><%= MucMenu("SanPham.aspx", "gem", "Sản phẩm", "sanpham.xem", "SanPham") %></li>
+                <li><%= MucMenu("MoTaSanPham.aspx", "file-text", "Mô tả sản phẩm", "sanpham.sua", "MoTaSanPham") %></li>
                 <li><%= MucMenu("DanhMuc.aspx", "tags", "Danh mục", "danhmuc.xem", "DanhMuc") %></li>
             </ul>
             <p class="app-sidebar__heading">Hệ thống</p>

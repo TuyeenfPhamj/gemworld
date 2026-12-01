@@ -49,22 +49,16 @@ public class DAO_SAN_PHAM : DAO_CoSo
     /// <summary>Nội dung một ảnh của sản phẩm đang hiển thị; null nếu không có hoặc sản phẩm không công khai.</summary>
     public AnhNhiPhan DocAnhCongKhai(int id)
     {
-        using (SqlConnection ketNoi = TaoKetNoi())
-        using (SqlCommand lenh = TaoLenh(ketNoi, "dbo.sp_AnhSanPham_DocCongKhai"))
+        DataTable bang = DocDuLieu("dbo.sp_AnhSanPham_DocCongKhai",
+            new SqlParameter("@Id", SqlDbType.Int) { Value = id }).Tables[0];
+        if (bang.Rows.Count == 0) return null;
+        DataRow dong = bang.Rows[0];
+        return new AnhNhiPhan
         {
-            lenh.Parameters.Add(new SqlParameter("@Id", SqlDbType.Int) { Value = id });
-            ketNoi.Open();
-            using (SqlDataReader doc = lenh.ExecuteReader(CommandBehavior.SingleRow))
-            {
-                if (!doc.Read()) return null;
-                return new AnhNhiPhan
-                {
-                    NoiDung = (byte[])doc["NoiDung"],
-                    KieuNoiDung = (string)doc["KieuNoiDung"],
-                    MaBam = ((string)doc["MaBam"]).Trim()
-                };
-            }
-        }
+            NoiDung = (byte[])dong["NoiDung"],
+            KieuNoiDung = (string)dong["KieuNoiDung"],
+            MaBam = ((string)dong["MaBam"]).Trim()
+        };
     }
 
     /// <summary>

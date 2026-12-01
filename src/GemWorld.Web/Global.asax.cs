@@ -57,6 +57,10 @@ public partial class UngDung : HttpApplication
     {
         HttpException loi = Server.GetLastError() as HttpException;
         if (loi == null) return;
+        // Request validation của ASP.NET chặn thẻ HTML ở mọi ô nhập (trừ trình soạn thảo mô tả đã tắt riêng và tự lọc):
+        // trả 400 với lời nhắc dễ hiểu thay vì trang lỗi 500.
+        if (loi is HttpRequestValidationException)
+            loi = new HttpException(400, "Nội dung gửi lên có ký tự không được phép, ví dụ dấu < hoặc thẻ HTML. Hãy bỏ các ký tự đó rồi thử lại.");
         int ma = loi.GetHttpCode();
         if (ma == 401 && LaKhuQuanTri())
         {

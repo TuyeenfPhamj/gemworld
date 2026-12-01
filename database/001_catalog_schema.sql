@@ -53,7 +53,7 @@ BEGIN
         Ma varchar(30) NOT NULL CONSTRAINT UQ_SAN_PHAM_Ma UNIQUE,
         DanhMucId int NOT NULL CONSTRAINT FK_SAN_PHAM_DANH_MUC REFERENCES dbo.DANH_MUC(Id),
         Ten nvarchar(120) NOT NULL,
-        MoTa nvarchar(2000) NOT NULL CONSTRAINT DF_SAN_PHAM_MoTa DEFAULT N'',
+        MoTa nvarchar(4000) NOT NULL CONSTRAINT DF_SAN_PHAM_MoTa DEFAULT N'',
         -- trang_suc: món trang sức hoàn chỉnh; da_roi: viên đá chưa gắn.
         LoaiHang varchar(10) NOT NULL,
         KieuDang nvarchar(60) NULL,          -- Kiểu trang sức: nhẫn halo, solitaire, chuỗi...

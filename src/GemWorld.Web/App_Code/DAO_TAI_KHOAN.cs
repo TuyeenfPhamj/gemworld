@@ -88,29 +88,6 @@ public class DAO_TAI_KHOAN : DAO_CoSo
     {
         return DocDuLieu("dbo.sp_PhanQuyen_DanhSach").Tables[0];
     }
-
-    private void ThucThi(string thuTuc, params SqlParameter[] thamSo)
-    {
-        using (SqlConnection ketNoi = TaoKetNoi())
-        using (SqlCommand lenh = TaoLenh(ketNoi, thuTuc))
-        {
-            lenh.Parameters.AddRange(thamSo);
-            ketNoi.Open();
-            lenh.ExecuteNonQuery();
-        }
-    }
-
-    private object GiaTriDau(string thuTuc, params SqlParameter[] thamSo)
-    {
-        using (SqlConnection ketNoi = TaoKetNoi())
-        using (SqlCommand lenh = TaoLenh(ketNoi, thuTuc))
-        {
-            lenh.Parameters.AddRange(thamSo);
-            ketNoi.Open();
-            object giaTri = lenh.ExecuteScalar();
-            return giaTri == DBNull.Value ? null : giaTri;
-        }
-    }
 }
 
 /// <summary>Danh tính tài khoản quản trị của request hiện tại.</summary>

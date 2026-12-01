@@ -76,7 +76,7 @@ Trạng thái ban đầu: **MỚI** = chưa bắt đầu; **XONG** = có bằng 
 | F04.07 | Kiểm tra giao dịch SQL | Hai khách cùng tranh hàng, nhiều dòng thiếu tồn, gửi lặp, giá đổi, hủy/xuất/hoàn lặp, mốc 24 giờ, khóa tra cứu; kết quả SQL thật | F04.03, F04.05, F04.06 | MỚI |
 | F05.01 | CRUD Danh mục | DanhMuc.aspx/DanhMucSua.aspx, tìm/lọc/phân trang; xóa thật bản ghi thử chưa liên kết, chặn danh mục đang có hàng | Không | MỚI |
 | F05.02 | CRUD Sản phẩm | SanPham.aspx/SanPhamSua.aspx, thông số/giá/tồn/trạng thái; staff không xóa; điều chỉnh kho gọi hợp đồng F04 | F05.01, F05.03 | MỚI |
-| F05.03 | Upload và phục vụ ảnh | TaiAnhSanPham/AnhTaiLen.ashx; JPEG/PNG 2MB, kiểm tra nội dung/kích thước, tên ngẫu nhiên, App_Data/Uploads | F05.01 | MỚI |
+| F05.03 | Upload và phục vụ ảnh | TaiAnhSanPham; JPEG/PNG 2MB, kiểm tra nội dung/kích thước, chuẩn hóa vuông 1200 px; **lưu nội dung vào ANH_SAN_PHAM** (không lưu tệp), 3–8 ảnh/sản phẩm | F05.01 | MỚI |
 | F05.04 | Tổng quan quản trị | Admin/Default.aspx và procedure 024 đọc số liệu catalog/đơn hiện có; không bịa số liệu hoặc phụ thuộc F08 chưa xong | F05.01 | MỚI |
 | F05.05 | Kiểm tra catalog quản trị | CRUD thật trên bản ghi thử, FK/lịch sử/tồn, upload sai/quá cỡ, gọi URL/POST sai quyền và giao diện theo style | F05.02, F05.04 | MỚI |
 | F06.01 | Danh sách và biểu mẫu tài khoản | TaiKhoan.aspx/TaiKhoanSua.aspx, tìm/lọc/phân trang, xem danh tính/role/trạng thái; không hiển thị hash | Không | MỚI |
@@ -152,3 +152,11 @@ Khi cập nhật tiến độ, dùng bảng chuẩn này và mục 9 của kế 
 - Bằng chứng: `docs/auth-verification.md`, 49/49 ca HTTP tự động đạt.
 - API cho module sau: `TrangQuanTri.YeuCauQuyen("ma.quyen")`, `PhanQuyen.Co(nguoiDung, "ma.quyen")`, `TrangCoCsrf.LayToken/TokenHopLe` cho biểu mẫu HTML thường; mã quyền trong bảng `QUYEN`.
 - Collation database cố định `Vietnamese_100_CI_AS` trong 001 (máy phát triển có collation server Japanese_CI_AS).
+
+### F01 bổ sung — ảnh trong database (02/12/2026, nhánh `features/product-catalog`)
+
+- `ANH_SAN_PHAM` lưu nội dung ảnh (`NoiDung varbinary`, kiểu, kích thước, SHA-256), tối đa 8 ảnh/sản phẩm; bảng cũ chỉ có đường dẫn được tạo lại trong 001.
+- `027_catalog_images.sql` (tạo bởi `scripts/tao-sql-anh-san-pham.ps1` từ `database/anh-san-pham/`): 64 ảnh, 4 ảnh mỗi sản phẩm, JPEG 1200 px đã chuẩn hóa căn giữa bằng `scripts/chuan-hoa-anh.ps1`.
+- `AnhSanPham.ashx` phục vụ ảnh sản phẩm đang hiển thị, ETag + cache theo phiên bản; bỏ thư mục `Images/products`.
+- Nguồn ảnh: đã thử nguồn mạng có giấy phép (Openverse) nhưng không đủ 3–8 góc đồng đều cho cùng một món; ảnh tạo bằng Codex theo quy tắc dự phòng của chủ dự án (`docs/catalog-assets.md`).
+- F05 (upload ảnh) phải ghi vào cùng bảng, không lưu tệp trong `App_Data/Uploads`; F10 gộp toàn bộ SQL kể cả ảnh vào một file cài đặt.

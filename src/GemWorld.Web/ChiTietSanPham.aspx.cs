@@ -11,7 +11,7 @@ using System.Web.UI;
 /// Chi tiết sản phẩm theo mã (ChiTietSanPham.aspx?ma=GW-N001): ảnh, giá, tình trạng, thông số và hàng cùng danh mục.
 /// Hàng nháp, ẩn hoặc lưu trữ trả 404 như không tồn tại; hàng hết vẫn xem được nhưng không đặt được.
 /// </summary>
-public partial class ChiTietSanPham : Page
+public partial class ChiTietSanPham : TrangCoCsrf
 {
     private const string KhongApDung = "Không áp dụng";
     private static readonly Regex MaHopLe = new Regex("^[A-Za-z0-9-]{1,30}$", RegexOptions.Compiled);
@@ -22,6 +22,10 @@ public partial class ChiTietSanPham : Page
     protected string DongTinhTrang = "";
     protected string AnhDauTien = "";
     protected string MoTaAnhDauTien = "";
+    /// <summary>Số lượng tối đa khách đặt được cho sản phẩm này (0 nếu hết hàng).</summary>
+    protected int GioiHanMua;
+    /// <summary>Số lượng sản phẩm này đang có trong giỏ.</summary>
+    protected int DaTrongGio;
 
     protected void Page_Load(object sender, EventArgs e)
     {
@@ -65,6 +69,21 @@ public partial class ChiTietSanPham : Page
 
             ds_lienquan.HienThi(duLieu.Tables[2]);
             ph_lienquan.Visible = duLieu.Tables[2].Rows.Count > 0;
+
+            GioiHanMua = GioHangPhien.GioiHan(riengLe, CoTheBan);
+            txt_soluong.Attributes["min"] = "1";
+            txt_soluong.Attributes["max"] = GioiHanMua.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            int sanPhamId = Convert.ToInt32(SP["Id"]);
+            foreach (DongGioHang dong in GioHangPhien.Doc(Session))
+                if (dong.SanPhamId == sanPhamId) DaTrongGio = dong.SoLuong;
+            pnl_mua.Visible = ConHang;
+            if (ConHang && DaTrongGio >= GioiHanMua)
+            {
+                // Đã đủ số lượng đặt được: khóa nút thay vì để khách bấm rồi mới báo.
+                btn_themgio.Enabled = false;
+                btn_themgio.Text = "Đã có trong giỏ hàng";
+            }
+            if (!IsPostBack) HienThongBaoSauKhiThem();
         }
         catch (SqlException ex)
         {
@@ -140,6 +159,73 @@ public partial class ChiTietSanPham : Page
     {
         string s = HienThiSanPham.Chuoi(giaTri);
         ds.Add(new KeyValuePair<string, string>(nhan, s == "" ? macDinh : s));
+    }
+
+    /// <summary>
+    /// Thêm vào giỏ: đọc lại giá và tồn bán từ SQL theo mã trên URL (không tin dữ liệu ẩn trên trang),
+    /// cộng dồn trong giới hạn rồi chuyển hướng (PRG) để tải lại trang không gửi lại biểu mẫu.
+    /// </summary>
+    protected void btn_themgio_Click(object sender, EventArgs e)
+    {
+        if (SP == null) return;
+        int soLuong = 1;
+        if (GioiHanMua > 1)
+        {
+            if (!int.TryParse((txt_soluong.Text ?? "").Trim(), System.Globalization.NumberStyles.None,
+                    System.Globalization.CultureInfo.InvariantCulture, out soLuong) || soLuong < 1 || soLuong > GioiHanMua)
+            {
+                BaoMua("alert-loi", "Số lượng phải từ 1 đến " + GioiHanMua + ".");
+                return;
+            }
+        }
+
+        try
+        {
+            DataRow sp = new DAO_GIO_HANG().SanPhamTheoMa((string)SP["Ma"]);
+            int gioiHan = sp == null ? 0 : GioHangPhien.GioiHan((bool)sp["QuanLyRiengLe"], Convert.ToInt32(sp["CoTheBan"]));
+            if (gioiHan == 0)
+            {
+                BaoMua("alert-loi", "Sản phẩm vừa hết hàng, chưa thêm được vào giỏ.");
+                return;
+            }
+            if (DaTrongGio >= gioiHan)
+            {
+                BaoMua("alert-cho", "Giỏ hàng đã có " + DaTrongGio + " sản phẩm này, là số lượng tối đa đặt được.");
+                return;
+            }
+            int sauKhiThem = GioHangPhien.Them(Session, (int)sp["Id"], soLuong, (decimal)sp["Gia"], gioiHan);
+            if (sauKhiThem == 0)
+            {
+                BaoMua("alert-loi", "Giỏ hàng đã đủ " + GioHangPhien.SoDongToiDa + " mẫu. Hãy đặt hoặc bớt sản phẩm trong giỏ trước.");
+                return;
+            }
+            int daThem = sauKhiThem - DaTrongGio;
+            ChuyenTrang("~/ChiTietSanPham.aspx?ma=" + HttpUtility.UrlEncode((string)SP["Ma"]) + "&dathem=" + daThem
+                + (daThem < soLuong ? "&gioihan=1" : ""));
+        }
+        catch (SqlException ex)
+        {
+            Trace.Warn("GioHang", "Không thêm được vào giỏ.", ex);
+            BaoMua("alert-loi", "Chưa thêm được vào giỏ do hệ thống đang bận. Vui lòng thử lại.");
+        }
+    }
+
+    private void HienThongBaoSauKhiThem()
+    {
+        int daThem;
+        if (!int.TryParse(Request.QueryString["dathem"], out daThem) || daThem < 1) return;
+        string thongBao = "Đã thêm " + daThem + " sản phẩm vào giỏ.";
+        if (Request.QueryString["gioihan"] == "1")
+            thongBao += " Số lượng được giới hạn theo hàng còn bán.";
+        BaoMua("alert-ok", thongBao, true);
+    }
+
+    private void BaoMua(string lop, string thongBao, bool kemLienKetGio = false)
+    {
+        pnl_thongbao.CssClass = "buy-alert " + lop;
+        pnl_thongbao.Visible = true;
+        lit_thongbao.Text = "<span>" + HttpUtility.HtmlEncode(thongBao) + "</span>"
+            + (kemLienKetGio ? " <a href=\"" + ResolveUrl("~/GioHang.aspx") + "\">Xem giỏ hàng</a>" : "");
     }
 
     private void KhongTimThay()

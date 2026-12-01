@@ -57,9 +57,8 @@
 
             <nav class="header-actions" aria-label="Đơn hàng và giỏ hàng">
                 <a class="header-link" href="<%= ResolveUrl("~/TraCuuDonHang.aspx") %>"><%= BieuTuong.Svg("package-search") %><span class="label">Tra cứu đơn</span></a>
-                <a class="header-link" href="<%= ResolveUrl("~/GioHang.aspx") %>"><%= BieuTuong.Svg("shopping-bag") %><span class="label">Giỏ hàng</span>
-                    <asp:ContentPlaceHolder ID="CartBadge" runat="server" />
-                </a>
+                <% int soTrongGio = GioHangPhien.TongSoLuong(Session); %>
+                <a class="header-link" href="<%= ResolveUrl("~/GioHang.aspx") %>"<%= DangXem("GioHang.aspx") %>><%= BieuTuong.Svg("shopping-bag") %><span class="label">Giỏ hàng</span><% if (soTrongGio > 0) { %><span class="cart-count" aria-label="<%= soTrongGio %> sản phẩm trong giỏ"><%= soTrongGio %></span><% } %></a>
             </nav>
         </div>
 

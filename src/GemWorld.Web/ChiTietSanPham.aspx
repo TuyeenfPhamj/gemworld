@@ -56,12 +56,33 @@
                         </asp:Repeater>
                     </dl>
 
-                    <%-- Chọn số lượng và Thêm vào giỏ: bật ở gói giỏ hàng (F03). --%>
-                    <asp:Panel ID="pnl_mua" runat="server" Visible="false" CssClass="buy-actions" />
+                    <asp:Panel ID="pnl_thongbao" runat="server" Visible="false" role="status">
+                        <asp:Literal ID="lit_thongbao" runat="server" />
+                    </asp:Panel>
+
+                    <asp:Panel ID="pnl_mua" runat="server" CssClass="buy-actions">
+                        <% if (GioiHanMua > 1) { %>
+                        <div class="qty-field">
+                            <label for="txt_soluong">Số lượng</label>
+                            <div class="stepper" data-stepper>
+                                <button type="button" class="stepper-btn" data-step="-1" aria-label="Giảm số lượng"><%= BieuTuong.Svg("minus") %></button>
+                                <asp:TextBox ID="txt_soluong" runat="server" Text="1" CssClass="stepper-input" inputmode="numeric" MaxLength="2" />
+                                <button type="button" class="stepper-btn" data-step="1" aria-label="Tăng số lượng"><%= BieuTuong.Svg("plus") %></button>
+                            </div>
+                            <span class="qty-hint">Tối đa <%= GioiHanMua %> mỗi đơn</span>
+                        </div>
+                        <% } else { %>
+                        <p class="qty-hint qty-single">Món độc bản, mỗi đơn đặt được 1 chiếc.</p>
+                        <% } %>
+                        <asp:Button ID="btn_themgio" runat="server" Text="Thêm vào giỏ hàng" CssClass="btn btn-primary btn-block" OnClick="btn_themgio_Click" />
+                        <% if (DaTrongGio > 0) { %>
+                        <p class="buy-note">Giỏ hàng đang có <%= DaTrongGio %> sản phẩm này. <a href="<%= ResolveUrl("~/GioHang.aspx") %>">Xem giỏ hàng</a></p>
+                        <% } %>
+                    </asp:Panel>
 
                     <div class="buy-contact">
                         <% if (ConHang) { %>
-                        <a class="btn btn-primary btn-block" href="tel:<%= ThongTinCuaHang.DienThoaiLienKet %>"><%= BieuTuong.Svg("phone") %>Gọi đặt hàng <%= ThongTinCuaHang.DienThoai %></a>
+                        <p class="buy-note">Cần tư vấn chọn size hoặc chọn đá? Gọi <a href="tel:<%= ThongTinCuaHang.DienThoaiLienKet %>"><%= ThongTinCuaHang.DienThoai %></a>.</p>
                         <% } else { %>
                         <button type="button" class="btn btn-block" disabled><%= BieuTuong.Svg("lock") %>Tạm hết hàng</button>
                         <p class="buy-note">Mẫu này hiện không còn hàng để bán. Gọi <a href="tel:<%= ThongTinCuaHang.DienThoaiLienKet %>"><%= ThongTinCuaHang.DienThoai %></a> để hỏi mẫu tương tự hoặc xem các sản phẩm cùng danh mục bên dưới.</p>

@@ -25,3 +25,19 @@
         }
     });
 })();
+
+// Ô số lượng: nút -/+ đổi giá trị trong giới hạn min/max (máy chủ vẫn kiểm tra lại khi gửi).
+(function () {
+    "use strict";
+    Array.prototype.forEach.call(document.querySelectorAll("[data-stepper]"), function (khung) {
+        var o = khung.querySelector("input");
+        if (!o) return;
+        var max = parseInt(o.getAttribute("max"), 10) || 99;
+        Array.prototype.forEach.call(khung.querySelectorAll("[data-step]"), function (nut) {
+            nut.addEventListener("click", function () {
+                var giaTri = (parseInt(o.value, 10) || 1) + parseInt(nut.getAttribute("data-step"), 10);
+                o.value = Math.max(1, Math.min(max, giaTri));
+            });
+        });
+    });
+})();

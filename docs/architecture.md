@@ -40,6 +40,14 @@ TraCuuDonHang.aspx?khoa=… → sp_DonHang_TraCuu (so SHA-256 của khóa)
 - **Khóa tra cứu:** 32 byte ngẫu nhiên (`KhoaTraCuu`), database chỉ lưu SHA-256. Trang tra cứu không lưu đệm, không gửi Referer, giới hạn 30 lượt/5 phút mỗi IP; khóa sai trả cùng một thông báo, chỉ biết mã đơn thì không xem được gì. Khóa nằm trong query string nên có thể xuất hiện trong log truy cập của IIS; không chia sẻ log đó.
 - **Thanh toán và hoàn hàng:** thu/hoàn tiền độc lập với giao hàng, không vượt tổng đơn hay số đã thu. Hoàn hàng V1 là hoàn toàn đơn: yêu cầu → admin duyệt → nhận hàng; chỉ cộng lại tồn khi hàng đạt kiểm tra, một lần.
 
+## Quản trị tài khoản (F06)
+
+- `Admin/TaiKhoan.aspx` (GridView, tìm/lọc trên URL, phân trang ở SQL) và `Admin/TaiKhoanSua.aspx` (thêm/sửa, vai trò, đặt lại mật khẩu, khóa/mở, lưu trữ/khôi phục, xóa). Chỉ quyền `taikhoan.quanly`: guard trang, `YeuCauQuyen` ở từng thao tác ghi và procedure kiểm tra lại.
+- Mật khẩu băm BCrypt ở website (`XacThucTaiKhoan.Bam`), SQL chỉ nhận mã băm; danh sách và nhật ký không chứa mã băm.
+- Đổi vai trò, đặt lại mật khẩu, khóa, lưu trữ tăng `PhienBanXacThuc`: phiên đang mở của tài khoản đó bị từ chối ở request kế tiếp.
+- Không tự đổi vai trò, khóa, xóa hay đặt lại mật khẩu của chính mình (dùng Hồ sơ / Đổi mật khẩu). Luôn còn ít nhất một admin hoạt động: thao tác có thể giảm số admin giữ khóa ứng dụng `GemWorld.AdminCuoi`, nên hai admin thao tác đồng thời không cùng làm mất admin cuối.
+- Xóa thật chỉ với tài khoản chưa có lịch sử (`fn_TaiKhoan_CoLichSu`: chưa đăng nhập, chưa thao tác đơn/kho/tiền/nhật ký); còn lại khóa hoặc lưu trữ để giữ dấu vết.
+
 ## Bố cục giao diện
 
 | Thành phần | Tệp | Ghi chú |

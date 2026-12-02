@@ -10,10 +10,11 @@ python tests/http/kiem-tra-gio-hang.py
 python tests/http/kiem-tra-thu-vien.py scripts/tai-khoan-thu.local.json
 python tests/http/kiem-tra-lien-he.py
 python tests/http/kiem-tra-don-hang.py scripts/tai-khoan-thu.local.json
+python tests/http/kiem-tra-tai-khoan.py scripts/tai-khoan-thu.local.json
 powershell -ExecutionPolicy Bypass -File tests/unit/kiem-tra-html-an-toan.ps1
 ```
 
-`kiem-tra-thu-vien.py` (v1.1, BS01–BS03) soạn mô tả bằng FreeTextBox qua HTTP, thử HTML độc hại, sai quyền, thiếu CSRF, form cũ (RowVersion), rồi trả lại mô tả và quyền `sanpham.sua` của nhân viên; script khởi động lại website vài lần để xóa bộ đệm quyền. `kiem-tra-html-an-toan.ps1` kiểm tra bộ lọc HTML không cần website. `kiem-tra-don-hang.py` (F04) đặt đơn qua website và gọi thẳng các procedure đơn hàng (tranh hàng đồng thời, gửi lặp, giá đổi, hết hạn 24 giờ bằng cách lùi mốc của đơn thử, thu/hoàn, hoàn hàng); cuối bài xóa mọi đơn thử và trả lại giá, tồn, lượng giữ. `kiem-tra-lien-he.py` (F09) tạm sửa rồi xóa dòng `THONG_TIN_CUA_HANG` để thử kênh liên hệ và trường hợp thiếu thông tin, sau đó trả lại như cũ.
+`kiem-tra-thu-vien.py` (v1.1, BS01–BS03) soạn mô tả bằng FreeTextBox qua HTTP, thử HTML độc hại, sai quyền, thiếu CSRF, form cũ (RowVersion), rồi trả lại mô tả và quyền `sanpham.sua` của nhân viên; script khởi động lại website vài lần để xóa bộ đệm quyền. `kiem-tra-html-an-toan.ps1` kiểm tra bộ lọc HTML không cần website. `kiem-tra-tai-khoan.py` (F06) tạo các tài khoản thử tên `kt.*`, thử quyền, vai trò, mật khẩu, khóa/lưu trữ/xóa, admin cuối và hai admin khóa nhau đồng thời; cuối bài xóa chúng và trả lại ma trận quyền. `kiem-tra-don-hang.py` (F04) đặt đơn qua website và gọi thẳng các procedure đơn hàng (tranh hàng đồng thời, gửi lặp, giá đổi, hết hạn 24 giờ bằng cách lùi mốc của đơn thử, thu/hoàn, hoàn hàng); cuối bài xóa mọi đơn thử và trả lại giá, tồn, lượng giữ. `kiem-tra-lien-he.py` (F09) tạm sửa rồi xóa dòng `THONG_TIN_CUA_HANG` để thử kênh liên hệ và trường hợp thiếu thông tin, sau đó trả lại như cũ.
 
 `scripts/tai-khoan-thu.local.json` (Git bỏ qua) chứa tài khoản thử `quanly` (admin) và `nhanvien` (staff):
 

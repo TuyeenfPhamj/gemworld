@@ -419,7 +419,10 @@ try:
     ma_dc = g()
     check("Stock adjustment +5 by staff with sanpham.sua", sp(dc % (sp_id(P1), 5, STAFF, ma_dc))[0] == "thanh_cong" and sp_state(P1) == (t[0] + 5, t[1]))
     check("Replaying adjustment -> da_ton_tai", sp(dc % (sp_id(P1), 5, STAFF, ma_dc))[0] == "da_ton_tai" and sp_state(P1) == (t[0] + 5, t[1]))
-    check("Adjustment below reserved quantity is refused", sp(dc % (sp_id(P1), -(t[0] + 5), ADMIN, g()))[0] == "khong_hop_le")
+    dat_sql([(P1, 1, gia(P1))])   # tạo lượng giữ để thử hạ tồn xuống dưới mức đang giữ
+    ton_hien, giu_hien = sp_state(P1)
+    check("Adjustment below reserved quantity is refused",
+          giu_hien >= 1 and sp(dc % (sp_id(P1), -(ton_hien - giu_hien + 1), ADMIN, g()))[0] == "khong_hop_le" and sp_state(P1) == (ton_hien, giu_hien))
 
     check("Ledger still matches stock and holds for every product", so_kho_khop())
 finally:

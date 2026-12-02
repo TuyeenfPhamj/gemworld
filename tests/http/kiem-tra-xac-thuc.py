@@ -119,7 +119,7 @@ for path in ["/Admin/TaiKhoan.aspx", "/Admin/TaiKhoanSua.aspx?id=1", "/Admin/Dan
 s, h, p = req(ops, "/Admin/TaiKhoan.aspx", {"x": "1"})
 check("Staff POST to admin-only page -> 403", s == 403, str(s))
 s, h, p = req(op, "/Admin/TaiKhoan.aspx")
-check("Admin passes guard for Accounts (page arrives in F06 -> 404)", s == 404, str(s))
+check("Admin passes guard for Accounts page (F06)", s == 200 and "Tài khoản" in html.unescape(p), str(s))
 
 # 6. CSRF
 s, h, p = req(ops, "/Admin/DangXuat.aspx", {"gemworld_csrf": "sai"})

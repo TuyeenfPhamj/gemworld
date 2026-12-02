@@ -79,10 +79,10 @@ Trạng thái ban đầu: **MỚI** = chưa bắt đầu; **XONG** = có bằng 
 | F05.03 | Upload và phục vụ ảnh | TaiAnhSanPham; JPEG/PNG 2MB, kiểm tra nội dung/kích thước, chuẩn hóa vuông 1200 px; **lưu nội dung vào ANH_SAN_PHAM** (không lưu tệp), 3–8 ảnh/sản phẩm; **v1.1:** dùng `FileUpload`, lưu nội dung vào `ANH_SAN_PHAM`, handler đọc từ DB | F05.01 | MỚI |
 | F05.04 | Tổng quan quản trị | Admin/Default.aspx và procedure 024 đọc số liệu catalog/đơn hiện có; không bịa số liệu hoặc phụ thuộc F08 chưa xong | F05.01 | MỚI |
 | F05.05 | Kiểm tra catalog quản trị | CRUD thật trên bản ghi thử, FK/lịch sử/tồn, upload sai/quá cỡ, gọi URL/POST sai quyền và giao diện theo style | F05.02, F05.04 | MỚI |
-| F06.01 | Danh sách và biểu mẫu tài khoản | TaiKhoan.aspx/TaiKhoanSua.aspx, tìm/lọc/phân trang, xem danh tính/role/trạng thái; không hiển thị hash | Không | MỚI |
-| F06.02 | Thêm/sửa/phân quyền | Procedure/DAO tạo hash và cập nhật role/thông tin; duy nhất username, thu hồi ticket khi đổi quyền | F06.01 | MỚI |
-| F06.03 | Khóa/mở/xóa và admin cuối | Xóa thật account thử không có lịch sử hoặc khóa/lưu trữ theo điều kiện; luôn còn admin hoạt động kể cả đồng thời | F06.02 | MỚI |
-| F06.04 | Kiểm tra quản trị tài khoản | Staff POST trực tiếp bị chặn, không tự tăng quyền; hai admin thao tác đồng thời; ticket cũ bị thu hồi; ghi bằng chứng | F06.03 | MỚI |
+| F06.01 | Danh sách và biểu mẫu tài khoản | TaiKhoan.aspx/TaiKhoanSua.aspx, tìm/lọc/phân trang, xem danh tính/role/trạng thái; không hiển thị hash | Không | XONG |
+| F06.02 | Thêm/sửa/phân quyền | Procedure/DAO tạo hash và cập nhật role/thông tin; duy nhất username, thu hồi ticket khi đổi quyền | F06.01 | XONG |
+| F06.03 | Khóa/mở/xóa và admin cuối | Xóa thật account thử không có lịch sử hoặc khóa/lưu trữ theo điều kiện; luôn còn admin hoạt động kể cả đồng thời | F06.02 | XONG |
+| F06.04 | Kiểm tra quản trị tài khoản | Staff POST trực tiếp bị chặn, không tự tăng quyền; hai admin thao tác đồng thời; ticket cũ bị thu hồi; ghi bằng chứng | F06.03 | XONG |
 | F07.01 | Danh sách/chi tiết đơn quản trị | Tìm mã/tên/điện thoại, lọc ngày/trạng thái, phân trang; chi tiết dòng/snapshot/lịch sử/thu-hoàn | Không | MỚI |
 | F07.02 | CRUD đơn nháp và gửi xử lý | Tạo nháp, sửa dòng/địa chỉ, xóa nháp thử đủ điều kiện; gửi xử lý mới giữ tồn và bắt đầu hạn 24 giờ | F07.01 | MỚI |
 | F07.03 | Xác nhận và giao hàng | UI chuyển trạng thái đúng chuỗi, version còn hợp lệ; đơn quá hạn không xác nhận; gọi hợp đồng F04, không ghi tồn riêng | F07.02 | MỚI |
@@ -209,3 +209,10 @@ Khi cập nhật tiến độ, dùng bảng chuẩn này và mục 9 của kế 
 - Trang khách: `DatHang.aspx` (bản chụp dòng/giá + mã chống lặp trong ViewState, validator kiểu LTWEB + kiểm tra server), `DatHangThanhCong.aspx` (liên kết riêng, nút sao chép), `TraCuuDonHang.aspx` (no-store, no-referrer, 30 lượt/5 phút/IP). Script `scripts/don-het-han.ps1` cho tác vụ mỗi phút (F10 cài Task Scheduler).
 - Sửa kèm: validator trình duyệt của WebForms trước đây không chạy (jQuery nạp sau script validation) — hai master nạp jQuery trong `<head>`.
 - Bằng chứng: `docs/order-verification.md`; `tests/http/kiem-tra-don-hang.py` 79/79 (KT02–KT07, KT09, mốc 24 giờ, thu/hoàn, hoàn hàng, sổ kho); hồi quy F02 49/49, F03 31/31, v1.1 35/35, F09 51/51, bộ lọc HTML 28/28.
+
+### F06 Quản trị tài khoản (02/12/2026, nhánh `features/admin-accounts`)
+
+- SQL `013_admin_accounts_procedures.sql`: danh sách tìm (nguyên văn)/lọc/phân trang không trả mã băm; tạo (dùng lại `sp_TaiKhoan_Tao`), sửa/đổi vai trò, đặt lại mật khẩu, khóa/mở/lưu trữ/khôi phục, xóa tài khoản thử chưa có lịch sử (`fn_TaiKhoan_CoLichSu`). Quyền `taikhoan.quanly` kiểm tra trong SQL; khóa ứng dụng `GemWorld.AdminCuoi` bảo đảm luôn còn admin hoạt động khi thao tác đồng thời; đổi quyền/mật khẩu/khóa/lưu trữ tăng `PhienBanXacThuc`.
+- Trang `Admin/TaiKhoan.aspx` (GridView, bộ lọc GET, phân trang) và `Admin/TaiKhoanSua.aspx` (validator kiểu LTWEB + kiểm tra server, PRG, `RowVersion`); không tự thao tác lên chính mình.
+- Bằng chứng: `docs/account-verification.md`; `tests/http/kiem-tra-tai-khoan.py` 42/42 (KT08, thu hồi phiên, admin cuối, hai admin khóa nhau đồng thời); hồi quy F02 49/49 (cập nhật ca trang Tài khoản giờ đã có), F03 31/31, F04 79/79 (ca điều chỉnh kho tự tạo lượng giữ), v1.1 35/35, F09 51/51, bộ lọc HTML 28/28.
+- Ngoài phạm vi: màn hình sửa ma trận quyền theo vai trò (đang đọc từ `VAI_TRO_QUYEN`, sửa bằng SQL).

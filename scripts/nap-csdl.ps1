@@ -23,6 +23,10 @@
 .PARAMETER KhongHoi
     Không hỏi xác nhận trước khi nạp (dùng khi chạy tự động).
 
+.PARAMETER BoQuaNeuDaCo
+    Database đích đã có dữ liệu GemWorld thì coi là xong (mã thoát 0) thay vì từ chối (mã 2). Dùng cho chay-gemworld.cmd:
+    lần chạy đầu nạp dữ liệu, các lần sau dùng luôn database đang có. Vẫn không xóa hay ghi đè gì.
+
 .EXAMPLE
     nap-csdl.cmd
 .EXAMPLE
@@ -31,7 +35,8 @@
 [CmdletBinding()]
 param(
     [string]$TepSql,
-    [switch]$KhongHoi
+    [switch]$KhongHoi,
+    [switch]$BoQuaNeuDaCo
 )
 
 $ErrorActionPreference = 'Stop'
@@ -125,6 +130,10 @@ try {
             if ($laGemWorld -eq 1) {
                 $soSp = Gia-Tri $kn 'SELECT COUNT(*) FROM dbo.SAN_PHAM'
                 $soDon = Gia-Tri $kn 'SELECT COUNT(*) FROM dbo.DON_HANG'
+                if ($BoQuaNeuDaCo) {
+                    Thong-Bao ("Database '$db' đã có dữ liệu GemWorld ($soSp sản phẩm, $soDon đơn): dùng luôn, không nạp lại.") 'Green'
+                    exit 0
+                }
                 Tu-Choi ("Database '$db' đã có dữ liệu GemWorld ($soSp sản phẩm, $soDon đơn). Bộ nạp không xóa hay ghi đè dữ liệu đang có.`r`n" +
                     "Muốn nạp bản mới: đặt Initial Catalog là tên database khác (chưa có hoặc trống) rồi chạy lại; " +
                     "hoặc tự sao lưu và xóa database cũ trong SSMS nếu chắc chắn không cần nữa.")

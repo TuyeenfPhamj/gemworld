@@ -5,6 +5,8 @@ Cần Pillow để tạo ảnh thử. Tạo danh mục mã "kt-*" và sản ph�
 """
 import html, http.cookiejar, io, json, os, re, subprocess, sys, time, urllib.parse, urllib.request, uuid
 
+import csdl  # sqlcmd đọc tiếng Việt qua tệp UTF-8, không qua pipe
+
 from PIL import Image, ImageDraw
 
 sys.stdout.reconfigure(encoding="utf-8")
@@ -21,7 +23,7 @@ def check(name, ok, info=""):
 
 
 def sql_rows(q):
-    r = subprocess.run(["sqlcmd", "-S", "localhost", "-E", "-C", "-I", "-f", "65001", "-d", "GemWorld", "-b", "-h-1", "-W",
+    r = csdl.chay(["sqlcmd", "-S", "localhost", "-E", "-C", "-I", "-f", "65001", "-d", "GemWorld", "-b", "-h-1", "-W",
                         "-s", "|", "-Q", "SET NOCOUNT ON;" + q], capture_output=True)
     if r.returncode != 0:
         raise RuntimeError("sqlcmd: " + (r.stdout + r.stderr).decode("utf-8", "replace").strip())
@@ -355,7 +357,8 @@ try:
     t = chu(p)
     check("Dashboard shows live SQL counts", s == 200 and (dang_ban + " Đang bán trên cửa hàng") in t and (sap_het + " Sắp hết") in t, (dang_ban, sap_het))
     check("Dashboard links low-stock products to their edit page", "SanPhamSua.aspx?id=" in p)
-    check("Sidebar shows unbuilt modules as 'Sắp có' (no 404 links)", "Sắp có" in t and 'href="/Admin/DonHang.aspx"' not in p)
+    check("Sidebar: orders is a real link (F07), reviews still 'Sắp có' (no 404 links)",
+          "Sắp có" in t and 'href="/Admin/DanhGia.aspx"' not in p and 'href="/Admin/DonHang.aspx"' in p)
 finally:
     sql("SET XACT_ABORT ON; BEGIN TRAN; "
         "DELETE dbo.ANH_SAN_PHAM WHERE SanPhamId IN (SELECT Id FROM dbo.SAN_PHAM WHERE Ma LIKE 'KT-%'); "

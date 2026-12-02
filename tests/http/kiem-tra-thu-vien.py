@@ -5,6 +5,8 @@ Script tạm sửa mô tả của một sản phẩm và tạm gỡ quyền sanp
 """
 import base64, hashlib, html, http.cookiejar, json, os, re, subprocess, sys, time, urllib.parse, urllib.request
 
+import csdl  # sqlcmd đọc tiếng Việt qua tệp UTF-8, không qua pipe
+
 sys.stdout.reconfigure(encoding="utf-8")
 BASE = "http://localhost:8089"
 GOC = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -71,7 +73,7 @@ def login(op, user):
 def sql(q, dai=False):
     """Chạy truy vấn, trả ô đầu. dai=True cho giá trị dài (-y 0 không đi cùng -h: bỏ dòng tiêu đề, lấy dòng cuối)."""
     tuy_chon = ["-y", "0"] if dai else ["-h-1", "-W"]
-    r = subprocess.run(["sqlcmd", "-S", "localhost", "-E", "-C", "-I", "-f", "65001", "-d", "GemWorld", "-b"] + tuy_chon +
+    r = csdl.chay(["sqlcmd", "-S", "localhost", "-E", "-C", "-I", "-f", "65001", "-d", "GemWorld", "-b"] + tuy_chon +
                        ["-Q", "SET NOCOUNT ON;" + q], capture_output=True)
     if r.returncode != 0:
         raise RuntimeError("sqlcmd: " + (r.stdout + r.stderr).decode("utf-8", "replace").strip())

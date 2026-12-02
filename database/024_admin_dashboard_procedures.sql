@@ -37,7 +37,7 @@ BEGIN
         (SELECT ISNULL(SUM(CASE Loai WHEN 'thu' THEN SoTien ELSE -SoTien END), 0) FROM dbo.GIAO_DICH_THANH_TOAN
             WHERE ThoiDiem >= DATEADD(DAY, -30, @Bay)) AS ThuRong30Ngay;
 
-    SELECT TOP (8) d.Ma, d.NgayTao, d.TenNguoiNhan, d.TongTien, d.TrangThai, d.HetHanGiuLuc
+    SELECT TOP (8) d.Id, d.Ma, d.NgayTao, d.TenNguoiNhan, d.TongTien, d.TrangThai, d.HetHanGiuLuc
     FROM dbo.DON_HANG d
     WHERE d.TrangThai <> 'nhap' AND d.DaLuuTru = 0
     ORDER BY d.NgayTao DESC, d.Id DESC;

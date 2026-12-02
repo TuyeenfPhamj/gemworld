@@ -28,17 +28,30 @@ Sau khi chạy 004–005, tạo tài khoản quản trị đầu tiên bằng `s
 | `022_session_cart_procedures.sql` | Đọc giá, tồn bán, trạng thái của sản phẩm trong giỏ (XML); giỏ nằm trong Session, không có bảng riêng |
 | `005_accounts_procedures.sql` | Đăng nhập, danh tính, hồ sơ, đổi mật khẩu, tạo tài khoản, đọc ma trận quyền, ghi nhật ký |
 | `010_admin_catalog_procedures.sql` | Nới `SAN_PHAM.MoTa` lên `nvarchar(4000)` cho database cũ; đọc/lưu mô tả sản phẩm soạn bằng FreeTextBox (kiểm tra `RowVersion`, ghi nhật ký). Chạy sau 005 |
-| `028_store_info.sql` | `THONG_TIN_CUA_HANG` (một dòng): địa chỉ, điện thoại, giờ mở cửa và các kênh Email/Zalo/Facebook/bản đồ; kênh để `NULL` thì website không hiển thị. Chạy lại không ghi đè thông tin đã sửa |
+| `028_store_info.sql` | `THONG_TIN_CUA_HANG` (một dòng): địa chỉ, điện thoại, giờ mở cửa, phí giao hàng cho đơn mới (`PhiGiaoHang`, mặc định 30.000đ) và các kênh Email/Zalo/Facebook/bản đồ; kênh để `NULL` thì website không hiển thị. Chạy lại không ghi đè thông tin đã sửa |
+| `007_orders_schema.sql` | `DON_HANG` (mã `DH000001` sinh từ Id, mã chống gửi lặp + mã băm nội dung, SHA-256 khóa tra cứu, hạn giữ UTC = gửi xử lý + 24 giờ, tổng đã thu/đã hoàn), `CHI_TIET_DON_HANG` (bản chụp mã, tên, thông số, đơn giá), `LICH_SU_DON_HANG` (mã thao tác duy nhất). Gồm luôn index duy nhất của mã đơn nên không cần file 025 |
+| `023_stock_payments_returns_schema.sql` | `BIEN_DONG_TON_KHO` (sổ tồn/giữ, mã tham chiếu chống ghi lặp; bút toán đầu kỳ một lần cho sản phẩm chưa có sổ), `GIAO_DICH_THANH_TOAN`, `YEU_CAU_HOAN_HANG` |
+| `008_orders_procedures.sql` | Đặt đơn COD nguyên khối, chuyển trạng thái (gửi xử lý, xác nhận, xuất kho, hoàn thành, hủy), sửa đơn chưa xác nhận, dọn đơn quá hạn giữ 24 giờ; kiểm tra quyền trong SQL (`fn_QuanTri_CoQuyen`) |
+| `026_stock_payments_returns_procedures.sql` | Thu/hoàn tiền không vượt mức, yêu cầu – duyệt – nhận hàng hoàn (chỉ cộng tồn khi hàng đạt kiểm tra), điều chỉnh tồn từ quản trị |
+| `009_order_lookup_procedures.sql` | Tra cứu đơn cho khách theo SHA-256 của khóa trong liên kết; không trả người thao tác hay ghi chú nội bộ |
 
 ## Thứ tự chạy
 
 Số file thể hiện module sở hữu, không phải thứ tự sắp xếp theo tên. Thứ tự đúng khi đủ module:
 
 ```text
-001 → 002 → 003 → 027 → 028 → 004 → 005 → 022 → 007 → 023 → 025 → 008 → 026 → 009 → 011 → 010 → 013 → 016 → 017 → 019 → 020 → 021 → 024 → demo
+001 → 002 → 003 → 027 → 028 → 004 → 005 → 022 → 007 → 023 → 008 → 026 → 009 → 011 → 010 → 013 → 016 → 017 → 019 → 020 → 021 → 024 → demo
 ```
 
-Chỉ chạy các file đang có trong thư mục; bảng trên được cập nhật cùng pull request thêm script mới.
+Chỉ chạy các file đang có trong thư mục; bảng trên được cập nhật cùng pull request thêm script mới. File `025` trong kế hoạch không cần: mã đơn và index duy nhất đã nằm trong `007`.
+
+## Dọn đơn quá hạn giữ 24 giờ
+
+`scripts/don-het-han.ps1` gọi `sp_DonHang_HetHanGiu` (đọc chuỗi kết nối từ `ConnectionStrings.config`, không nhận mật khẩu qua tham số). Đặt lịch chạy mỗi phút bằng Windows Task Scheduler để đơn quá hạn được trả hàng cả khi không ai mở website; đặt đơn, xác nhận và tra cứu cũng tự dọn trước khi tính tồn.
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\don-het-han.ps1
+```
 
 ## Ảnh sản phẩm
 

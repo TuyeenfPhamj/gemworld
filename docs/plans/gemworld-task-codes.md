@@ -83,12 +83,12 @@ Trạng thái ban đầu: **MỚI** = chưa bắt đầu; **XONG** = có bằng 
 | F06.02 | Thêm/sửa/phân quyền | Procedure/DAO tạo hash và cập nhật role/thông tin; duy nhất username, thu hồi ticket khi đổi quyền | F06.01 | XONG |
 | F06.03 | Khóa/mở/xóa và admin cuối | Xóa thật account thử không có lịch sử hoặc khóa/lưu trữ theo điều kiện; luôn còn admin hoạt động kể cả đồng thời | F06.02 | XONG |
 | F06.04 | Kiểm tra quản trị tài khoản | Staff POST trực tiếp bị chặn, không tự tăng quyền; hai admin thao tác đồng thời; ticket cũ bị thu hồi; ghi bằng chứng | F06.03 | XONG |
-| F07.01 | Danh sách/chi tiết đơn quản trị | Tìm mã/tên/điện thoại, lọc ngày/trạng thái, phân trang; chi tiết dòng/snapshot/lịch sử/thu-hoàn | Không | MỚI |
-| F07.02 | CRUD đơn nháp và gửi xử lý | Tạo nháp, sửa dòng/địa chỉ, xóa nháp thử đủ điều kiện; gửi xử lý mới giữ tồn và bắt đầu hạn 24 giờ | F07.01 | MỚI |
-| F07.03 | Xác nhận và giao hàng | UI chuyển trạng thái đúng chuỗi, version còn hợp lệ; đơn quá hạn không xác nhận; gọi hợp đồng F04, không ghi tồn riêng | F07.02 | MỚI |
-| F07.04 | Hủy và lưu trữ đơn | Admin duyệt hủy; staff chỉ xử lý phần được duyệt; lý do/log, trả giữ một lần; không xóa vật lý đơn đã giao dịch | F07.03 | MỚI |
-| F07.05 | Giao diện thu/hoàn và nhận hàng hoàn | Admin ghi nhận tiền/duyệt hoàn; staff nhận hoàn sau duyệt; gọi F04.06, hiển thị tiền/tồn/lịch sử thống nhất | F07.03 | MỚI |
-| F07.06 | Kiểm tra đơn quản trị | Đủ CRUD nháp, quyền từng thao tác, giữ/xuất/hủy/hoàn không lặp, bản chụp đơn cũ còn nguyên; đối chiếu khách tra cứu | F07.04, F07.05 | MỚI |
+| F07.01 | Danh sách/chi tiết đơn quản trị | Tìm mã/tên/điện thoại, lọc ngày/trạng thái, phân trang; chi tiết dòng/snapshot/lịch sử/thu-hoàn | Không | XONG |
+| F07.02 | CRUD đơn nháp và gửi xử lý | Tạo nháp, sửa dòng/địa chỉ, xóa nháp thử đủ điều kiện; gửi xử lý mới giữ tồn và bắt đầu hạn 24 giờ | F07.01 | XONG |
+| F07.03 | Xác nhận và giao hàng | UI chuyển trạng thái đúng chuỗi, version còn hợp lệ; đơn quá hạn không xác nhận; gọi hợp đồng F04, không ghi tồn riêng | F07.02 | XONG |
+| F07.04 | Hủy và lưu trữ đơn | Admin duyệt hủy; staff chỉ xử lý phần được duyệt; lý do/log, trả giữ một lần; không xóa vật lý đơn đã giao dịch | F07.03 | XONG |
+| F07.05 | Giao diện thu/hoàn và nhận hàng hoàn | Admin ghi nhận tiền/duyệt hoàn; staff nhận hoàn sau duyệt; gọi F04.06, hiển thị tiền/tồn/lịch sử thống nhất | F07.03 | XONG |
+| F07.06 | Kiểm tra đơn quản trị | Đủ CRUD nháp, quyền từng thao tác, giữ/xuất/hủy/hoàn không lặp, bản chụp đơn cũ còn nguyên; đối chiếu khách tra cứu | F07.04, F07.05 | XONG |
 | F08.01 | Schema và truy vấn đánh giá | DANH_GIA và DAO/procedure; sao 1–5, nguồn/actor, FK khi có, chỉ bài duyệt tính số lượng/điểm trung bình | Không | MỚI |
 | F08.02 | Admin CRUD đánh giá | DanhGia.aspx/DanhGiaSua.aspx; đủ danh sách/thêm/sửa/xóa thử, tên/nội dung/nguồn/lý do chỉnh sửa, nhật ký | F08.01 | MỚI |
 | F08.03 | Duyệt/ẩn và tích hợp công khai | Staff duyệt/ẩn đúng quyền; cập nhật đánh giá ở chi tiết sản phẩm, điểm trung bình tính đúng; không tạo đăng ký khách | F08.02 | MỚI |
@@ -224,3 +224,10 @@ Khi cập nhật tiến độ, dùng bảng chuẩn này và mục 9 của kế 
 - Ảnh: `FileUpload` → `TaiAnhSanPham` (JPEG/PNG ≤ 2 MB, chữ ký tệp, giải mã, 600–4096 px, xoay EXIF, nền trắng cho PNG trong suốt, cắt vuông 1200 px) → nội dung lưu vào `ANH_SAN_PHAM`; 3–8 ảnh, ≥ 3 ảnh mới bán được.
 - Tồn kho: tạo mới ghi đầu kỳ; sau đó chỉ qua `DieuChinhTon` (F04). Mô tả FreeTextBox mở từ trang sửa sản phẩm; mục "Mô tả sản phẩm" bỏ khỏi menu.
 - Bằng chứng: `docs/catalog-admin-verification.md`; `tests/http/kiem-tra-catalog-quan-tri.py` 53/53; hồi quy F02 49/49, F03 31/31, F04 79/79, F06 42/42, v1.1 35/35 (cập nhật ca menu), F09 51/51, bộ lọc HTML 28/28.
+
+### F07 Vận hành đơn hàng (02/12/2026, nhánh `features/admin-orders`)
+
+- SQL `016_admin_orders_procedures.sql` (tạo nháp tại cửa hàng, xóa nháp thử, lưu trữ, cấp lại khóa tra cứu) và `017_admin_orders_queries.sql` (danh sách, chi tiết, tìm/đọc sản phẩm). Không cần `018`. Hợp đồng F04 chỉnh: nháp được để trống dòng; đơn lưu trữ không nhận thu/hoàn hay yêu cầu hoàn.
+- Trang `Admin/DonHang.aspx`, `TaoDonHang.aspx`, `ChiTietDonHang.aspx`; mọi giữ/xuất/trả tồn và thu/hoàn gọi `DAO_DON_HANG` (F04). Bảng điều khiển dẫn tới trang đơn.
+- Sửa lỗi chữ Việt thành “?”: `sqlcmd` đọc qua pipe làm hỏng tiếng Việt và bộ kiểm thử liên hệ ghi ngược vào `THONG_TIN_CUA_HANG`. Đã khôi phục dữ liệu; mọi script kiểm thử dùng `tests/http/csdl.py` (đọc qua tệp UTF-8).
+- Bằng chứng: `docs/order-admin-verification.md`; `tests/http/kiem-tra-don-quan-tri.py` 90/90; hồi quy F02 49/49, F03 31/31, F04 79/79, F05 53/53, F06 42/42, v1.1 35/35, F09 51/51, bộ lọc HTML 28/28.

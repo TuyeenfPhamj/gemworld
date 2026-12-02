@@ -95,11 +95,11 @@ Trạng thái ban đầu: **MỚI** = chưa bắt đầu; **XONG** = có bằng 
 | F08.04 | Kiểm tra đánh giá | Sao ngoài miền, nội dung XSS, bài chưa duyệt, ẩn/xóa/sửa và điểm công khai, quyền staff/admin; ghi bằng chứng | F08.03 | XONG |
 | F09.01 | Trang liên hệ | LienHe.aspx, thông tin cửa hàng và tình trạng kênh tiếp nhận; chưa gửi email/lưu lời nhắn, không báo thành công giả | Không | XONG |
 | F09.02 | Điều hướng và responsive hỗ trợ | Header/footer/menu, liên kết quay lại và trạng thái trống/lỗi nhất quán; đồng bộ link tài khoản khi F02 có | F09.01 | XONG |
-| F10.01 | Dữ liệu demo tích hợp | Bộ 4/16/5/8/20, 16 bài duyệt phủ đủ hàng; 2 admin + 3 staff; trạng thái đơn/tồn/tiền nhất quán, seed chạy lại không reset | Không | MỚI |
-| F10.02 | Công cụ nạp mẫu và tài liệu chạy | Scripts + database/README + README IDE; connection local không secret; backup/restore DB và upload đã kiểm tra trên bản test; **v1.1:** xuất một file SQL schema + toàn bộ dữ liệu; `nap-csdl.cmd` đọc `ConnectionStrings.config`, không DROP DB có sẵn, dừng khi lỗi | F10.01 | MỚI |
-| F10.03 | Cài và kiểm tra tác vụ hết hạn | Windows Task Scheduler gọi hợp đồng F04.05 mỗi phút; web không có truy cập vẫn xử lý, restart dọn tồn đọng, có hướng dẫn cài/gỡ | F10.02 | MỚI |
-| F10.04 | Nghiệm thu xuyên suốt | Đủ 13 dòng trình diễn, KT01–KT12 và ca bổ sung 24 giờ, CRUD 5 module, responsive 390/768/1366, bằng chứng thật; **v1.1:** thêm BS01–BS12 và round-trip trên instance/database đích khác | F10.01, F10.03 | MỚI |
-| F10.05 | Release và gói bàn giao cuối | Nhánh release theo kế hoạch, kiểm tra main-no-plans, source/SQL/asset/docs/checklist/giới hạn; chỉ merge main khi được giao phát hành; **v1.1:** bàn giao source, file SQL cuối, bộ nạp, cấu hình mẫu, DLL kèm nguồn/version, biên bản đối chiếu | F10.04 | MỚI |
+| F10.01 | Dữ liệu demo tích hợp | Bộ 4/16/5/8/20, 16 bài duyệt phủ đủ hàng; 2 admin + 3 staff; trạng thái đơn/tồn/tiền nhất quán, seed chạy lại không reset | Không | XONG |
+| F10.02 | Công cụ nạp mẫu và tài liệu chạy | Scripts + database/README + README IDE; connection local không secret; backup/restore DB và upload đã kiểm tra trên bản test; **v1.1:** xuất một file SQL schema + toàn bộ dữ liệu; `nap-csdl.cmd` đọc `ConnectionStrings.config`, không DROP DB có sẵn, dừng khi lỗi | F10.01 | XONG |
+| F10.03 | Cài và kiểm tra tác vụ hết hạn | Windows Task Scheduler gọi hợp đồng F04.05 mỗi phút; web không có truy cập vẫn xử lý, restart dọn tồn đọng, có hướng dẫn cài/gỡ | F10.02 | XONG |
+| F10.04 | Nghiệm thu xuyên suốt | Đủ 13 dòng trình diễn, KT01–KT12 và ca bổ sung 24 giờ, CRUD 5 module, responsive 390/768/1366, bằng chứng thật; **v1.1:** thêm BS01–BS12 và round-trip trên instance/database đích khác | F10.01, F10.03 | XONG |
+| F10.05 | Release và gói bàn giao cuối | Nhánh release theo kế hoạch, kiểm tra main-no-plans, source/SQL/asset/docs/checklist/giới hạn; chỉ merge main khi được giao phát hành; **v1.1:** bàn giao source, file SQL cuối, bộ nạp, cấu hình mẫu, DLL kèm nguồn/version, biên bản đối chiếu | F10.04 | CHỜ DUYỆT |
 
 ## Kết quả AI phải trả sau mỗi mã
 
@@ -237,3 +237,13 @@ Khi cập nhật tiến độ, dùng bảng chuẩn này và mục 9 của kế 
 - SQL `019_reviews_schema.sql`, `020_reviews_procedures.sql`, `021_reviews_seed.sql` (180 bài mẫu, cả 60 sản phẩm có bài đã duyệt; 4 chờ duyệt, 3 đã ẩn). Sản phẩm có đánh giá không xóa được (011); bảng điều khiển đếm bài chờ duyệt (024).
 - Trang sản phẩm: dòng sao dưới tên và user control `Controls/DanhGiaSanPham.ascx` (chỉ bài đã duyệt, điểm, phân bố sao, phân trang). Quản trị: `Admin/DanhGia.aspx` (nhân viên duyệt/ẩn) và `Admin/DanhGiaSua.aspx` (quản trị viên thêm/sửa/xóa; sửa lời khách cần lý do, nhật ký trước/sau; gắn đơn đã giao).
 - Bằng chứng: `docs/review-verification.md`; `tests/http/kiem-tra-danh-gia.py` 58/58; hồi quy F02 49/49, F03 31/31, F04 79/79, F05 53/53, F06 42/42, F07 90/90, v1.1 35/35, F09 51/51, bộ lọc HTML 28/28.
+
+### F10 Demo, nghiệm thu và bàn giao (02/12/2026, nhánh `features/demo-acceptance`, PR #14)
+
+- Demo `database/demo/001_prepare_demo.sql`: 2 admin (`quanly`, `quocbao`) + 3 staff (`nhanvien`, `ngoctram`, `hoanglong`) bằng mã băm BCrypt; 8 đơn (1 nháp, 2 chờ xác nhận, 1 đã xác nhận, 1 đang giao, 2 hoàn thành có thu tiền, 1 hủy) qua procedure nghiệp vụ; 2 đánh giá gắn đơn đã mua. Chạy lại không nhân bản. Catalog 6/60/237 ảnh và 180 đánh giá từ seed trước vượt bộ 4/16/20. Mật khẩu chỉ ở `scripts/tai-khoan-thu.local.json`.
+- YC-03: `scripts/xuat-csdl.ps1` → `database/ban-giao/gemworld-day-du.sql` (schema/procedure gộp từ `database/` + toàn bộ dữ liệu giữ Id, reseed IDENTITY, tự đối chiếu số dòng/checksum/mã băm ảnh trong một transaction). Bộ nạp `nap-csdl.cmd` + `scripts/nap-csdl.ps1` đọc `ConnectionStrings.config`, tạo database nếu chưa có, từ chối database không trống, không DROP, không đưa mật khẩu vào tham số.
+- F10.03: `scripts/tac-vu-het-han.ps1 -Cai/-KiemTra/-Go` (Task Scheduler mỗi phút, `conhost --headless`, tài khoản đang đăng nhập; kết quả thật ghi `%LOCALAPPDATA%\GemWorld\don-het-han.txt` vì conhost luôn trả 0). Đã cài trên máy phát triển, trỏ `GemWorld`. LocalDB không chạy được từ Task Scheduler.
+- Công cụ: `tests/sql/kiem-tra-nhat-quan.sql` (18 quy tắc), `tests/chuyen-may/doi-chieu-nguon-dich.ps1`, `csdl.py` nhận `GW_MAY_CHU`/`GW_CSDL`, `setup-local.ps1` chép DLL theo `.dll.refresh`.
+- Sửa kèm: admin.css (ô lưới co dưới bảng, ô tiền một cột < 480 px); ca admin cuối của `kiem-tra-tai-khoan.py` tạm khóa admin khác.
+- Bằng chứng: `docs/demo-acceptance.md` (13 dòng trình diễn, KT01–KT12, 23 trang × 3 cỡ màn hình), `docs/data-transfer-verification.md` (BS04–BS12: round-trip sang LocalDB, 23/23 mục khớp; nạp lỗi/chạy lại; hạn giữ qua mốc chuyển máy; checkout sạch chạy đủ bộ kiểm thử trên database đích). Hồi quy trên `GemWorld`: 49, 31, 35, 51, 79, 42, 53, 90, 58, HTML 28 — tất cả đạt; nhất quán 18/18.
+- Còn lại: F10.05 release `release/*` → `main` chờ chủ dự án duyệt.

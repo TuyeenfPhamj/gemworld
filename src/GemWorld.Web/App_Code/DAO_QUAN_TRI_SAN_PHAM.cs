@@ -42,4 +42,21 @@ public class DAO_QUAN_TRI_SAN_PHAM : DAO_CoSo
             ThamSoChuoi("@DiaChiIp", SqlDbType.VarChar, 45, diaChiIp));
         return Convert.ToInt32(ketQua) == 1;
     }
+
+    /// <summary>
+    /// Điều chỉnh tồn vật lý (nhập hàng, kiểm kê) qua hợp đồng kho F04: ghi sổ biến động, không cho thấp hơn lượng giữ.
+    /// Trả mã kết quả <see cref="KetQuaDonHang"/>; <paramref name="tonSau"/> là tồn vật lý sau khi điều chỉnh.
+    /// </summary>
+    public string DieuChinhTon(int sanPhamId, int chenhLech, string lyDo, int nguoiId, Guid maThaoTac, string diaChiIp, out int? tonSau)
+    {
+        DataRow r = DocDuLieu("dbo.sp_SanPham_DieuChinhTon",
+            new SqlParameter("@SanPhamId", SqlDbType.Int) { Value = sanPhamId },
+            new SqlParameter("@ChenhLech", SqlDbType.Int) { Value = chenhLech },
+            ThamSoChuoi("@LyDo", SqlDbType.NVarChar, 300, lyDo),
+            new SqlParameter("@NguoiId", SqlDbType.Int) { Value = nguoiId },
+            new SqlParameter("@MaThaoTac", SqlDbType.UniqueIdentifier) { Value = maThaoTac },
+            ThamSoChuoi("@DiaChiIp", SqlDbType.VarChar, 45, diaChiIp)).Tables[0].Rows[0];
+        tonSau = r["TonVatLy"] == DBNull.Value ? (int?)null : (int)r["TonVatLy"];
+        return (string)r["KetQua"];
+    }
 }

@@ -27,6 +27,13 @@ BEGIN
 END;
 GO
 
+-- Phí giao hàng cho đơn mới (VND). Chốt vào DON_HANG.PhiGiao lúc đặt; đổi ở đây chỉ áp dụng cho đơn đặt sau.
+IF COL_LENGTH(N'dbo.THONG_TIN_CUA_HANG', N'PhiGiaoHang') IS NULL
+    ALTER TABLE dbo.THONG_TIN_CUA_HANG ADD PhiGiaoHang decimal(18,0) NOT NULL
+        CONSTRAINT DF_THONG_TIN_CUA_HANG_PhiGiaoHang DEFAULT 30000
+        CONSTRAINT CK_THONG_TIN_CUA_HANG_PhiGiaoHang CHECK (PhiGiaoHang >= 0);
+GO
+
 -- Thông tin do chủ cửa hàng cung cấp. Email, Zalo, Facebook, bản đồ chưa có nên để trống.
 IF NOT EXISTS (SELECT 1 FROM dbo.THONG_TIN_CUA_HANG WHERE Id = 1)
     INSERT dbo.THONG_TIN_CUA_HANG (Id, DiaChi, DienThoai, GioMoCua)
@@ -37,7 +44,7 @@ CREATE OR ALTER PROCEDURE dbo.sp_CuaHang_ThongTin
 AS
 BEGIN
     SET NOCOUNT ON;
-    SELECT DiaChi, DienThoai, GioMoCua, Email, Zalo, FacebookUrl, BanDoUrl, NgayCapNhat
+    SELECT DiaChi, DienThoai, GioMoCua, Email, Zalo, FacebookUrl, BanDoUrl, PhiGiaoHang, NgayCapNhat
     FROM dbo.THONG_TIN_CUA_HANG
     WHERE Id = 1;
 END;

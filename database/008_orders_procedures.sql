@@ -476,7 +476,8 @@ GO
     Dòng đã có giữ đơn giá chốt; dòng mới lấy giá hiện hành. Đơn Chờ xác nhận điều chỉnh lượng giữ theo chênh lệch
     (thiếu tồn thì không đổi gì). Không gia hạn hạn giữ. Quyền donhang.sua.
     @RowVersion: phiên bản đơn người sửa đang thấy; khác thì xung_dot.
-    @DanhSach: <gio><sp id="12" sl="2"/>...</gio> (toàn bộ dòng sau khi sửa, ít nhất một dòng).
+    @DanhSach: <gio><sp id="12" sl="2"/>...</gio> (toàn bộ dòng sau khi sửa). Đơn Chờ xác nhận cần ít nhất một dòng;
+    đơn nháp (F07) được để trống dòng và chỉ cần có dòng khi gửi xử lý.
     Kết quả: KetQua.
 */
 CREATE OR ALTER PROCEDURE dbo.sp_DonHang_CapNhatChuaXacNhan
@@ -502,7 +503,6 @@ BEGIN
     IF @MaThaoTac IS NULL OR @RowVersion IS NULL
         OR LEN(LTRIM(RTRIM(ISNULL(@TenNguoiNhan, N'')))) = 0 OR LEN(LTRIM(RTRIM(ISNULL(@DiaChi, N'')))) = 0
         OR @DienThoai IS NULL OR LEN(@DienThoai) <> 10 OR @DienThoai NOT LIKE '0%' OR @DienThoai LIKE '%[^0-9]%'
-        OR NOT EXISTS (SELECT 1 FROM @Moi)
         OR EXISTS (SELECT 1 FROM @Moi WHERE SanPhamId IS NULL OR SoLuong IS NULL OR SoLuong NOT BETWEEN 1 AND 10)
         OR (SELECT COUNT(*) FROM @Moi) <> (SELECT COUNT(DISTINCT SanPhamId) FROM @Moi)
         OR (SELECT COUNT(*) FROM @Moi) > 30
@@ -546,9 +546,10 @@ BEGIN
         RETURN;
     END;
     IF @HienTai NOT IN ('nhap', 'cho_xac_nhan') OR @RV <> @RowVersion
+        OR (@HienTai = 'cho_xac_nhan' AND NOT EXISTS (SELECT 1 FROM @Moi))
     BEGIN
         ROLLBACK;
-        SELECT CASE WHEN @HienTai NOT IN ('nhap', 'cho_xac_nhan') THEN 'khong_hop_le' ELSE 'xung_dot' END AS KetQua;
+        SELECT CASE WHEN @RV <> @RowVersion AND @HienTai IN ('nhap', 'cho_xac_nhan') THEN 'xung_dot' ELSE 'khong_hop_le' END AS KetQua;
         RETURN;
     END;
 
@@ -601,7 +602,7 @@ BEGIN
     UPDATE dbo.DON_HANG
     SET TenNguoiNhan = LTRIM(RTRIM(@TenNguoiNhan)), DienThoai = @DienThoai, DiaChi = LTRIM(RTRIM(@DiaChi)),
         GhiChu = LTRIM(RTRIM(ISNULL(@GhiChu, N''))), NgayCapNhat = @Bay,
-        TienHang = (SELECT SUM(ThanhTien) FROM dbo.CHI_TIET_DON_HANG WHERE DonHangId = @DonHangId)
+        TienHang = ISNULL((SELECT SUM(ThanhTien) FROM dbo.CHI_TIET_DON_HANG WHERE DonHangId = @DonHangId), 0)
     WHERE Id = @DonHangId;
 
     IF @HienTai = 'cho_xac_nhan' AND EXISTS (SELECT 1 FROM @CL WHERE SoLuongMoi <> SoLuongCu)

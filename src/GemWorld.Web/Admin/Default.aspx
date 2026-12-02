@@ -23,19 +23,19 @@
         <% if (CoQuyen("donhang.xem")) { %>
         <h2 class="section-title">Đơn hàng</h2>
         <div class="stat-grid">
-            <div class="stat-card<%= SoLieu("DonChoXacNhan") > 0 ? " is-warn" : "" %>">
+            <a class="stat-card<%= SoLieu("DonChoXacNhan") > 0 ? " is-warn" : "" %>" href="<%= ResolveUrl("~/Admin/DonHang.aspx?trangthai=cho_xac_nhan") %>">
                 <span class="stat-icon"><%= BieuTuong.Svg("clock") %></span>
                 <div><span class="stat-number"><%= SoLieu("DonChoXacNhan") %></span><span class="stat-label">Chờ xác nhận</span>
                     <% if (SoLieu("DonSapHetHan") > 0) { %><span class="stat-note"><%= SoLieu("DonSapHetHan") %> đơn hết hạn giữ trong 2 giờ</span><% } %></div>
-            </div>
-            <div class="stat-card">
+            </a>
+            <a class="stat-card" href="<%= ResolveUrl("~/Admin/DonHang.aspx?trangthai=da_xac_nhan") %>">
                 <span class="stat-icon"><%= BieuTuong.Svg("circle-check") %></span>
                 <div><span class="stat-number"><%= SoLieu("DonDaXacNhan") %></span><span class="stat-label">Đã xác nhận, chờ giao</span></div>
-            </div>
-            <div class="stat-card">
+            </a>
+            <a class="stat-card" href="<%= ResolveUrl("~/Admin/DonHang.aspx?trangthai=dang_giao") %>">
                 <span class="stat-icon"><%= BieuTuong.Svg("truck") %></span>
                 <div><span class="stat-number"><%= SoLieu("DonDangGiao") %></span><span class="stat-label">Đang giao</span></div>
-            </div>
+            </a>
             <div class="stat-card is-ok">
                 <span class="stat-icon"><%= BieuTuong.Svg("banknote") %></span>
                 <div><span class="stat-number"><%= SoLieu("DonHomNay") %></span><span class="stat-label">Đơn hôm nay · <%: HienThiSanPham.Gia(Tien("GiaTriDonHomNay")) %></span>
@@ -69,11 +69,11 @@
         <div class="grid grid-2">
             <% if (CoQuyen("donhang.xem")) { %>
             <section class="main-card" aria-labelledby="don-moi">
-                <h2 id="don-moi" class="card-header">Đơn mới nhất</h2>
+                <h2 id="don-moi" class="card-header"><span>Đơn mới nhất</span><a class="card-header-meta" href="<%= ResolveUrl("~/Admin/DonHang.aspx") %>">Xem tất cả</a></h2>
                 <div class="table-wrap">
                     <asp:GridView ID="gv_don" runat="server" AutoGenerateColumns="false" CssClass="table" GridLines="None" UseAccessibleHeader="true" EnableViewState="false">
                         <Columns>
-                            <asp:TemplateField HeaderText="Đơn"><ItemTemplate><span class="cell-title"><%#: Eval("Ma") %></span><span class="cell-sub"><%#: HienThiDonHang.Gio(Eval("NgayTao")) %></span></ItemTemplate></asp:TemplateField>
+                            <asp:TemplateField HeaderText="Đơn"><ItemTemplate><a class="cell-title" href="<%# ResolveUrl("~/Admin/ChiTietDonHang.aspx?id=" + Eval("Id")) %>"><%#: Eval("Ma") %></a><span class="cell-sub"><%#: HienThiDonHang.Gio(Eval("NgayTao")) %></span></ItemTemplate></asp:TemplateField>
                             <asp:BoundField DataField="TenNguoiNhan" HeaderText="Người nhận" HtmlEncode="true" />
                             <asp:TemplateField HeaderText="Tổng" ItemStyle-CssClass="num" HeaderStyle-CssClass="num"><ItemTemplate><%# HienThiSanPham.Gia(Eval("TongTien")) %></ItemTemplate></asp:TemplateField>
                             <asp:TemplateField HeaderText="Trạng thái"><ItemTemplate><span class="badge <%# LopTrangThaiDon(Eval("TrangThai")) %>"><%#: HienThiDonHang.TenTrangThai(Eval("TrangThai")) %></span></ItemTemplate></asp:TemplateField>

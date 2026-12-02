@@ -14,6 +14,7 @@ GO
     Ghi nhận tiền thu (COD) hoặc tiền hoàn cho một đơn. Quyền donhang.thutien.
     Thu: đơn đã gửi xử lý và chưa hủy; số đã thu ròng không vượt tổng đơn.
     Hoàn: không vượt số đã thu ròng; được hoàn cả khi đơn đã hủy (khách đã trả trước khi hủy).
+    Đơn đã lưu trữ (F07) coi như không tìm thấy: bỏ lưu trữ trước khi ghi thêm tiền.
     @MaThaoTac: gửi lại cùng mã trả da_ton_tai, không ghi khoản thứ hai.
 */
 CREATE OR ALTER PROCEDURE dbo.sp_DonHang_GhiThanhToan
@@ -55,7 +56,7 @@ BEGIN
     DECLARE @TrangThai varchar(20), @Tong decimal(18,0), @DaThu decimal(18,0), @DaHoan decimal(18,0), @Ma varchar(12);
     SELECT @TrangThai = TrangThai, @Tong = TongTien, @DaThu = DaThu, @DaHoan = DaHoan, @Ma = Ma
     FROM dbo.DON_HANG WITH (UPDLOCK, HOLDLOCK, ROWLOCK)
-    WHERE Id = @DonHangId;
+    WHERE Id = @DonHangId AND DaLuuTru = 0;
 
     IF @TrangThai IS NULL
     BEGIN
@@ -125,7 +126,7 @@ BEGIN
 
     BEGIN TRANSACTION;
     DECLARE @TrangThai varchar(20), @Ma varchar(12);
-    SELECT @TrangThai = TrangThai, @Ma = Ma FROM dbo.DON_HANG WITH (UPDLOCK, HOLDLOCK, ROWLOCK) WHERE Id = @DonHangId;
+    SELECT @TrangThai = TrangThai, @Ma = Ma FROM dbo.DON_HANG WITH (UPDLOCK, HOLDLOCK, ROWLOCK) WHERE Id = @DonHangId AND DaLuuTru = 0;
 
     IF @TrangThai IS NULL
     BEGIN

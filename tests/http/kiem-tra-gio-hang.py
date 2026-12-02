@@ -1,6 +1,8 @@
 """Kiểm thử giỏ hàng GemWorld F03 qua HTTP (IIS Express localhost:8089)."""
 import html, http.cookiejar, re, subprocess, sys, urllib.parse, urllib.request
 
+import csdl  # sqlcmd đọc tiếng Việt qua tệp UTF-8, không qua pipe
+
 sys.stdout.reconfigure(encoding="utf-8")
 BASE = "http://localhost:8089"
 results = []
@@ -43,7 +45,7 @@ def hidden(page):
 
 
 def sql(q):
-    return subprocess.run(["sqlcmd", "-S", "localhost", "-E", "-C", "-I", "-d", "GemWorld", "-b", "-h-1", "-W", "-Q", "SET NOCOUNT ON;" + q],
+    return csdl.chay(["sqlcmd", "-S", "localhost", "-E", "-C", "-I", "-d", "GemWorld", "-b", "-h-1", "-W", "-Q", "SET NOCOUNT ON;" + q],
                           capture_output=True, text=True).stdout.strip()
 
 

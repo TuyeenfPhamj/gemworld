@@ -60,6 +60,52 @@ public static class HienThiDonHang
         return so.Length == 10 ? so.Substring(0, 4) + " *** " + so.Substring(7) : "";
     }
 
+    /// <summary>Nhãn trạng thái trong khu quản trị (badge của admin.css).</summary>
+    public static string NhanQuanTri(object trangThai)
+    {
+        string lop;
+        switch (Convert.ToString(trangThai))
+        {
+            case "hoan_thanh": lop = "badge-success"; break;
+            case "da_huy": lop = "badge-muted"; break;
+            case "cho_xac_nhan": lop = "badge-warning"; break;
+            case "nhap": lop = "badge-primary"; break;
+            default: lop = "badge-info"; break;
+        }
+        return "<span class=\"badge " + lop + "\">" + TenTrangThai(trangThai) + "</span>";
+    }
+
+    /// <summary>Tên ngắn của yêu cầu hoàn hàng cho khu quản trị.</summary>
+    public static string TenHoanQuanTri(object trangThai)
+    {
+        switch (Convert.ToString(trangThai))
+        {
+            case "cho_duyet": return "Hoàn hàng: chờ duyệt";
+            case "da_duyet": return "Hoàn hàng: đã duyệt, chờ nhận";
+            case "tu_choi": return "Hoàn hàng: đã từ chối";
+            case "da_nhan": return "Hoàn hàng: đã nhận lại";
+            default: return "";
+        }
+    }
+
+    /// <summary>Thời gian còn lại tới mốc UTC: "còn 5 giờ 12 phút", "còn 8 phút", "đã quá hạn".</summary>
+    public static string ConLai(object hetHanUtc)
+    {
+        if (hetHanUtc == null || hetHanUtc == DBNull.Value) return "";
+        TimeSpan con = DateTime.SpecifyKind(Convert.ToDateTime(hetHanUtc), DateTimeKind.Utc) - DateTime.UtcNow;
+        if (con <= TimeSpan.Zero) return "đã quá hạn";
+        int gio = (int)con.TotalHours, phut = con.Minutes;
+        return "còn " + (gio > 0 ? gio + " giờ " + phut + " phút" : Math.Max(phut, 1) + " phút");
+    }
+
+    /// <summary>Hạn giữ còn dưới 2 giờ: cần xác nhận gấp.</summary>
+    public static bool SapHetHan(object hetHanUtc)
+    {
+        if (hetHanUtc == null || hetHanUtc == DBNull.Value) return false;
+        TimeSpan con = DateTime.SpecifyKind(Convert.ToDateTime(hetHanUtc), DateTimeKind.Utc) - DateTime.UtcNow;
+        return con > TimeSpan.Zero && con <= TimeSpan.FromHours(2);
+    }
+
     public static string TrangThaiThanhToan(decimal daThanhToan, decimal tongTien)
     {
         if (daThanhToan <= 0) return "Chưa thanh toán (trả khi nhận hàng)";

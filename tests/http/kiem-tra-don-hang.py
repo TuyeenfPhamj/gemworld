@@ -7,6 +7,8 @@ Không chỉnh đồng hồ máy: mốc 24 giờ được kiểm bằng cách l�
 """
 import html, http.cookiejar, json, os, re, subprocess, sys, threading, time, urllib.parse, urllib.request, uuid
 
+import csdl  # sqlcmd đọc tiếng Việt qua tệp UTF-8, không qua pipe
+
 sys.stdout.reconfigure(encoding="utf-8")
 BASE = "http://localhost:8089"
 GOC = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -25,7 +27,7 @@ def check(name, ok, info=""):
 # ---------------- SQL ----------------
 
 def sql_rows(q):
-    r = subprocess.run(["sqlcmd", "-S", "localhost", "-E", "-C", "-I", "-f", "65001", "-d", "GemWorld", "-b", "-h-1", "-W",
+    r = csdl.chay(["sqlcmd", "-S", "localhost", "-E", "-C", "-I", "-f", "65001", "-d", "GemWorld", "-b", "-h-1", "-W",
                         "-s", "|", "-Q", "SET NOCOUNT ON;" + q], capture_output=True)
     if r.returncode != 0:
         raise RuntimeError("sqlcmd: " + (r.stdout + r.stderr).decode("utf-8", "replace").strip())

@@ -19,3 +19,5 @@
 *.jpeg binary
 *.png binary
 *.webp binary
+# File cài đặt đầy đủ do scripts/xuat-csdl.ps1 tạo (~35 MB, chủ yếu ảnh dạng hex): không hiện diff.
+database/ban-giao/*.sql -diff linguist-generated

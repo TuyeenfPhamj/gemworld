@@ -1,4 +1,4 @@
-# Database GemWorld
+﻿# Database GemWorld
 
 Script SQL chạy trên SQL Server, database riêng `GemWorld`. Dùng SSMS, SQL Server Object Explorer hoặc `sqlcmd`.
 
@@ -12,7 +12,7 @@ sqlcmd -S localhost -E -C -f 65001 -b -i database\003_catalog_seed.sql
 
 Database được tạo với collation `Vietnamese_100_CI_AS` cố định, không phụ thuộc collation mặc định của SQL Server trên từng máy.
 
-Sau khi chạy 004–005, tạo tài khoản quản trị đầu tiên bằng `scripts/tao-tai-khoan.ps1` (xem `docs/auth-verification.md`).
+Sau khi chạy đủ script, `demo/001_prepare_demo.sql` tạo 5 tài khoản quản trị và đơn mẫu (mục Dữ liệu demo). Không dùng bộ demo thì tạo tài khoản quản trị đầu tiên bằng `scripts/tao-tai-khoan.ps1` (xem `docs/auth-verification.md`).
 
 `-E` đăng nhập Windows; dùng SQL Authentication thì thay bằng `-U <user> -P <mật khẩu>` (không lưu mật khẩu vào file trong repo). Script đã tự bật `QUOTED_IDENTIFIER` và `ANSI_NULLS` cần cho index có điều kiện.
 
@@ -42,24 +42,77 @@ Sau khi chạy 004–005, tạo tài khoản quản trị đầu tiên bằng `s
 | `024_admin_dashboard_procedures.sql` | Số liệu bảng điều khiển: sản phẩm đang bán/chưa bán/sắp hết/hết hàng, đơn theo trạng thái và sắp hết hạn giữ, đơn và tiền theo ngày giờ Việt Nam, 8 đơn mới nhất, sản phẩm cần nhập thêm, đánh giá chờ duyệt. Chạy sau 019 |
 | `013_admin_accounts_procedures.sql` | Quản trị tài khoản: danh sách tìm/lọc/phân trang (không trả mã băm), tạo, sửa/đổi vai trò, đặt lại mật khẩu, khóa/mở/lưu trữ/khôi phục, xóa tài khoản thử chưa có lịch sử; bảo vệ admin hoạt động cuối bằng khóa ứng dụng; đổi quyền/khóa tăng `PhienBanXacThuc`. Chạy sau 008 |
 | `009_order_lookup_procedures.sql` | Tra cứu đơn cho khách theo SHA-256 của khóa trong liên kết; không trả người thao tác hay ghi chú nội bộ |
+| `demo/001_prepare_demo.sql` | Bộ demo (F10): 5 tài khoản quản trị, 8 đơn đủ trạng thái, 2 đánh giá của khách đã mua. Chạy sau 024 |
+| `ban-giao/gemworld-day-du.sql` | File cài đặt đầy đủ (schema + procedure + toàn bộ dữ liệu) do `scripts/xuat-csdl.ps1` tạo; nạp bằng `nap-csdl.cmd`. Không sửa tay |
 
 ## Thứ tự chạy
 
 Số file thể hiện module sở hữu, không phải thứ tự sắp xếp theo tên. Thứ tự đúng khi đủ module:
 
 ```text
-001 → 002 → 003 → 027 → 028 → 004 → 005 → 022 → 007 → 023 → 008 → 026 → 009 → 011 → 010 → 013 → 016 → 017 → 019 → 020 → 021 → 024 → demo
+001 → 002 → 003 → 027 → 028 → 004 → 005 → 022 → 007 → 023 → 008 → 026 → 009 → 011 → 010 → 013 → 016 → 017 → 019 → 020 → 021 → 024 → demo/001
 ```
 
-Chỉ chạy các file đang có trong thư mục; bảng trên được cập nhật cùng pull request thêm script mới. File `025` trong kế hoạch không cần: mã đơn và index duy nhất đã nằm trong `007`.
+Chỉ chạy các file đang có trong thư mục; bảng trên được cập nhật cùng pull request thêm script mới. File `025` trong kế hoạch không cần: mã đơn và index duy nhất đã nằm trong `007`. Cần SQL Server 2017 trở lên (`CREATE OR ALTER`, `STRING_AGG`).
+
+Cách nhanh hơn trên máy mới: nạp **một file** `ban-giao/gemworld-day-du.sql` bằng `nap-csdl.cmd` (mục dưới), không cần chạy từng script.
+
+## Dữ liệu demo (`demo/001_prepare_demo.sql`)
+
+Chạy sau 024. Thêm phần còn thiếu, không ghi đè dữ liệu vận hành; chạy lại không nhân bản.
+
+| Nhóm | Bộ demo | Ghi chú |
+| --- | --- | --- |
+| Danh mục / sản phẩm / ảnh | 6 / 60 / 237 | Từ 003, 027 (vượt mức tối thiểu 4/16) |
+| Tài khoản | 2 quản trị viên (`quanly`, `quocbao`) + 3 nhân viên (`nhanvien`, `ngoctram`, `hoanglong`) | Chỉ có mã băm BCrypt trong SQL. Tài khoản đã có (theo tên đăng nhập) giữ nguyên mật khẩu, vai trò, trạng thái |
+| Đơn hàng | 8: 1 nháp, 2 chờ xác nhận, 1 đã xác nhận, 1 đang giao, 2 hoàn thành (đã thu tiền), 1 đã hủy | Đi qua đúng procedure đặt, gửi xử lý, xác nhận, xuất kho, hoàn thành, hủy, thu tiền nên lịch sử, sổ kho, giao dịch, nhật ký khớp trạng thái. Nhận diện bằng `MaGuiLap` cố định: đơn đã có thì bỏ qua cả đơn |
+| Đánh giá | 180 bài mẫu (021) + 2 bài của khách đã mua, gắn đơn hoàn thành | Mọi sản phẩm có bài đã duyệt; có bài chờ duyệt và đã ẩn |
+
+- Hai đơn chờ xác nhận có hạn giữ 24 giờ tính từ lúc chạy script; quá hạn thì tác vụ dọn (mục dưới) tự hủy và trả hàng.
+- Đơn web do script tạo có khóa tra cứu ngẫu nhiên không lưu lại; cần liên kết cho khách thì bấm cấp lại trong trang chi tiết đơn.
+- Mật khẩu tài khoản demo không nằm trong repo. Máy phát triển lưu ở `scripts/tai-khoan-thu.local.json` (Git bỏ qua); đổi bằng trang Đổi mật khẩu, hoặc quản trị viên đặt lại trong trang Tài khoản.
+- Kiểm tra tính nhất quán (tồn = sổ kho, lượng giữ = đơn đang giữ, tiền đơn = tổng dòng, thu/hoàn = giao dịch, mã băm ảnh...): `sqlcmd -S localhost -E -C -f 65001 -d GemWorld -i tests\sql\kiem-tra-nhat-quan.sql`, mọi dòng phải là `Đạt`.
+
+## Chuyển sang máy khác: một file SQL đầy đủ
+
+`ban-giao/gemworld-day-du.sql` chứa schema, procedure và **toàn bộ dữ liệu** tại lúc xuất: nội dung ảnh, mô tả HTML, tài khoản (mật khẩu đã băm), ma trận quyền, đơn, lịch sử, sổ kho, giao dịch, đánh giá, nhật ký. Id giữ nguyên; đơn tiếp theo có cùng mã như ở máy nguồn.
+
+**Nạp trên máy nhận:**
+
+1. Tạo `src/GemWorld.Web/ConnectionStrings.config` (`scripts/setup-local.ps1` chép từ bản mẫu), sửa `Data Source`, `Initial Catalog` (tên database muốn dùng) và cách đăng nhập. Website và bộ nạp dùng chung file này.
+2. Chạy `nap-csdl.cmd` ở thư mục gốc repo (nhấp đúp hoặc chạy trong cmd/PowerShell). Bộ nạp:
+   - in máy chủ, tên database và hỏi xác nhận (không in mật khẩu);
+   - tạo database với collation `Vietnamese_100_CI_AS` nếu chưa có (tài khoản cần quyền tạo database; nếu không, nhờ quản trị SQL tạo database trống rồi chạy lại);
+   - **từ chối** nếu database đã có bảng/procedure (kể cả GemWorld nạp lần trước): không xóa, không ghi đè, không nạp trùng;
+   - chạy cả file trong một transaction; lỗi ở đâu thì hoàn tác, database vẫn trống;
+   - đối chiếu số dòng, checksum từng bảng và mã băm từng ảnh với nguồn trước khi COMMIT.
+3. Chạy website, đăng nhập bằng tài khoản của máy nguồn, cài tác vụ dọn đơn quá hạn (mục dưới).
+
+Mã thoát của `nap-csdl.cmd`: 0 xong; 1 lỗi (đã hoàn tác); 2 từ chối (cấu hình, database không trống, sai collation); 3 người dùng không đồng ý. Chạy tự động không hỏi: `nap-csdl.cmd -KhongHoi`.
+
+Không dùng `nap-csdl.cmd` thì nạp bằng `sqlcmd` vào một database trống có collation `Vietnamese_100_CI_AS` (bắt buộc `-b`): `sqlcmd -S <máy chủ> -d <database> -E -C -b -f 65001 -i database\ban-giao\gemworld-day-du.sql`. File tự chặn khi chạy trong SSMS thường, trên database hệ thống, database không trống hoặc sai collation.
+
+LocalDB: dùng `Data Source=(localdb)\MSSQLLocalDB;...;Encrypt=False` (LocalDB không nhận kết nối mã hóa từ `System.Data.SqlClient`).
+
+**Xuất lại trên máy nguồn** (sau khi thêm/sửa dữ liệu): `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\xuat-csdl.ps1`. Nguồn là database trong `ConnectionStrings.config`; dữ liệu đọc trong một transaction SERIALIZABLE nên nhất quán giữa các bảng (thao tác ghi trên website chờ vài giây). Schema lấy từ các script trong thư mục này nên script phải khớp database đang chạy; `tests/chuyen-may/doi-chieu-nguon-dich.ps1` so schema, procedure và dữ liệu từng bảng giữa hai database.
+
+**Sao lưu định kỳ** vẫn nên dùng backup của SQL Server (SSMS → Tasks → Back Up, hoặc `BACKUP DATABASE`); file `.bak` không commit vào repo. Ảnh nằm trong database nên không cần sao lưu thư mục ảnh riêng.
 
 ## Dọn đơn quá hạn giữ 24 giờ
 
-`scripts/don-het-han.ps1` gọi `sp_DonHang_HetHanGiu` (đọc chuỗi kết nối từ `ConnectionStrings.config`, không nhận mật khẩu qua tham số). Đặt lịch chạy mỗi phút bằng Windows Task Scheduler để đơn quá hạn được trả hàng cả khi không ai mở website; đặt đơn, xác nhận và tra cứu cũng tự dọn trước khi tính tồn.
+`scripts/don-het-han.ps1` gọi `sp_DonHang_HetHanGiu` (đọc chuỗi kết nối từ `ConnectionStrings.config`, không nhận mật khẩu qua tham số). Tác vụ Windows Task Scheduler chạy script mỗi phút để đơn quá hạn được trả hàng cả khi không ai mở website; đặt đơn, xác nhận và tra cứu cũng tự dọn trước khi tính tồn.
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts\don-het-han.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\tac-vu-het-han.ps1 -Cai       # cài (chạy thử một lần trước)
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\tac-vu-het-han.ps1 -KiemTra   # lần chạy cuối, kết quả, lần tới
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\tac-vu-het-han.ps1 -Go        # gỡ
 ```
+
+- Tác vụ `\GemWorld\GemWorld - Don qua han giu` chạy dưới tài khoản Windows đang dùng, ẩn cửa sổ (`conhost --headless`), không cần quyền quản trị, không lưu mật khẩu. Kết quả lần chạy cuối ghi ở `%LOCALAPPDATA%\GemWorld\don-het-han.txt`; `-KiemTra` đọc tệp này vì chạy ẩn thì Task Scheduler luôn thấy mã thoát 0.
+- Mặc định tác vụ chỉ chạy khi tài khoản đang đăng nhập; máy tắt hay chưa đăng nhập thì chạy bù ngay khi có thể. Hạn giữ lưu trong SQL nên đơn tồn đọng vẫn được hủy đúng một lần. Muốn chạy cả khi chưa đăng nhập: mở PowerShell bằng quyền Administrator và thêm `-ChayKhiDangXuat`.
+- LocalDB không chạy được từ Task Scheduler (instance LocalDB gắn với phiên đăng nhập); máy dùng LocalDB thì website vẫn tự dọn khi có truy cập, hoặc dùng SQL Server Express/Developer.
+- Di chuyển thư mục repo thì chạy lại `-Cai`.
+- Chạy tay một lần: `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\don-het-han.ps1`.
 
 ## Ảnh sản phẩm
 

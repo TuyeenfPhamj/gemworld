@@ -1,6 +1,6 @@
 ﻿/*
-    GemWorld 024 - Số liệu bảng điều khiển quản trị (F05). Chạy sau 007, 023, 011.
-    Chỉ đọc số liệu có thật trong SQL (catalog, đơn, giao dịch tiền); không tính đánh giá (F08 chưa có).
+    GemWorld 024 - Số liệu bảng điều khiển quản trị (F05; F08 thêm số đánh giá chờ duyệt). Chạy sau 007, 023, 011, 019.
+    Chỉ đọc số liệu có thật trong SQL (catalog, đơn, giao dịch tiền, đánh giá).
     "Hôm nay" tính theo giờ Việt Nam (UTC+7).
 */
 SET ANSI_NULLS ON;
@@ -35,7 +35,8 @@ BEGIN
         (SELECT COUNT(*) FROM dbo.DON_HANG WHERE NgayTao >= @DauNgay AND TrangThai <> 'nhap') AS DonHomNay,
         (SELECT ISNULL(SUM(TongTien), 0) FROM dbo.DON_HANG WHERE NgayTao >= @DauNgay AND TrangThai NOT IN ('nhap', 'da_huy')) AS GiaTriDonHomNay,
         (SELECT ISNULL(SUM(CASE Loai WHEN 'thu' THEN SoTien ELSE -SoTien END), 0) FROM dbo.GIAO_DICH_THANH_TOAN
-            WHERE ThoiDiem >= DATEADD(DAY, -30, @Bay)) AS ThuRong30Ngay;
+            WHERE ThoiDiem >= DATEADD(DAY, -30, @Bay)) AS ThuRong30Ngay,
+        (SELECT COUNT(*) FROM dbo.DANH_GIA WHERE TrangThai = 'cho_duyet') AS DanhGiaChoDuyet;
 
     SELECT TOP (8) d.Id, d.Ma, d.NgayTao, d.TenNguoiNhan, d.TongTien, d.TrangThai, d.HetHanGiuLuc
     FROM dbo.DON_HANG d

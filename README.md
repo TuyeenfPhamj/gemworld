@@ -28,6 +28,11 @@ LocalDB                                : Data Source=(localdb)\MSSQLLocalDB;Init
 
 Tùy chọn: `chay-gemworld.cmd -Cong 8090` (đổi cổng), `-KhongChayWeb` (chỉ chuẩn bị database). Khi tải file từ Internet, Windows có thể hỏi "Windows protected your PC": chọn **More info → Run anyway**.
 
+Tài liệu Word cho người nhận dự án (thư mục `docs/ban-giao`):
+
+- [`Huong-dan-cai-dat-va-chay-GemWorld.docx`](docs/ban-giao/Huong-dan-cai-dat-va-chay-GemWorld.docx): hướng dẫn từng bước có hình, từ file ZIP đến đăng nhập quản trị, kèm bảng xử lý lỗi thường gặp.
+- [`Gioi-thieu-website-GemWorld.docx`](docs/ban-giao/Gioi-thieu-website-GemWorld.docx): giới thiệu website, chức năng cho khách và khu quản trị, phân quyền, ảnh chụp màn hình.
+
 ## Công nghệ
 
 | Thành phần | Lựa chọn |

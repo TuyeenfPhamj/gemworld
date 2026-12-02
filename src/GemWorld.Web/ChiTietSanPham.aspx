@@ -1,5 +1,6 @@
 <%@ Page Title="Chi tiết sản phẩm | GemWorld" Language="C#" MasterPageFile="~/Site.master" AutoEventWireup="true" CodeFile="ChiTietSanPham.aspx.cs" Inherits="ChiTietSanPham" %>
 <%@ Register Src="~/Controls/TheSanPham.ascx" TagPrefix="gw" TagName="TheSanPham" %>
+<%@ Register Src="~/Controls/DanhGiaSanPham.ascx" TagPrefix="gw" TagName="DanhGiaSanPham" %>
 
 <asp:Content ID="MainBody" ContentPlaceHolderID="MainContent" runat="server">
     <div class="container page-product">
@@ -43,6 +44,9 @@
                     <a class="product-category" href="<%: HienThiSanPham.UrlDanhMuc(SP["DanhMucMa"]) %>"><%: SP["TenDanhMuc"] %></a>
                     <h1 id="ten-sp"><%: SP["Ten"] %></h1>
                     <p class="product-code">Mã sản phẩm <strong><%: SP["Ma"] %></strong></p>
+                    <% if (SoDanhGia > 0) { %>
+                    <a class="rating-line" href="#danh-gia"><%= HienThiDanhGia.Sao(DiemDanhGia) %><span><%: HienThiDanhGia.DiemTrungBinh(DiemDanhGia) %>/5 · <%= SoDanhGia %> đánh giá</span></a>
+                    <% } %>
                     <p class="buy-price"><%: HienThiSanPham.Gia(SP["Gia"]) %></p>
 
                     <p class="<%= ConHang ? (CoTheBan <= 3 ? "stock-line stock-low" : "stock-line stock-in") : "stock-line stock-out" %>">
@@ -114,8 +118,10 @@
                 </section>
             </div>
 
-            <%-- Đánh giá đã duyệt và điểm trung bình: gắn ở gói đánh giá (F08). --%>
-            <asp:PlaceHolder ID="ph_danhgia" runat="server" Visible="false" />
+            <%-- Đánh giá đã duyệt và điểm trung bình (F08). --%>
+            <asp:PlaceHolder ID="ph_danhgia" runat="server">
+                <gw:DanhGiaSanPham ID="ds_danhgia" runat="server" />
+            </asp:PlaceHolder>
 
             <asp:PlaceHolder ID="ph_lienquan" runat="server">
                 <section class="related" aria-labelledby="lien-quan">

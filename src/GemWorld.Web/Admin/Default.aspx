@@ -63,6 +63,12 @@
                 <span class="stat-icon"><%= BieuTuong.Svg("circle-alert") %></span>
                 <div><span class="stat-number"><%= SoLieu("HetHang") %></span><span class="stat-label">Đang bán nhưng hết hàng</span></div>
             </a>
+            <% if (CoQuyen("danhgia.xem")) { %>
+            <a class="stat-card<%= SoLieu("DanhGiaChoDuyet") > 0 ? " is-warn" : "" %>" href="<%= ResolveUrl("~/Admin/DanhGia.aspx?trangthai=cho_duyet") %>">
+                <span class="stat-icon"><%= BieuTuong.Svg("star") %></span>
+                <div><span class="stat-number"><%= SoLieu("DanhGiaChoDuyet") %></span><span class="stat-label">Đánh giá chờ duyệt</span></div>
+            </a>
+            <% } %>
         </div>
         <% } %>
 

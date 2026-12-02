@@ -861,3 +861,15 @@ body.auth-page { background: var(--a-white); }
     .copy-field { flex-direction: column; }
     .totals dd { min-width: 0; }
 }
+
+/* ---------- Đánh giá (F08) ---------- */
+
+.stars { display: inline-flex; gap: 1px; vertical-align: middle; }
+.stars .icon { width: 15px; height: 15px; }
+.stars .star-on { fill: var(--a-champagne); stroke: var(--a-champagne); }
+.stars .star-off { fill: none; stroke: #c3cbd6; }
+.review-excerpt { min-width: 260px; max-width: 460px; color: var(--a-text); line-height: 1.5; }
+.review-excerpt .cell-sub { margin-top: 4px; }
+.row-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+.star-pick { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.star-pick label { color: var(--a-text); font-weight: 400; }

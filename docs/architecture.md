@@ -40,6 +40,13 @@ TraCuuDonHang.aspx?khoa=… → sp_DonHang_TraCuu (so SHA-256 của khóa)
 - **Khóa tra cứu:** 32 byte ngẫu nhiên (`KhoaTraCuu`), database chỉ lưu SHA-256. Trang tra cứu không lưu đệm, không gửi Referer, giới hạn 30 lượt/5 phút mỗi IP; khóa sai trả cùng một thông báo, chỉ biết mã đơn thì không xem được gì. Khóa nằm trong query string nên có thể xuất hiện trong log truy cập của IIS; không chia sẻ log đó.
 - **Thanh toán và hoàn hàng:** thu/hoàn tiền độc lập với giao hàng, không vượt tổng đơn hay số đã thu. Hoàn hàng V1 là hoàn toàn đơn: yêu cầu → admin duyệt → nhận hàng; chỉ cộng lại tồn khi hàng đạt kiểm tra, một lần.
 
+## Quản trị danh mục, sản phẩm, ảnh và bảng điều khiển (F05)
+
+- `Admin/DanhMuc.aspx`, `Admin/DanhMucSua.aspx`: GridView, lọc trên URL, thêm/sửa (mã duy nhất, RowVersion), xóa khi danh mục chưa có sản phẩm nào; lưu xong gọi `MenuDanhMuc.LamMoi()`.
+- `Admin/SanPham.aspx`, `Admin/SanPhamSua.aspx`: lọc theo danh mục/trạng thái/tồn; thông tin và thông số lưu qua `sp_QuanTriSanPham_Luu`. Tồn ban đầu ghi bút toán đầu kỳ, sau đó chỉ đổi qua `DieuChinhTon` (hợp đồng kho F04, mã thao tác chống lặp cấp khi tải trang). Hiển thị cần ít nhất 3 ảnh; lưu trữ và xóa cần `sanpham.xoa`; chỉ xóa thật sản phẩm nháp, tồn 0, chưa có đơn hay biến động kho. Mô tả soạn ở `Admin/MoTaSanPham.aspx` (FreeTextBox), mở từ trang sửa.
+- Ảnh: `FileUpload` (nhiều tệp, giới hạn 17 MB riêng cho `SanPhamSua.aspx` trong `Admin/Web.config`) → `TaiAnhSanPham`: JPEG/PNG ≤ 2 MB, đuôi khớp chữ ký tệp, giải mã được, cạnh 600–4096 px; xoay theo EXIF, ghép nền trắng, cắt vuông quanh sản phẩm, xuất JPEG 1200 × 1200 → nội dung lưu vào `ANH_SAN_PHAM` (không lưu tệp). Tối đa 8 ảnh/sản phẩm; trùng nội dung bị phát hiện qua SHA-256. Khu quản trị xem ảnh (kể cả sản phẩm nháp) qua `Admin/Anh.ashx` (cần đăng nhập, cache riêng tư); cửa hàng vẫn dùng `AnhSanPham.ashx` chỉ cho sản phẩm đang bán.
+- `Admin/Default.aspx`: số liệu thật từ `sp_QuanTri_TongQuan`, hiện theo quyền; SQL lỗi thì báo lỗi, không hiện số bịa. Menu quản trị hiện “Sắp có” cho trang của module chưa bàn giao.
+
 ## Quản trị tài khoản (F06)
 
 - `Admin/TaiKhoan.aspx` (GridView, tìm/lọc trên URL, phân trang ở SQL) và `Admin/TaiKhoanSua.aspx` (thêm/sửa, vai trò, đặt lại mật khẩu, khóa/mở, lưu trữ/khôi phục, xóa). Chỉ quyền `taikhoan.quanly`: guard trang, `YeuCauQuyen` ở từng thao tác ghi và procedure kiểm tra lại.

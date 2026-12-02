@@ -40,6 +40,10 @@
     /// <summary>Mục menu: có quyền thì là liên kết; không có quyền thì hiện mờ kèm khóa để nhân viên biết mục này tồn tại.</summary>
     protected string MucMenu(string trang, string bieuTuong, string nhan, string quyen, params string[] tienTo)
     {
+        // Trang của module chưa bàn giao: hiện mờ "Sắp có" thay vì dẫn tới trang 404.
+        if (!DieuHuong.CoTrang("~/Admin/" + trang))
+            return "<span class=\"is-locked\" title=\"Chức năng đang được hoàn thiện\">" + BieuTuong.Svg(bieuTuong)
+                + "<span class=\"label\">" + nhan + "</span><span class=\"menu-soon\">Sắp có</span></span>";
         if (quyen != null && !Co(quyen))
             return "<span class=\"is-locked\" title=\"Tài khoản của bạn chưa được cấp quyền này\">" + BieuTuong.Svg(bieuTuong)
                 + "<span class=\"label\">" + nhan + "</span>" + BieuTuong.Svg("lock", "lock") + "</span>";
@@ -112,7 +116,6 @@
             <p class="app-sidebar__heading">Sản phẩm</p>
             <ul class="vertical-nav">
                 <li><%= MucMenu("SanPham.aspx", "gem", "Sản phẩm", "sanpham.xem", "SanPham") %></li>
-                <li><%= MucMenu("MoTaSanPham.aspx", "file-text", "Mô tả sản phẩm", "sanpham.sua", "MoTaSanPham") %></li>
                 <li><%= MucMenu("DanhMuc.aspx", "tags", "Danh mục", "danhmuc.xem", "DanhMuc") %></li>
             </ul>
             <p class="app-sidebar__heading">Hệ thống</p>

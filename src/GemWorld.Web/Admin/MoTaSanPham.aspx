@@ -10,6 +10,9 @@
                 <p class="page-title-subheading">Soạn phần “Mô tả” trên trang chi tiết: đoạn văn, chữ đậm/nghiêng, danh sách và liên kết.</p>
             </div>
         </div>
+        <div class="page-title-actions">
+            <% if (!string.IsNullOrEmpty(Request.QueryString["id"])) { %><a class="btn btn-light" href="<%: ResolveUrl("~/Admin/SanPhamSua.aspx?id=" + HttpUtility.UrlEncode(Request.QueryString["id"])) %>"><%= BieuTuong.Svg("arrow-left") %>Về sản phẩm</a><% } %>
+        </div>
     </div>
 
     <asp:Panel ID="pnl_thanhcong" runat="server" Visible="false" CssClass="alert alert-success" role="status">

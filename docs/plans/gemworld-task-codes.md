@@ -74,11 +74,11 @@ Trạng thái ban đầu: **MỚI** = chưa bắt đầu; **XONG** = có bằng 
 | F04.05 | Hết hạn giữ tồn sau 24 giờ | Procedure dọn quá hạn, trả giữ một lần, tranh chấp với xác nhận an toàn; script gọi procedure; restart không đổi deadline | F04.04 | XONG |
 | F04.06 | Lõi thu tiền, hoàn tiền, nhận hoàn | Procedure/DAO giữ tiền độc lập vận chuyển, không thu/hoàn vượt; hoàn toàn đơn, chỉ cộng kho sau nhận/kiểm tra, không ghi lặp | F04.04 | XONG |
 | F04.07 | Kiểm tra giao dịch SQL | Hai khách cùng tranh hàng, nhiều dòng thiếu tồn, gửi lặp, giá đổi, hủy/xuất/hoàn lặp, mốc 24 giờ, khóa tra cứu; kết quả SQL thật | F04.03, F04.05, F04.06 | XONG |
-| F05.01 | CRUD Danh mục | DanhMuc.aspx/DanhMucSua.aspx, tìm/lọc/phân trang; xóa thật bản ghi thử chưa liên kết, chặn danh mục đang có hàng | Không | MỚI |
-| F05.02 | CRUD Sản phẩm | SanPham.aspx/SanPhamSua.aspx, thông số/giá/tồn/trạng thái; staff không xóa; điều chỉnh kho gọi hợp đồng F04; **v1.1:** mô tả dùng FreeTextBox, lọc HTML theo danh sách cho phép, hiển thị định dạng đã kiểm soát ở trang khách | F05.01, F05.03 | MỚI |
-| F05.03 | Upload và phục vụ ảnh | TaiAnhSanPham; JPEG/PNG 2MB, kiểm tra nội dung/kích thước, chuẩn hóa vuông 1200 px; **lưu nội dung vào ANH_SAN_PHAM** (không lưu tệp), 3–8 ảnh/sản phẩm; **v1.1:** dùng `FileUpload`, lưu nội dung vào `ANH_SAN_PHAM`, handler đọc từ DB | F05.01 | MỚI |
-| F05.04 | Tổng quan quản trị | Admin/Default.aspx và procedure 024 đọc số liệu catalog/đơn hiện có; không bịa số liệu hoặc phụ thuộc F08 chưa xong | F05.01 | MỚI |
-| F05.05 | Kiểm tra catalog quản trị | CRUD thật trên bản ghi thử, FK/lịch sử/tồn, upload sai/quá cỡ, gọi URL/POST sai quyền và giao diện theo style | F05.02, F05.04 | MỚI |
+| F05.01 | CRUD Danh mục | DanhMuc.aspx/DanhMucSua.aspx, tìm/lọc/phân trang; xóa thật bản ghi thử chưa liên kết, chặn danh mục đang có hàng | Không | XONG |
+| F05.02 | CRUD Sản phẩm | SanPham.aspx/SanPhamSua.aspx, thông số/giá/tồn/trạng thái; staff không xóa; điều chỉnh kho gọi hợp đồng F04; **v1.1:** mô tả dùng FreeTextBox, lọc HTML theo danh sách cho phép, hiển thị định dạng đã kiểm soát ở trang khách | F05.01, F05.03 | XONG |
+| F05.03 | Upload và phục vụ ảnh | TaiAnhSanPham; JPEG/PNG 2MB, kiểm tra nội dung/kích thước, chuẩn hóa vuông 1200 px; **lưu nội dung vào ANH_SAN_PHAM** (không lưu tệp), 3–8 ảnh/sản phẩm; **v1.1:** dùng `FileUpload`, lưu nội dung vào `ANH_SAN_PHAM`, handler đọc từ DB | F05.01 | XONG |
+| F05.04 | Tổng quan quản trị | Admin/Default.aspx và procedure 024 đọc số liệu catalog/đơn hiện có; không bịa số liệu hoặc phụ thuộc F08 chưa xong | F05.01 | XONG |
+| F05.05 | Kiểm tra catalog quản trị | CRUD thật trên bản ghi thử, FK/lịch sử/tồn, upload sai/quá cỡ, gọi URL/POST sai quyền và giao diện theo style | F05.02, F05.04 | XONG |
 | F06.01 | Danh sách và biểu mẫu tài khoản | TaiKhoan.aspx/TaiKhoanSua.aspx, tìm/lọc/phân trang, xem danh tính/role/trạng thái; không hiển thị hash | Không | XONG |
 | F06.02 | Thêm/sửa/phân quyền | Procedure/DAO tạo hash và cập nhật role/thông tin; duy nhất username, thu hồi ticket khi đổi quyền | F06.01 | XONG |
 | F06.03 | Khóa/mở/xóa và admin cuối | Xóa thật account thử không có lịch sử hoặc khóa/lưu trữ theo điều kiện; luôn còn admin hoạt động kể cả đồng thời | F06.02 | XONG |
@@ -216,3 +216,11 @@ Khi cập nhật tiến độ, dùng bảng chuẩn này và mục 9 của kế 
 - Trang `Admin/TaiKhoan.aspx` (GridView, bộ lọc GET, phân trang) và `Admin/TaiKhoanSua.aspx` (validator kiểu LTWEB + kiểm tra server, PRG, `RowVersion`); không tự thao tác lên chính mình.
 - Bằng chứng: `docs/account-verification.md`; `tests/http/kiem-tra-tai-khoan.py` 42/42 (KT08, thu hồi phiên, admin cuối, hai admin khóa nhau đồng thời); hồi quy F02 49/49 (cập nhật ca trang Tài khoản giờ đã có), F03 31/31, F04 79/79 (ca điều chỉnh kho tự tạo lượng giữ), v1.1 35/35, F09 51/51, bộ lọc HTML 28/28.
 - Ngoài phạm vi: màn hình sửa ma trận quyền theo vai trò (đang đọc từ `VAI_TRO_QUYEN`, sửa bằng SQL).
+
+### F05 Quản trị danh mục/sản phẩm và tổng quan (02/12/2026, nhánh `features/admin-catalog`)
+
+- SQL `011_admin_catalog_crud.sql` (danh mục, sản phẩm, ảnh; quyền kiểm tra trong SQL) và `024_admin_dashboard_procedures.sql` (số liệu bảng điều khiển). Không cần file `012`.
+- Trang `Admin/DanhMuc.aspx`, `DanhMucSua.aspx`, `SanPham.aspx`, `SanPhamSua.aspx` (GridView, bộ lọc GET, phân trang, validator kiểu LTWEB + kiểm tra server, PRG, RowVersion); `Admin/Default.aspx` số liệu thật; `Admin/Anh.ashx` ảnh cho khu quản trị.
+- Ảnh: `FileUpload` → `TaiAnhSanPham` (JPEG/PNG ≤ 2 MB, chữ ký tệp, giải mã, 600–4096 px, xoay EXIF, nền trắng cho PNG trong suốt, cắt vuông 1200 px) → nội dung lưu vào `ANH_SAN_PHAM`; 3–8 ảnh, ≥ 3 ảnh mới bán được.
+- Tồn kho: tạo mới ghi đầu kỳ; sau đó chỉ qua `DieuChinhTon` (F04). Mô tả FreeTextBox mở từ trang sửa sản phẩm; mục "Mô tả sản phẩm" bỏ khỏi menu.
+- Bằng chứng: `docs/catalog-admin-verification.md`; `tests/http/kiem-tra-catalog-quan-tri.py` 53/53; hồi quy F02 49/49, F03 31/31, F04 79/79, F06 42/42, v1.1 35/35 (cập nhật ca menu), F09 51/51, bộ lọc HTML 28/28.

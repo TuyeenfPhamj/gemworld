@@ -236,7 +236,7 @@ try:
     s, _, p = req(st, "/Admin/MoTaSanPham.aspx?id=" + sp_id)
     check("BS02 staff without sanpham.sua -> 403 on editor", s == 403, str(s))
     s, _, p = req(st, "/Admin/Default.aspx")
-    check("BS02 menu shows editor as locked for staff", 'href="/Admin/MoTaSanPham.aspx"' not in p and "Mô tả sản phẩm" in html.unescape(p))
+    check("BS02 staff without sanpham.sua gets no product editor link", 'href="/Admin/MoTaSanPham.aspx' not in p and 'href="/Admin/SanPhamSua.aspx' not in p)
     f = dict(form_nv)
     f.update({"ftb_mota": "<p>Nhân viên không có quyền</p>", "btn_luu": "Lưu mô tả"})
     s, _, _ = req(st, "/Admin/MoTaSanPham.aspx?id=" + sp_id, f)

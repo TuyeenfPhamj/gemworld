@@ -89,10 +89,10 @@ Trạng thái ban đầu: **MỚI** = chưa bắt đầu; **XONG** = có bằng 
 | F07.04 | Hủy và lưu trữ đơn | Admin duyệt hủy; staff chỉ xử lý phần được duyệt; lý do/log, trả giữ một lần; không xóa vật lý đơn đã giao dịch | F07.03 | XONG |
 | F07.05 | Giao diện thu/hoàn và nhận hàng hoàn | Admin ghi nhận tiền/duyệt hoàn; staff nhận hoàn sau duyệt; gọi F04.06, hiển thị tiền/tồn/lịch sử thống nhất | F07.03 | XONG |
 | F07.06 | Kiểm tra đơn quản trị | Đủ CRUD nháp, quyền từng thao tác, giữ/xuất/hủy/hoàn không lặp, bản chụp đơn cũ còn nguyên; đối chiếu khách tra cứu | F07.04, F07.05 | XONG |
-| F08.01 | Schema và truy vấn đánh giá | DANH_GIA và DAO/procedure; sao 1–5, nguồn/actor, FK khi có, chỉ bài duyệt tính số lượng/điểm trung bình | Không | MỚI |
-| F08.02 | Admin CRUD đánh giá | DanhGia.aspx/DanhGiaSua.aspx; đủ danh sách/thêm/sửa/xóa thử, tên/nội dung/nguồn/lý do chỉnh sửa, nhật ký | F08.01 | MỚI |
-| F08.03 | Duyệt/ẩn và tích hợp công khai | Staff duyệt/ẩn đúng quyền; cập nhật đánh giá ở chi tiết sản phẩm, điểm trung bình tính đúng; không tạo đăng ký khách | F08.02 | MỚI |
-| F08.04 | Kiểm tra đánh giá | Sao ngoài miền, nội dung XSS, bài chưa duyệt, ẩn/xóa/sửa và điểm công khai, quyền staff/admin; ghi bằng chứng | F08.03 | MỚI |
+| F08.01 | Schema và truy vấn đánh giá | DANH_GIA và DAO/procedure; sao 1–5, nguồn/actor, FK khi có, chỉ bài duyệt tính số lượng/điểm trung bình | Không | XONG |
+| F08.02 | Admin CRUD đánh giá | DanhGia.aspx/DanhGiaSua.aspx; đủ danh sách/thêm/sửa/xóa thử, tên/nội dung/nguồn/lý do chỉnh sửa, nhật ký | F08.01 | XONG |
+| F08.03 | Duyệt/ẩn và tích hợp công khai | Staff duyệt/ẩn đúng quyền; cập nhật đánh giá ở chi tiết sản phẩm, điểm trung bình tính đúng; không tạo đăng ký khách | F08.02 | XONG |
+| F08.04 | Kiểm tra đánh giá | Sao ngoài miền, nội dung XSS, bài chưa duyệt, ẩn/xóa/sửa và điểm công khai, quyền staff/admin; ghi bằng chứng | F08.03 | XONG |
 | F09.01 | Trang liên hệ | LienHe.aspx, thông tin cửa hàng và tình trạng kênh tiếp nhận; chưa gửi email/lưu lời nhắn, không báo thành công giả | Không | XONG |
 | F09.02 | Điều hướng và responsive hỗ trợ | Header/footer/menu, liên kết quay lại và trạng thái trống/lỗi nhất quán; đồng bộ link tài khoản khi F02 có | F09.01 | XONG |
 | F10.01 | Dữ liệu demo tích hợp | Bộ 4/16/5/8/20, 16 bài duyệt phủ đủ hàng; 2 admin + 3 staff; trạng thái đơn/tồn/tiền nhất quán, seed chạy lại không reset | Không | MỚI |
@@ -231,3 +231,9 @@ Khi cập nhật tiến độ, dùng bảng chuẩn này và mục 9 của kế 
 - Trang `Admin/DonHang.aspx`, `TaoDonHang.aspx`, `ChiTietDonHang.aspx`; mọi giữ/xuất/trả tồn và thu/hoàn gọi `DAO_DON_HANG` (F04). Bảng điều khiển dẫn tới trang đơn.
 - Sửa lỗi chữ Việt thành “?”: `sqlcmd` đọc qua pipe làm hỏng tiếng Việt và bộ kiểm thử liên hệ ghi ngược vào `THONG_TIN_CUA_HANG`. Đã khôi phục dữ liệu; mọi script kiểm thử dùng `tests/http/csdl.py` (đọc qua tệp UTF-8).
 - Bằng chứng: `docs/order-admin-verification.md`; `tests/http/kiem-tra-don-quan-tri.py` 90/90; hồi quy F02 49/49, F03 31/31, F04 79/79, F05 53/53, F06 42/42, v1.1 35/35, F09 51/51, bộ lọc HTML 28/28.
+
+### F08 Đánh giá sản phẩm và kiểm duyệt (02/12/2026, nhánh `features/product-reviews`)
+
+- SQL `019_reviews_schema.sql`, `020_reviews_procedures.sql`, `021_reviews_seed.sql` (180 bài mẫu, cả 60 sản phẩm có bài đã duyệt; 4 chờ duyệt, 3 đã ẩn). Sản phẩm có đánh giá không xóa được (011); bảng điều khiển đếm bài chờ duyệt (024).
+- Trang sản phẩm: dòng sao dưới tên và user control `Controls/DanhGiaSanPham.ascx` (chỉ bài đã duyệt, điểm, phân bố sao, phân trang). Quản trị: `Admin/DanhGia.aspx` (nhân viên duyệt/ẩn) và `Admin/DanhGiaSua.aspx` (quản trị viên thêm/sửa/xóa; sửa lời khách cần lý do, nhật ký trước/sau; gắn đơn đã giao).
+- Bằng chứng: `docs/review-verification.md`; `tests/http/kiem-tra-danh-gia.py` 58/58; hồi quy F02 49/49, F03 31/31, F04 79/79, F05 53/53, F06 42/42, F07 90/90, v1.1 35/35, F09 51/51, bộ lọc HTML 28/28.

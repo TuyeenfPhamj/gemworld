@@ -33,6 +33,8 @@ Sau khi chạy 004–005, tạo tài khoản quản trị đầu tiên bằng `s
 | `023_stock_payments_returns_schema.sql` | `BIEN_DONG_TON_KHO` (sổ tồn/giữ, mã tham chiếu chống ghi lặp; bút toán đầu kỳ một lần cho sản phẩm chưa có sổ), `GIAO_DICH_THANH_TOAN`, `YEU_CAU_HOAN_HANG` |
 | `008_orders_procedures.sql` | Đặt đơn COD nguyên khối, chuyển trạng thái (gửi xử lý, xác nhận, xuất kho, hoàn thành, hủy), sửa đơn chưa xác nhận, dọn đơn quá hạn giữ 24 giờ; kiểm tra quyền trong SQL (`fn_QuanTri_CoQuyen`) |
 | `026_stock_payments_returns_procedures.sql` | Thu/hoàn tiền không vượt mức, yêu cầu – duyệt – nhận hàng hoàn (chỉ cộng tồn khi hàng đạt kiểm tra), điều chỉnh tồn từ quản trị |
+| `011_admin_catalog_crud.sql` | Quản trị danh mục (danh sách/thêm/sửa/xóa khi chưa có sản phẩm), sản phẩm (danh sách lọc, thêm với tồn đầu kỳ, sửa, lưu trữ cần quyền xóa, xóa bản ghi thử chưa có lịch sử; hiển thị cần ≥ 3 ảnh) và ảnh (thêm nội dung đã chuẩn hóa, tối đa 8, xóa/đổi thứ tự/ảnh chính, đọc cho khu quản trị). Chạy sau 008 và 023 |
+| `024_admin_dashboard_procedures.sql` | Số liệu bảng điều khiển: sản phẩm đang bán/chưa bán/sắp hết/hết hàng, đơn theo trạng thái và sắp hết hạn giữ, đơn và tiền theo ngày giờ Việt Nam, 8 đơn mới nhất, sản phẩm cần nhập thêm |
 | `013_admin_accounts_procedures.sql` | Quản trị tài khoản: danh sách tìm/lọc/phân trang (không trả mã băm), tạo, sửa/đổi vai trò, đặt lại mật khẩu, khóa/mở/lưu trữ/khôi phục, xóa tài khoản thử chưa có lịch sử; bảo vệ admin hoạt động cuối bằng khóa ứng dụng; đổi quyền/khóa tăng `PhienBanXacThuc`. Chạy sau 008 |
 | `009_order_lookup_procedures.sql` | Tra cứu đơn cho khách theo SHA-256 của khóa trong liên kết; không trả người thao tác hay ghi chú nội bộ |
 

@@ -43,6 +43,16 @@ public static class HienThiSanPham
             + (bam.Length >= 12 ? "&v=" + bam.Substring(0, 12) : "");
     }
 
+    /// <summary>URL ảnh trong khu quản trị (Admin/Anh.ashx): xem được cả ảnh của sản phẩm nháp/ẩn, cần đăng nhập.</summary>
+    public static string UrlAnhQuanTri(object anhId, object maBam)
+    {
+        if (anhId == null || anhId == DBNull.Value)
+            return VirtualPathUtility.ToAbsolute("~/Images/brand/mark.svg");
+        string bam = maBam == null || maBam == DBNull.Value ? "" : Convert.ToString(maBam);
+        return VirtualPathUtility.ToAbsolute("~/Admin/Anh.ashx") + "?id=" + Convert.ToInt32(anhId).ToString(CultureInfo.InvariantCulture)
+            + (bam.Length >= 12 ? "&v=" + bam.Substring(0, 12) : "");
+    }
+
     public static int CoTheBan(DataRowView dong)
     {
         return Convert.ToInt32(dong["CoTheBan"]);

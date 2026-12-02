@@ -17,8 +17,13 @@ public static class ThongTinCuaHang
     public const string Ten = "GemWorld";
     public const string MoTaNgan = "Trang sức và đá quý";
 
-    /// <summary>Phí giao hàng áp dụng cho đơn mới (VND); chốt vào đơn tại lúc đặt.</summary>
-    public const decimal PhiGiaoHang = 30000m;
+    /// <summary>
+    /// Phí giao hàng cho đơn mới (VND), cùng nguồn với procedure đặt đơn (THONG_TIN_CUA_HANG.PhiGiaoHang);
+    /// chốt vào đơn lúc đặt. 0 khi chưa đọc được: trang đặt hàng kiểm tra <see cref="DaCoPhiGiao"/> trước khi nhận đơn.
+    /// </summary>
+    public static decimal PhiGiaoHang { get { return HienTai().PhiGiaoHang ?? 0m; } }
+
+    public static bool DaCoPhiGiao { get { return HienTai().PhiGiaoHang.HasValue; } }
 
     private const string KhoaDem = "GemWorld.ThongTinCuaHang";
     private static BanGhi ganNhat;
@@ -101,6 +106,7 @@ public static class ThongTinCuaHang
         public static readonly BanGhi Trong = new BanGhi(null);
 
         public readonly string DiaChi, DienThoai, GioMoCua, Email, Zalo, FacebookUrl, BanDoUrl;
+        public readonly decimal? PhiGiaoHang;
 
         public BanGhi(DataRow dong)
         {
@@ -111,6 +117,8 @@ public static class ThongTinCuaHang
             Zalo = Doc(dong, "Zalo");
             FacebookUrl = Doc(dong, "FacebookUrl");
             BanDoUrl = Doc(dong, "BanDoUrl");
+            if (dong != null && dong.Table.Columns.Contains("PhiGiaoHang") && dong["PhiGiaoHang"] != DBNull.Value)
+                PhiGiaoHang = Convert.ToDecimal(dong["PhiGiaoHang"]);
         }
 
         private static string Doc(DataRow dong, string cot)

@@ -67,13 +67,13 @@ Trạng thái ban đầu: **MỚI** = chưa bắt đầu; **XONG** = có bằng 
 | F03.02 | Đọc giá/tồn giỏ từ SQL | Procedure 022 và DAO/helper đọc danh sách XML, trả thông tin hiện tại; không tin giá từ client | F03.01 | XONG |
 | F03.03 | Giao diện Giỏ hàng | GioHang.aspx, dòng hàng và tổng tạm tính; đổi lượng/xóa/giỏ rỗng/giá đổi/hết hàng; nối tới checkout | F03.02 | XONG |
 | F03.04 | Tích hợp CSRF và kiểm tra giỏ | Dùng CSRF F02, giữ giỏ qua refresh trong phiên, nhập lượng sai bị chặn; minh bạch Session hết hạn | F03.03, F02.03 | XONG |
-| F04.01 | Schema đơn và giao dịch | DON_HANG/chi tiết/lịch sử, snapshot, khóa tra cứu hash, chống lặp, deadline UTC, sổ tồn và cấu trúc thu/hoàn/hoàn hàng | Không | MỚI |
-| F04.02 | Transaction tạo đơn COD | Procedure/DAO tạo đơn ẩn danh, chốt giá/phí, kiểm tra tồn, giữ mọi dòng nguyên khối và idempotency; lỗi thì rollback | F04.01 | MỚI |
-| F04.03 | Checkout và tra cứu khách | DatHang.aspx và TraCuuDonHang.aspx; form nhận hàng, xác nhận giá/phí, liên kết khóa riêng/nút sao chép; không bắt đăng nhập, không lộ đơn khác | F04.02 | MỚI |
-| F04.04 | Hợp đồng chuyển trạng thái/tồn | Xác nhận/xuất/giao/hủy/sửa đơn trước xác nhận; nhật ký và tác động tồn một lần; công bố để F05/F07 gọi chung | F04.02 | MỚI |
-| F04.05 | Hết hạn giữ tồn sau 24 giờ | Procedure dọn quá hạn, trả giữ một lần, tranh chấp với xác nhận an toàn; script gọi procedure; restart không đổi deadline | F04.04 | MỚI |
-| F04.06 | Lõi thu tiền, hoàn tiền, nhận hoàn | Procedure/DAO giữ tiền độc lập vận chuyển, không thu/hoàn vượt; hoàn toàn đơn, chỉ cộng kho sau nhận/kiểm tra, không ghi lặp | F04.04 | MỚI |
-| F04.07 | Kiểm tra giao dịch SQL | Hai khách cùng tranh hàng, nhiều dòng thiếu tồn, gửi lặp, giá đổi, hủy/xuất/hoàn lặp, mốc 24 giờ, khóa tra cứu; kết quả SQL thật | F04.03, F04.05, F04.06 | MỚI |
+| F04.01 | Schema đơn và giao dịch | DON_HANG/chi tiết/lịch sử, snapshot, khóa tra cứu hash, chống lặp, deadline UTC, sổ tồn và cấu trúc thu/hoàn/hoàn hàng | Không | XONG |
+| F04.02 | Transaction tạo đơn COD | Procedure/DAO tạo đơn ẩn danh, chốt giá/phí, kiểm tra tồn, giữ mọi dòng nguyên khối và idempotency; lỗi thì rollback | F04.01 | XONG |
+| F04.03 | Checkout và tra cứu khách | DatHang.aspx và TraCuuDonHang.aspx; form nhận hàng, xác nhận giá/phí, liên kết khóa riêng/nút sao chép; không bắt đăng nhập, không lộ đơn khác | F04.02 | XONG |
+| F04.04 | Hợp đồng chuyển trạng thái/tồn | Xác nhận/xuất/giao/hủy/sửa đơn trước xác nhận; nhật ký và tác động tồn một lần; công bố để F05/F07 gọi chung | F04.02 | XONG |
+| F04.05 | Hết hạn giữ tồn sau 24 giờ | Procedure dọn quá hạn, trả giữ một lần, tranh chấp với xác nhận an toàn; script gọi procedure; restart không đổi deadline | F04.04 | XONG |
+| F04.06 | Lõi thu tiền, hoàn tiền, nhận hoàn | Procedure/DAO giữ tiền độc lập vận chuyển, không thu/hoàn vượt; hoàn toàn đơn, chỉ cộng kho sau nhận/kiểm tra, không ghi lặp | F04.04 | XONG |
+| F04.07 | Kiểm tra giao dịch SQL | Hai khách cùng tranh hàng, nhiều dòng thiếu tồn, gửi lặp, giá đổi, hủy/xuất/hoàn lặp, mốc 24 giờ, khóa tra cứu; kết quả SQL thật | F04.03, F04.05, F04.06 | XONG |
 | F05.01 | CRUD Danh mục | DanhMuc.aspx/DanhMucSua.aspx, tìm/lọc/phân trang; xóa thật bản ghi thử chưa liên kết, chặn danh mục đang có hàng | Không | MỚI |
 | F05.02 | CRUD Sản phẩm | SanPham.aspx/SanPhamSua.aspx, thông số/giá/tồn/trạng thái; staff không xóa; điều chỉnh kho gọi hợp đồng F04; **v1.1:** mô tả dùng FreeTextBox, lọc HTML theo danh sách cho phép, hiển thị định dạng đã kiểm soát ở trang khách | F05.01, F05.03 | MỚI |
 | F05.03 | Upload và phục vụ ảnh | TaiAnhSanPham; JPEG/PNG 2MB, kiểm tra nội dung/kích thước, chuẩn hóa vuông 1200 px; **lưu nội dung vào ANH_SAN_PHAM** (không lưu tệp), 3–8 ảnh/sản phẩm; **v1.1:** dùng `FileUpload`, lưu nội dung vào `ANH_SAN_PHAM`, handler đọc từ DB | F05.01 | MỚI |
@@ -201,3 +201,11 @@ Khi cập nhật tiến độ, dùng bảng chuẩn này và mục 9 của kế 
 - Điều hướng: `DieuHuong` chỉ hiện Tra cứu đơn/Đặt hàng khi trang F04 có; giỏ có nút gọi đặt hàng trước F04; menu điện thoại có mục gọi; trang lỗi thống nhất (IIS `httpErrors` cho 404 tĩnh, thêm nút về trang chủ/bảng giá/liên hệ). Phía khách không có tài khoản nên không có link tài khoản (khu quản trị tách riêng theo yêu cầu chủ dự án).
 - Sửa kèm: trang 404 `.aspx` bị cắt cụt do `Page.Session` (đổi sang `Context.Session`); trang 403 quản trị và 503 đăng nhập đặt `TrySkipIisCustomErrors`.
 - Bằng chứng: `docs/contact-verification.md`; `tests/http/kiem-tra-lien-he.py` 51/51; hồi quy F02 49/49, F03 31/31 (cập nhật điều kiện nút đặt hàng), v1.1 35/35, bộ lọc HTML 28/28.
+
+### F04 Đơn hàng COD (02/12/2026, nhánh `features/cod-orders`)
+
+- SQL: `007` (đơn, dòng chốt giá, lịch sử; mã `DH000001` và index duy nhất nên bỏ `025`), `023` (sổ tồn/giữ có mã tham chiếu chống ghi lặp + đầu kỳ một lần, thu/hoàn, hoàn hàng), `008` (đặt đơn nguyên khối, chuyển trạng thái, sửa đơn chưa xác nhận, dọn hết hạn 24 giờ), `026` (thu/hoàn tiền, yêu cầu–duyệt–nhận hoàn, điều chỉnh kho), `009` (tra cứu theo SHA-256 khóa). Quyền kiểm tra trong SQL theo `VAI_TRO_QUYEN`. Phí giao chuyển vào `THONG_TIN_CUA_HANG.PhiGiaoHang` (`028`).
+- Hợp đồng cho F05/F07: `DAO_DON_HANG` (`ChuyenTrangThai`, `CapNhatChuaXacNhan`, `GhiThanhToan`, `YeuCauHoan`, `DuyetHoan`, `NhanHoan`, `HetHanGiu`), `DAO_QUAN_TRI_SAN_PHAM.DieuChinhTon`, mã kết quả `KetQuaDonHang`.
+- Trang khách: `DatHang.aspx` (bản chụp dòng/giá + mã chống lặp trong ViewState, validator kiểu LTWEB + kiểm tra server), `DatHangThanhCong.aspx` (liên kết riêng, nút sao chép), `TraCuuDonHang.aspx` (no-store, no-referrer, 30 lượt/5 phút/IP). Script `scripts/don-het-han.ps1` cho tác vụ mỗi phút (F10 cài Task Scheduler).
+- Sửa kèm: validator trình duyệt của WebForms trước đây không chạy (jQuery nạp sau script validation) — hai master nạp jQuery trong `<head>`.
+- Bằng chứng: `docs/order-verification.md`; `tests/http/kiem-tra-don-hang.py` 79/79 (KT02–KT07, KT09, mốc 24 giờ, thu/hoàn, hoàn hàng, sổ kho); hồi quy F02 49/49, F03 31/31, v1.1 35/35, F09 51/51, bộ lọc HTML 28/28.

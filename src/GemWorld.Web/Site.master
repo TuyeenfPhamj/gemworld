@@ -25,6 +25,8 @@
     <link rel="preload" href="<%= ResolveUrl("~/Content/fonts/be-vietnam-pro-vietnamese-400-normal.woff2") %>" as="font" type="font/woff2" crossorigin="anonymous" />
     <link id="css_fonts" href="~/Content/fonts.css" rel="stylesheet" runat="server" />
     <link id="css_site" href="~/Content/site.css" rel="stylesheet" runat="server" />
+    <%-- jQuery nạp trước script validation của WebForms (chế độ unobtrusive cần jQuery có sẵn lúc nạp). --%>
+    <script src="<%= TaiNguyenTinh.Url("~/Scripts/vendor/jquery-3.7.1.min.js") %>"></script>
     <asp:ContentPlaceHolder ID="HeadContent" runat="server" />
 </head>
 <body>
@@ -83,9 +85,7 @@
     </header>
 
     <form id="form_chinh" runat="server">
-        <asp:ScriptManager ID="script_chinh" runat="server" EnableCdn="false">
-            <Scripts><asp:ScriptReference Name="jquery" /></Scripts>
-        </asp:ScriptManager>
+        <asp:ScriptManager ID="script_chinh" runat="server" EnableCdn="false" />
         <main id="noi-dung">
             <asp:ContentPlaceHolder ID="MainContent" runat="server" />
         </main>

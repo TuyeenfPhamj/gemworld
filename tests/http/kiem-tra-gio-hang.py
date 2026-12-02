@@ -83,6 +83,8 @@ def qty_of(page, ma):
 
 
 orig = sql("SELECT Ma + ':' + CAST(Gia AS varchar) + ':' + CAST(TonVatLy AS varchar) + ':' + TrangThai FROM SAN_PHAM WHERE Ma IN ('GW-N004','GW-B002','GW-D004') ORDER BY Ma")
+# Đơn thật (F04) có thể đang giữ hàng: so lượng giữ trước/sau thay vì đòi bằng 0.
+giu_truoc = sql("SELECT SUM(SoLuongGiu) FROM SAN_PHAM")
 print("original:", orig.replace("\n", " "))
 
 op = session()
@@ -187,6 +189,6 @@ check("Clear all empties the cart", "Giỏ hàng đang trống" in p and 'class=
 sql("UPDATE SAN_PHAM SET Gia=2450000, TonVatLy=12, TrangThai='hien_thi' WHERE Ma='GW-N004'")
 after = sql("SELECT Ma + ':' + CAST(Gia AS varchar) + ':' + CAST(TonVatLy AS varchar) + ':' + TrangThai FROM SAN_PHAM WHERE Ma IN ('GW-N004','GW-B002','GW-D004') ORDER BY Ma")
 check("Test data restored", after == orig, after.replace("\n", " "))
-check("Cart never changed stock reservations", sql("SELECT SUM(SoLuongGiu) FROM SAN_PHAM") == "0")
+check("Cart never changed stock reservations", sql("SELECT SUM(SoLuongGiu) FROM SAN_PHAM") == giu_truoc)
 
 print("\n%d/%d passed" % (sum(results), len(results)))

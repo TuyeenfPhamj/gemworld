@@ -23,6 +23,23 @@ ChiTietSanPham.aspx  ←  HtmlAnToan.TuMoTa (lọc lại khi hiển thị; mô t
 - Quyền `sanpham.sua` (trang và từng lần lưu), token CSRF, PRG sau khi lưu; `SAN_PHAM.MoTa` là `nvarchar(4000)` sau khi lọc.
 - Chi tiết thư viện, SHA-256 và các điểm vá tương thích trình duyệt: `lib/README.md`.
 
+## Đơn hàng COD (F04)
+
+```text
+GioHang.aspx → DatHang.aspx (bản chụp dòng + đơn giá đã xem + mã chống lặp trong ViewState)
+  → DAO_DON_HANG.Dat → sp_DonHang_Dat (khóa sản phẩm theo Id, đối chiếu giá/tồn, tạo đơn + dòng chốt giá + giữ tồn + sổ kho + lịch sử + nhật ký trong một transaction)
+  → DatHangThanhCong.aspx (mã đơn, hạn giữ, liên kết riêng + nút sao chép)
+TraCuuDonHang.aspx?khoa=… → sp_DonHang_TraCuu (so SHA-256 của khóa)
+```
+
+- **Trạng thái:** `nhap → cho_xac_nhan → da_xac_nhan → dang_giao → hoan_thanh`; hủy được trước khi xuất kho. Tác động kho: đặt/gửi xử lý tăng lượng giữ, xuất kho trừ tồn vật lý và lượng giữ, hủy hoặc hết hạn trả lượng giữ. Mỗi tác động ghi một dòng `BIEN_DONG_TON_KHO` có mã tham chiếu duy nhất, nên bấm lặp hay chạy đồng thời không ghi hai lần.
+- **Hợp đồng dùng chung:** `DAO_DON_HANG` (`ChuyenTrangThai`, `CapNhatChuaXacNhan`, `GhiThanhToan`, `YeuCauHoan`, `DuyetHoan`, `NhanHoan`, `HetHanGiu`) và `DAO_QUAN_TRI_SAN_PHAM.DieuChinhTon`. F05/F07 gọi các hàm này, không tự cập nhật `SoLuongGiu`. Procedure tự kiểm tra quyền của người thao tác theo `VAI_TRO_QUYEN`; mã kết quả và lời nhắn ở `KetQuaDonHang`.
+- **Chống gửi lặp:** mỗi lần mở trang Đặt hàng server cấp `MaGuiLap` và khóa tra cứu (Session nhớ vài lượt gần nhất). Gửi lại cùng mã trả đúng đơn cũ; cùng mã mà khác nội dung (so `MaBamNoiDung`) bị từ chối.
+- **Giá và phí:** procedure đọc lại giá dưới khóa; khác giá khách đã xem thì trả `gia_doi`, trang hiện giá mới để khách bấm lại. Phí giao do server quyết định (`THONG_TIN_CUA_HANG.PhiGiaoHang`) và chốt vào đơn.
+- **Hạn giữ 24 giờ:** `HetHanGiuLuc = NgayGuiXuLy + 24 giờ` (UTC, ràng buộc CHECK). `sp_DonHang_HetHanGiu` hủy đơn quá hạn và trả hàng; được gọi bởi `scripts/don-het-han.ps1` (Task Scheduler mỗi phút), trước khi đặt đơn, xác nhận và tra cứu. Xác nhận sát hạn kiểm tra lại dưới khóa nên đơn quá hạn không xác nhận được.
+- **Khóa tra cứu:** 32 byte ngẫu nhiên (`KhoaTraCuu`), database chỉ lưu SHA-256. Trang tra cứu không lưu đệm, không gửi Referer, giới hạn 30 lượt/5 phút mỗi IP; khóa sai trả cùng một thông báo, chỉ biết mã đơn thì không xem được gì. Khóa nằm trong query string nên có thể xuất hiện trong log truy cập của IIS; không chia sẻ log đó.
+- **Thanh toán và hoàn hàng:** thu/hoàn tiền độc lập với giao hàng, không vượt tổng đơn hay số đã thu. Hoàn hàng V1 là hoàn toàn đơn: yêu cầu → admin duyệt → nhận hàng; chỉ cộng lại tồn khi hàng đạt kiểm tra, một lần.
+
 ## Bố cục giao diện
 
 | Thành phần | Tệp | Ghi chú |

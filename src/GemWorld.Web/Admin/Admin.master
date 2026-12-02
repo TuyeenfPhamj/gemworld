@@ -57,6 +57,8 @@
     <link rel="icon" type="image/svg+xml" href="<%= TaiNguyenTinh.Url("~/Images/brand/mark.svg") %>" />
     <link id="css_fonts" href="~/Content/fonts.css" rel="stylesheet" runat="server" />
     <link id="css_admin" href="~/Content/admin.css" rel="stylesheet" runat="server" />
+    <%-- jQuery nạp trước script validation của WebForms (chế độ unobtrusive cần jQuery có sẵn lúc nạp). --%>
+    <script src="<%= TaiNguyenTinh.Url("~/Scripts/vendor/jquery-3.7.1.min.js") %>"></script>
     <asp:ContentPlaceHolder ID="HeadContent" runat="server" />
 </head>
 <body class="admin">
@@ -126,9 +128,7 @@
 
     <div class="app-main">
         <form id="form_quantri" runat="server">
-            <asp:ScriptManager ID="script_quantri" runat="server" EnableCdn="false">
-                <Scripts><asp:ScriptReference Name="jquery" /></Scripts>
-            </asp:ScriptManager>
+            <asp:ScriptManager ID="script_quantri" runat="server" EnableCdn="false" />
             <main id="admin-main" class="app-main__inner">
                 <asp:ContentPlaceHolder ID="AdminContent" runat="server" />
             </main>

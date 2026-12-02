@@ -2,6 +2,32 @@
 
 Website bán trang sức và đá quý: khách xem bảng giá, đặt hàng thanh toán khi nhận (COD) không cần tài khoản và theo dõi đơn bằng liên kết riêng; nhân viên và quản trị viên vận hành danh mục, sản phẩm, tài khoản, đơn hàng và đánh giá trong khu quản trị.
 
+## Chạy nhanh trên máy mới (tải ZIP, một lệnh)
+
+Cần có: Windows 10/11, **SQL Server 2017 trở lên** (Express, Developer hoặc LocalDB) và **IIS Express** (cài kèm Visual Studio, hoặc tải riêng "IIS 10.0 Express" của Microsoft). Không cần Visual Studio, không cần Restore NuGet: các DLL đã có sẵn trong `src/GemWorld.Web/Bin`, toàn bộ dữ liệu (sản phẩm, ảnh, tài khoản, đơn, đánh giá, nhật ký) nằm trong `database/ban-giao/gemworld-day-du.sql`.
+
+1. Trên GitHub bấm **Code → Download ZIP**, giải nén ra một thư mục (vd. `D:\gemworld`).
+2. Nhấp đúp **`chay-gemworld.cmd`**. Lần đầu script:
+   - tạo `src\GemWorld.Web\ConnectionStrings.config` và mở bằng Notepad để sửa kết nối (mặc định: SQL Server `localhost`, đăng nhập Windows, database `GemWorld`). Lưu, đóng Notepad để chạy tiếp;
+   - thử kết nối; sai thì báo cách sửa (sửa file rồi chạy lại `chay-gemworld.cmd`);
+   - tạo database và nạp toàn bộ dữ liệu (chỉ khi database chưa có hoặc trống, không bao giờ xóa/ghi đè);
+   - hỏi cài tác vụ Windows dọn đơn quá hạn giữ 24 giờ mỗi phút;
+   - chạy website bằng IIS Express và mở trình duyệt: cửa hàng `http://localhost:8089/`, quản trị `http://localhost:8089/Admin/`.
+3. Lần sau chỉ cần nhấp đúp `chay-gemworld.cmd` (dùng luôn database đã nạp). Đóng cửa sổ để tắt website.
+
+Đăng nhập quản trị: `quanly`, `quocbao` (quản trị viên); `nhanvien`, `ngoctram`, `hoanglong` (nhân viên). Mật khẩu không nằm trong repo: người bàn giao gửi riêng, hoặc người quản lý máy tự đặt lại bằng `dat-lai-mat-khau.cmd quanly`.
+
+Mẫu kết nối trong `ConnectionStrings.config` (sửa phần `connectionString`):
+
+```text
+SQL Server trên máy, đăng nhập Windows : Data Source=localhost;Initial Catalog=GemWorld;Integrated Security=True;Encrypt=True;TrustServerCertificate=True
+SQL Server Express                     : Data Source=.\SQLEXPRESS;Initial Catalog=GemWorld;Integrated Security=True;Encrypt=True;TrustServerCertificate=True
+Tài khoản SQL                          : Data Source=localhost;Initial Catalog=GemWorld;User ID=<tài khoản>;Password=<mật khẩu>;Encrypt=True;TrustServerCertificate=True
+LocalDB                                : Data Source=(localdb)\MSSQLLocalDB;Initial Catalog=GemWorld;Integrated Security=True;Encrypt=False
+```
+
+Tùy chọn: `chay-gemworld.cmd -Cong 8090` (đổi cổng), `-KhongChayWeb` (chỉ chuẩn bị database). Khi tải file từ Internet, Windows có thể hỏi "Windows protected your PC": chọn **More info → Run anyway**.
+
 ## Công nghệ
 
 | Thành phần | Lựa chọn |
@@ -24,7 +50,7 @@ src/GemWorld.Web/
   App_Code/        DAO, helper, kiểm tra dữ liệu, phân quyền
   Admin/           Khu quản trị (Admin.master + các module)
   App_Data/        Ảnh tải lên lúc chạy (không commit)
-  Bin/             Chỉ commit *.dll.refresh; DLL được restore từ NuGet
+  Bin/             DLL website (commit sẵn để chạy không cần NuGet) + *.dll.refresh
   Content/         site.css, admin.css, fonts/, icons.svg
   Controls/        User Control dùng lại
   Images/          Ảnh thương hiệu và ảnh sản phẩm
@@ -87,10 +113,11 @@ Build bằng dòng lệnh (biên dịch toàn bộ trang qua `aspnet_compiler`):
 - `features/<tên-module>`: mỗi module một nhánh, tạo từ `develop`, gộp lại qua pull request vào `develop`.
 - `release/<phiên-bản>`: tách từ `main`, đưa các thay đổi đã kiểm tra lên `main`. Check `main-no-plans` chặn thư mục `docs/plans` trên `main`.
 
-Không commit: `ConnectionStrings.config`, `packages/`, DLL trong `Bin/`, `.vs/`, `.artifacts/`, ảnh tải lên trong `App_Data/`, file database và log.
+Không commit: `ConnectionStrings.config`, `packages/`, `.vs/`, `.artifacts/`, ảnh tải lên trong `App_Data/`, file database và log.
 
 ## Giấy phép tài nguyên
 
 - jQuery 3.7.1: MIT (`Scripts/vendor/LICENSE.jquery.txt`).
 - Noto Serif, Be Vietnam Pro: SIL Open Font License 1.1 (`Content/fonts/OFL-*.txt`).
 - Lucide icons: ISC (`Content/LICENSE.lucide.txt`).
+- DLL trong `src/GemWorld.Web/Bin`: BCrypt.Net-Next 4.2.0 và System.Buffers/Memory/Numerics.Vectors/Runtime.CompilerServices.Unsafe: MIT (NuGet, cùng phiên bản `packages.config`); FreeTextBox 3.1.6 bản miễn phí và SqlDataAccess 1.0.0.0 từ LTWEB (`lib/README.md`).

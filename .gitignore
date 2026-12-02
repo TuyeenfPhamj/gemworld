@@ -9,10 +9,12 @@
 .artifacts/
 src/GemWorld.Web/obj/
 
-# Package NuGet được restore, không commit DLL
+# Package NuGet được restore vào packages/ (không commit). Bin/ commit sẵn đúng các DLL website cần (cùng phiên bản
+# với packages.config và lib/) để bản tải ZIP từ GitHub chạy được ngay, không cần Restore NuGet.
 packages/
 src/GemWorld.Web/Bin/*
 !src/GemWorld.Web/Bin/*.dll.refresh
+!src/GemWorld.Web/Bin/*.dll
 
 # Cấu hình máy cá nhân: chỉ commit bản *.example.config
 src/GemWorld.Web/ConnectionStrings.config

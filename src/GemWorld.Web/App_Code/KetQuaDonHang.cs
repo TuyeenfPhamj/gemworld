@@ -14,6 +14,7 @@ public static class KetQuaDonHang
     public const string KhongTimThay = "khong_tim_thay";
     public const string HetHan = "het_han";
     public const string VuotSoTien = "vuot_so_tien";
+    public const string CoLichSu = "co_lich_su";
 
     public static string ThongBao(string ketQua)
     {
@@ -29,6 +30,10 @@ public static class KetQuaDonHang
             case KhongTimThay: return "Không tìm thấy đơn hàng.";
             case HetHan: return "Đơn đã quá 24 giờ chưa được xác nhận nên đã tự hủy và trả lại hàng.";
             case VuotSoTien: return "Số tiền vượt quá mức được phép cho đơn này.";
+            case CoLichSu: return "Đơn đã gửi xử lý hoặc đã có giao dịch nên không xóa được. Hãy hủy hoặc lưu trữ đơn.";
+            case "chua_ket_thuc": return "Chỉ lưu trữ được đơn đã hoàn thành hoặc đã hủy.";
+            case "con_tien": return "Đơn đã hủy nhưng còn tiền khách đã trả chưa hoàn. Ghi nhận hoàn tiền trước khi lưu trữ.";
+            case "dang_hoan": return "Đơn đang có yêu cầu hoàn hàng chưa xử lý xong nên chưa lưu trữ được.";
             default: return "Dữ liệu chưa hợp lệ. Vui lòng kiểm tra lại.";
         }
     }

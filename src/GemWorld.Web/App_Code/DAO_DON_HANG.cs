@@ -135,7 +135,8 @@ public class DAO_DON_HANG : DAO_CoSo
         return traVe.Value == null || traVe.Value == DBNull.Value ? 0 : (int)traVe.Value;
     }
 
-    private static string XmlDong(IEnumerable<DongDatHang> dong, bool coGia)
+    /// <summary>&lt;gio&gt;&lt;sp id sl [gia]/&gt;…&lt;/gio&gt; gửi cho procedure; F07 dùng lại cho đơn tại cửa hàng.</summary>
+    internal static string XmlDong(IEnumerable<DongDatHang> dong, bool coGia)
     {
         XElement xml = new XElement("gio", dong.Select(d => new XElement("sp",
             new XAttribute("id", d.SanPhamId.ToString(CultureInfo.InvariantCulture)),

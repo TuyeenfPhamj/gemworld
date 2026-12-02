@@ -45,9 +45,9 @@ function In-TrangThai {
     $i = $t | Get-ScheduledTaskInfo
     $ketQua = switch ($i.LastTaskResult) {
         0 { 'thành công' }
-        1 { 'lỗi (đọc cấu hình hoặc SQL) - chạy tay scripts\don-het-han.ps1 để xem thông báo' }
         267011 { 'chưa chạy lần nào' }
         267009 { 'đang chạy' }
+        2147946720 { 'bỏ qua một lượt vì lượt trước chưa xong (bình thường)' }
         default { 'mã ' + $i.LastTaskResult }
     }
     Write-Host ("Tác vụ      : {0}{1} ({2})" -f $ThuMucTacVu, $TenTacVu, $t.State)
@@ -55,8 +55,17 @@ function In-TrangThai {
     Write-Host ("Tài khoản   : {0} ({1})" -f $t.Principal.UserId, $t.Principal.LogonType)
     Write-Host ("Lần chạy cuối: {0}, kết quả: {1}" -f $i.LastRunTime, $ketQua)
     Write-Host ("Lần chạy tới : {0}" -f $i.NextRunTime)
+    # Chạy ẩn qua conhost nên mã thoát thật của script nằm trong tệp trạng thái do don-het-han.ps1 -GhiTrangThai ghi.
+    $tepTrangThai = Join-Path $env:LOCALAPPDATA 'GemWorld\don-het-han.txt'
+    $trangThai = if (Test-Path $tepTrangThai) { (Get-Content $tepTrangThai -Raw -Encoding UTF8).Trim() } else { '' }
+    if ($trangThai) {
+        $mau = if ($trangThai -match '^\S+ \S+ OK ') { 'Green' } else { 'Red' }
+        Write-Host ("Kết quả script: {0}" -f $trangThai) -ForegroundColor $mau
+    }
+    else { Write-Host 'Kết quả script: chưa có (tác vụ chưa chạy lần nào sau khi cài).' }
     if ($t.State -eq 'Disabled') { return 1 }
-    if ($i.LastTaskResult -notin 0, 267011, 267009) { return 1 }
+    if ($trangThai -and $trangThai -notmatch '^\S+ \S+ OK ') { return 1 }
+    if ($i.LastTaskResult -notin 0, 267011, 267009, 2147946720) { return 1 }
     return 0
 }
 
@@ -76,11 +85,11 @@ try {
             throw 'Chưa có src\GemWorld.Web\ConnectionStrings.config. Chạy scripts\setup-local.ps1 trước.'
         }
         # Chạy thử một lần trước khi cài: cấu hình hoặc SQL sai thì báo ngay, không cài tác vụ chạy lỗi mỗi phút.
-        & powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $script
+        & powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $script -GhiTrangThai
         if ($LASTEXITCODE -ne 0) { throw 'Chạy thử scripts\don-het-han.ps1 không thành công; sửa cấu hình kết nối rồi cài lại.' }
 
         # conhost --headless: chạy PowerShell không hiện cửa sổ console mỗi phút (Windows 10 1809 trở lên).
-        $thamSo = "--headless powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File `"$script`""
+        $thamSo = "--headless powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File `"$script`" -GhiTrangThai"
         $hanhDong = New-ScheduledTaskAction -Execute 'conhost.exe' -Argument $thamSo -WorkingDirectory $goc
         $bay = Get-Date
         $batDau = $bay.Date.AddHours($bay.Hour).AddMinutes($bay.Minute + 1)   # đầu phút kế tiếp, lặp mỗi phút không thời hạn
@@ -93,10 +102,9 @@ try {
         $tacVu = New-ScheduledTask -Action $hanhDong -Trigger $kichHoat -Settings $caiDat -Principal $chuThe `
             -Description 'GemWorld: mỗi phút hủy đơn Chờ xác nhận quá hạn giữ 24 giờ và trả hàng về tồn bán (scripts\don-het-han.ps1). Gỡ: scripts\tac-vu-het-han.ps1 -Go'
         Register-ScheduledTask -TaskName $TenTacVu -TaskPath $ThuMucTacVu -InputObject $tacVu -Force | Out-Null
-        Start-ScheduledTask -TaskName $TenTacVu -TaskPath $ThuMucTacVu
-        Write-Host "Đã cài tác vụ $TenTacVu, chạy mỗi phút." -ForegroundColor Green
-        Start-Sleep -Seconds 5
-        exit (In-TrangThai)
+        Write-Host ("Đã cài tác vụ {0}, chạy mỗi phút từ {1:HH:mm}." -f $TenTacVu, $batDau) -ForegroundColor Green
+        Write-Host 'Kiểm tra sau vài phút: scripts\tac-vu-het-han.ps1 -KiemTra'
+        exit 0
     }
 
     exit (In-TrangThai)

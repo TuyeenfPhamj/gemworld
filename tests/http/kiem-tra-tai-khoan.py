@@ -124,6 +124,8 @@ ADMIN = id_tk("quanly")
 STAFF = id_tk("nhanvien")
 GOC_TK = sql_rows("SELECT TenDangNhap, VaiTro, CAST(HoatDong AS int), CAST(DaLuuTru AS int) FROM dbo.TAI_KHOAN WHERE Id IN (%d, %d) ORDER BY Id" % (ADMIN, STAFF))
 MOC_NK = int(sql("SELECT ISNULL(MAX(Id), 0) FROM dbo.NHAT_KY_HE_THONG"))
+# Quản trị viên khác (vd. quocbao của bộ demo F10) được tạm khóa trong ca "admin cuối" rồi mở lại ở finally.
+KHAC_ADMIN = ""
 khoi_dong_lai()
 
 try:
@@ -262,6 +264,10 @@ try:
     # Cấp tạm quyền quản lý tài khoản cho staff để thử hạ/khóa/xóa quản trị viên hoạt động cuối cùng.
     sql("INSERT dbo.VAI_TRO_QUYEN (VaiTro, QuyenMa) SELECT 'staff', 'taikhoan.quanly' WHERE NOT EXISTS "
         "(SELECT 1 FROM dbo.VAI_TRO_QUYEN WHERE VaiTro = 'staff' AND QuyenMa = 'taikhoan.quanly')")
+    KHAC_ADMIN = sql("SELECT ISNULL(STRING_AGG(CONVERT(varchar(10), Id), ','), '') FROM dbo.TAI_KHOAN WHERE VaiTro = 'admin' "
+                     "AND HoatDong = 1 AND DaLuuTru = 0 AND Id <> %d AND TenDangNhap NOT LIKE 'kt.%%'" % ADMIN)
+    if KHAC_ADMIN:
+        sql("UPDATE dbo.TAI_KHOAN SET HoatDong = 0 WHERE Id IN (%s)" % KHAC_ADMIN)
     so_admin = sql("SELECT COUNT(*) FROM dbo.TAI_KHOAN WHERE VaiTro = 'admin' AND HoatDong = 1 AND DaLuuTru = 0")
     r1 = trang_thai_sql(ADMIN, "khoa", STAFF)
     r2 = sql("EXEC dbo.sp_QuanTriTaiKhoan_CapNhat @Id = %d, @RowVersion = %s, @HoTen = N'%s', @VaiTro = 'staff', @NguoiId = %d"
@@ -271,6 +277,8 @@ try:
           so_admin == "1" and (r1, r2, r3) == ("admin_cuoi", "admin_cuoi", "admin_cuoi")
           and sql("SELECT VaiTro + ':' + CAST(HoatDong AS varchar) FROM dbo.TAI_KHOAN WHERE Id = %d" % ADMIN) == "admin:1", (so_admin, r1, r2, r3))
 finally:
+    if KHAC_ADMIN:
+        sql("UPDATE dbo.TAI_KHOAN SET HoatDong = 1 WHERE Id IN (%s)" % KHAC_ADMIN)
     sql("DELETE dbo.VAI_TRO_QUYEN WHERE VaiTro = 'staff' AND QuyenMa = 'taikhoan.quanly'")
     sql("SET XACT_ABORT ON; BEGIN TRAN; "
         "DELETE dbo.NHAT_KY_HE_THONG WHERE NguoiId IN (SELECT Id FROM dbo.TAI_KHOAN WHERE TenDangNhap LIKE 'kt.%'); "

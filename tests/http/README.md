@@ -32,3 +32,18 @@ Mọi script đọc/ghi database qua `csdl.py`: kết quả `sqlcmd` được gh
 ```
 
 Kiểm thử giới hạn đăng nhập dùng bộ đếm trong bộ nhớ: chạy lại liên tiếp quá 40 lượt/5 phút từ cùng máy sẽ bị chặn; khởi động lại website (sửa `Web.config` hoặc restart IIS Express) để xóa bộ đếm.
+
+## Chạy trên máy chủ/database khác
+
+Sau khi chuyển máy (BS12) hoặc khi website trỏ tới database khác `GemWorld` trên `localhost`, đặt hai biến môi trường để `csdl.py` thay `-S localhost` và `-d GemWorld` trong mọi lệnh `sqlcmd`; giá trị phải trùng database trong `ConnectionStrings.config` của website đang chạy:
+
+```powershell
+$env:GW_MAY_CHU = '(localdb)\MSSQLLocalDB'
+$env:GW_CSDL = 'GemWorld_NhanThu'
+python tests/http/kiem-tra-don-hang.py scripts/tai-khoan-thu.local.json
+```
+
+Kiểm tra dữ liệu không cần website:
+
+- `tests/sql/kiem-tra-nhat-quan.sql`: 18 quy tắc nhất quán (tồn/giữ với sổ kho, tiền đơn, thu/hoàn, mã băm ảnh, đánh giá, quản trị viên còn hoạt động).
+- `tests/chuyen-may/doi-chieu-nguon-dich.ps1`: so schema, procedure và dữ liệu từng bảng giữa database nguồn và database nạp từ file SQL đầy đủ.

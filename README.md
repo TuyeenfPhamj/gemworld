@@ -48,13 +48,31 @@ Yêu cầu: Windows, Visual Studio (workload **ASP.NET and web development**), .
    ```
 
    Lệnh tạo `src/GemWorld.Web/ConnectionStrings.config` từ bản mẫu (SQL Server `localhost`, đăng nhập Windows, database `GemWorld`). Dùng SQL Authentication thì sửa chuỗi kết nối trong file đó. File này đã được Git bỏ qua, không commit mật khẩu.
-4. Chạy các script SQL theo thứ tự trong [`database/README.md`](database/README.md), rồi tạo tài khoản quản trị đầu tiên:
+   Lệnh cũng chép DLL vào `Bin/` theo các file `*.dll.refresh` (cần khi build bằng dòng lệnh; Visual Studio tự làm việc này).
+4. Tạo database, chọn một trong hai cách:
+   - **Nạp bản đầy đủ** (dữ liệu giống máy nguồn, gồm tài khoản, đơn, đánh giá, ảnh): chạy `nap-csdl.cmd` ở thư mục gốc. Bộ nạp đọc `ConnectionStrings.config`, tạo database nếu chưa có, không ghi đè database đang có dữ liệu. Chi tiết: [`database/README.md`](database/README.md#chuyển-sang-máy-khác-một-file-sql-đầy-đủ).
+   - **Cài từ script**: chạy các script SQL theo thứ tự trong [`database/README.md`](database/README.md), kết thúc bằng `database/demo/001_prepare_demo.sql` (5 tài khoản quản trị, 8 đơn mẫu). Không dùng bộ demo thì tạo tài khoản quản trị đầu tiên:
 
-   ```powershell
-   powershell -ExecutionPolicy Bypass -File scripts/tao-tai-khoan.ps1 -TenDangNhap quanly -HoTen "Họ tên" -VaiTro admin
-   ```
+     ```powershell
+     powershell -ExecutionPolicy Bypass -File scripts/tao-tai-khoan.ps1 -TenDangNhap quanly -HoTen "Họ tên" -VaiTro admin
+     ```
 
 5. Chọn `GemWorld.Web` làm StartUp Project, `Default.aspx` làm Start Page, nhấn **Ctrl+F5**. Website chạy tại `http://localhost:8089/`; khu quản trị ở `http://localhost:8089/Admin/` (trang khách không có liên kết sang).
+6. Cài tác vụ dọn đơn quá hạn giữ 24 giờ (chạy mỗi phút, kể cả khi không ai mở website):
+
+   ```powershell
+   powershell -NoProfile -ExecutionPolicy Bypass -File scripts/tac-vu-het-han.ps1 -Cai
+   ```
+
+   Kiểm tra: `-KiemTra`; gỡ: `-Go`.
+
+Tài khoản bộ demo: quản trị viên `quanly`, `quocbao`; nhân viên `nhanvien`, `ngoctram`, `hoanglong`. Mật khẩu không nằm trong repo (máy phát triển lưu ở `scripts/tai-khoan-thu.local.json`, Git bỏ qua); quản trị viên đặt lại mật khẩu cho người khác trong trang Tài khoản.
+
+## Sao lưu và chuyển máy
+
+- Mọi dữ liệu, kể cả nội dung ảnh sản phẩm, nằm trong database, nên sao lưu chỉ cần database (SSMS → Tasks → Back Up). Không commit file `.bak`.
+- Chuyển sang máy khác: `scripts/xuat-csdl.ps1` trên máy nguồn tạo `database/ban-giao/gemworld-day-du.sql`; trên máy nhận sửa `ConnectionStrings.config` rồi chạy `nap-csdl.cmd`. Biên bản thử chuyển máy: [`docs/data-transfer-verification.md`](docs/data-transfer-verification.md).
+- Nghiệm thu tổng thể (bộ demo, 13 bước trình diễn, KT01–KT12, BS01–BS12): [`docs/demo-acceptance.md`](docs/demo-acceptance.md).
 
 Build bằng dòng lệnh (biên dịch toàn bộ trang qua `aspnet_compiler`):
 

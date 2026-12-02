@@ -357,8 +357,8 @@ try:
     t = chu(p)
     check("Dashboard shows live SQL counts", s == 200 and (dang_ban + " Đang bán trên cửa hàng") in t and (sap_het + " Sắp hết") in t, (dang_ban, sap_het))
     check("Dashboard links low-stock products to their edit page", "SanPhamSua.aspx?id=" in p)
-    check("Sidebar: orders is a real link (F07), reviews still 'Sắp có' (no 404 links)",
-          "Sắp có" in t and 'href="/Admin/DanhGia.aspx"' not in p and 'href="/Admin/DonHang.aspx"' in p)
+    check("Sidebar: orders (F07) and reviews (F08) are real links, nothing left as 'Sắp có'",
+          "Sắp có" not in t and 'href="/Admin/DanhGia.aspx"' in p and 'href="/Admin/DonHang.aspx"' in p)
 finally:
     sql("SET XACT_ABORT ON; BEGIN TRAN; "
         "DELETE dbo.ANH_SAN_PHAM WHERE SanPhamId IN (SELECT Id FROM dbo.SAN_PHAM WHERE Ma LIKE 'KT-%'); "

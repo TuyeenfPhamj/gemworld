@@ -422,7 +422,7 @@ END;
 GO
 
 /*
-    Xóa thật sản phẩm thử: đang nháp, tồn 0, chưa có đơn hay biến động kho ngoài đầu kỳ 0. Quyền sanpham.xoa.
+    Xóa thật sản phẩm thử: đang nháp, tồn 0, chưa có đơn, đánh giá hay biến động kho ngoài đầu kỳ 0. Quyền sanpham.xoa.
     Ảnh của sản phẩm bị xóa cùng. Còn lại trả co_lich_su (giao diện đề nghị lưu trữ).
 */
 CREATE OR ALTER PROCEDURE dbo.sp_QuanTriSanPham_Xoa
@@ -460,6 +460,9 @@ BEGIN
         OR EXISTS (SELECT 1 FROM dbo.CHI_TIET_DON_HANG WITH (UPDLOCK, HOLDLOCK) WHERE SanPhamId = @Id)
         OR EXISTS (SELECT 1 FROM dbo.BIEN_DONG_TON_KHO WITH (UPDLOCK, HOLDLOCK) WHERE SanPhamId = @Id
                    AND NOT (Loai = 'dau_ky' AND ChenhLechTon = 0 AND ChenhLechGiu = 0))
+        -- Đánh giá (F08, bảng tạo ở 019): sản phẩm đã có đánh giá thì lưu trữ, không xóa.
+        OR (OBJECT_ID(N'dbo.DANH_GIA', N'U') IS NOT NULL
+            AND EXISTS (SELECT 1 FROM dbo.DANH_GIA WITH (UPDLOCK, HOLDLOCK) WHERE SanPhamId = @Id))
     BEGIN
         ROLLBACK;
         SELECT 'co_lich_su' AS KetQua;

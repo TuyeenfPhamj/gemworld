@@ -29,6 +29,10 @@ public partial class ChiTietSanPham : TrangCoCsrf
     /// <summary>Số lượng sản phẩm này đang có trong giỏ.</summary>
     protected int DaTrongGio;
 
+    /// <summary>Số bài đã duyệt và điểm trung bình (F08); 0 khi chưa có hoặc chưa đọc được.</summary>
+    protected int SoDanhGia;
+    protected decimal DiemDanhGia;
+
     protected void Page_Load(object sender, EventArgs e)
     {
         string ma = (Request.QueryString["ma"] ?? "").Trim();
@@ -80,6 +84,7 @@ public partial class ChiTietSanPham : TrangCoCsrf
             txt_soluong.Attributes["min"] = "1";
             txt_soluong.Attributes["max"] = GioiHanMua.ToString(System.Globalization.CultureInfo.InvariantCulture);
             int sanPhamId = Convert.ToInt32(SP["Id"]);
+            NapDanhGia(sanPhamId, ma.ToUpperInvariant());
             foreach (DongGioHang dong in GioHangPhien.Doc(Session))
                 if (dong.SanPhamId == sanPhamId) DaTrongGio = dong.SoLuong;
             pnl_mua.Visible = ConHang;
@@ -232,6 +237,28 @@ public partial class ChiTietSanPham : TrangCoCsrf
         pnl_thongbao.Visible = true;
         lit_thongbao.Text = "<span>" + HttpUtility.HtmlEncode(thongBao) + "</span>"
             + (kemLienKetGio ? " <a href=\"" + ResolveUrl("~/GioHang.aspx") + "\">Xem giỏ hàng</a>" : "");
+    }
+
+    /// <summary>
+    /// Đánh giá đã duyệt (6 bài mỗi trang, ?dg=n). Lỗi đọc đánh giá không làm hỏng trang sản phẩm: chỉ ẩn khối đánh giá.
+    /// </summary>
+    private void NapDanhGia(int sanPhamId, string ma)
+    {
+        int trang;
+        int.TryParse(Request.QueryString["dg"], System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out trang);
+        try
+        {
+            DataSet dg = new DAO_DANH_GIA().CongKhai(sanPhamId, Math.Max(trang, 1), 6);
+            SoDanhGia = Convert.ToInt32(dg.Tables[0].Rows[0]["SoDanhGia"]);
+            DiemDanhGia = Convert.ToDecimal(dg.Tables[0].Rows[0]["DiemTrungBinh"]);
+            string goc = HienThiSanPham.UrlChiTiet(ma);
+            ds_danhgia.HienThi(dg, n => goc + (goc.Contains("?") ? "&" : "?") + "dg=" + n.ToString(System.Globalization.CultureInfo.InvariantCulture) + "#danh-gia");
+        }
+        catch (SqlException ex)
+        {
+            Trace.Warn("ChiTietSanPham", "Không đọc được đánh giá.", ex);
+            ph_danhgia.Visible = false;
+        }
     }
 
     private void KhongTimThay()

@@ -51,3 +51,18 @@
 
     capNhatNut();
 })();
+
+// Hiện/ẩn mật khẩu ở các ô có nút data-password-toggle.
+(function () {
+    "use strict";
+    Array.prototype.forEach.call(document.querySelectorAll("[data-password-toggle]"), function (nut) {
+        var o = document.getElementById(nut.getAttribute("data-password-toggle"));
+        if (!o) return;
+        nut.addEventListener("click", function () {
+            var hien = o.type === "password";
+            o.type = hien ? "text" : "password";
+            nut.setAttribute("aria-pressed", hien ? "true" : "false");
+            nut.querySelector(".visually-hidden").textContent = hien ? "Ẩn mật khẩu" : "Hiện mật khẩu";
+        });
+    });
+})();

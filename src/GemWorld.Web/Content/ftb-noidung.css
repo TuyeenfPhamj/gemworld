@@ -1,0 +1,14 @@
+/* Chữ bên trong khung soạn thảo FreeTextBox (iframe), gần với cách trang chi tiết hiển thị mô tả. */
+@import url("fonts.css");
+
+body {
+    margin: 0;
+    padding: 14px 16px;
+    background: #ffffff;
+    color: #1e293b;
+    font: 15px/1.7 "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+p, ul, ol, blockquote { margin: 0 0 .85em; }
+ul, ol { padding-left: 1.4em; }
+li + li { margin-top: .3em; }
+a { color: #1e5aa8; text-decoration: underline; }

@@ -27,8 +27,6 @@
     không xóa hay ghi đè dữ liệu đang có. Muốn tên database khác: sửa chữ GemWorld ở hai lô GW:CHI-SSMS ngay dưới
     và Initial Catalog trong ConnectionStrings.config cho giống nhau.
 
-    Trên máy phát triển có thể dùng nap-csdl.cmd: nạp vào database ghi trong ConnectionStrings.config.
-
     Toàn bộ nằm trong một transaction; lỗi ở bất kỳ đâu thì dừng, database vẫn trống.
 */
 SET NOEXEC OFF; -- lần chạy trước trong cùng cửa sổ SSMS có thể đã bật NOEXEC

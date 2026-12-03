@@ -25,6 +25,8 @@
     <link rel="preload" href="<%= ResolveUrl("~/Content/fonts/be-vietnam-pro-vietnamese-400-normal.woff2") %>" as="font" type="font/woff2" crossorigin="anonymous" />
     <link id="css_fonts" href="~/Content/fonts.css" rel="stylesheet" runat="server" />
     <link id="css_site" href="~/Content/site.css" rel="stylesheet" runat="server" />
+    <%-- jQuery nạp trước script validation của WebForms (chế độ unobtrusive cần jQuery có sẵn lúc nạp). --%>
+    <script src="<%= TaiNguyenTinh.Url("~/Scripts/vendor/jquery-3.7.1.min.js") %>"></script>
     <asp:ContentPlaceHolder ID="HeadContent" runat="server" />
 </head>
 <body>
@@ -33,7 +35,9 @@
     <div class="topbar">
         <div class="container">
             <p>Thanh toán khi nhận hàng<span class="topbar-extra">, phí giao <%= ThongTinCuaHang.PhiGiaoHang.ToString("#,##0") %>đ cho mọi đơn</span></p>
-            <p class="topbar-extra">Tư vấn: <a href="tel:<%= ThongTinCuaHang.DienThoaiLienKet %>"><%= ThongTinCuaHang.DienThoai %></a></p>
+            <% if (ThongTinCuaHang.DienThoai.Length > 0) { %>
+            <p class="topbar-extra">Tư vấn: <a href="tel:<%: ThongTinCuaHang.DienThoaiLienKet %>"><%: ThongTinCuaHang.DienThoai %></a></p>
+            <% } %>
         </div>
     </div>
 
@@ -56,31 +60,32 @@
             </form>
 
             <nav class="header-actions" aria-label="Đơn hàng và giỏ hàng">
-                <a class="header-link" href="<%= ResolveUrl("~/TraCuuDonHang.aspx") %>"><%= BieuTuong.Svg("package-search") %><span class="label">Tra cứu đơn</span></a>
-                <a class="header-link" href="<%= ResolveUrl("~/GioHang.aspx") %>"><%= BieuTuong.Svg("shopping-bag") %><span class="label">Giỏ hàng</span>
-                    <asp:ContentPlaceHolder ID="CartBadge" runat="server" />
-                </a>
+                <% if (DieuHuong.CoTraCuuDon) { %>
+                <a class="header-link" href="<%= ResolveUrl("~/TraCuuDonHang.aspx") %>"<%= DangXem("TraCuuDonHang.aspx") %>><%= BieuTuong.Svg("package-search") %><span class="label">Tra cứu đơn</span></a>
+                <% } %>
+                <% int soTrongGio = GioHangPhien.TongSoLuong(Context.Session); %>
+                <a class="header-link" href="<%= ResolveUrl("~/GioHang.aspx") %>"<%= DangXem("GioHang.aspx") %>><%= BieuTuong.Svg("shopping-bag") %><span class="label">Giỏ hàng</span><% if (soTrongGio > 0) { %><span class="cart-count" aria-label="<%= soTrongGio %> sản phẩm trong giỏ"><%= soTrongGio %></span><% } %></a>
             </nav>
         </div>
 
         <nav id="menu-chinh" class="main-nav" aria-label="Danh mục sản phẩm">
             <div class="container">
                 <ul>
-                    <li><a href="<%= ResolveUrl("~/SanPham.aspx?danhmuc=nhan") %>">Nhẫn</a></li>
-                    <li><a href="<%= ResolveUrl("~/SanPham.aspx?danhmuc=day-chuyen") %>">Dây chuyền</a></li>
-                    <li><a href="<%= ResolveUrl("~/SanPham.aspx?danhmuc=bong-tai") %>">Bông tai</a></li>
-                    <li><a href="<%= ResolveUrl("~/SanPham.aspx?danhmuc=da-roi") %>">Đá rời</a></li>
+                    <% foreach (var dm in MenuDanhMuc.Lay()) { %>
+                    <li><a href="<%: HienThiSanPham.UrlDanhMuc(dm.Key) %>"<%= Request.QueryString["danhmuc"] == dm.Key ? " aria-current=\"page\"" : "" %>><%: dm.Value %></a></li>
+                    <% } %>
                     <li class="nav-secondary"><a href="<%= ResolveUrl("~/SanPham.aspx") %>"<%= DangXem("SanPham.aspx") %>>Bảng giá</a></li>
                     <li><a href="<%= ResolveUrl("~/LienHe.aspx") %>"<%= DangXem("LienHe.aspx") %>>Liên hệ</a></li>
+                    <% if (ThongTinCuaHang.DienThoai.Length > 0) { %>
+                    <li class="nav-call"><a href="tel:<%: ThongTinCuaHang.DienThoaiLienKet %>"><%= BieuTuong.Svg("phone") %>Gọi cửa hàng <%: ThongTinCuaHang.DienThoai %></a></li>
+                    <% } %>
                 </ul>
             </div>
         </nav>
     </header>
 
     <form id="form_chinh" runat="server">
-        <asp:ScriptManager ID="script_chinh" runat="server" EnableCdn="false">
-            <Scripts><asp:ScriptReference Name="jquery" /></Scripts>
-        </asp:ScriptManager>
+        <asp:ScriptManager ID="script_chinh" runat="server" EnableCdn="false" />
         <main id="noi-dung">
             <asp:ContentPlaceHolder ID="MainContent" runat="server" />
         </main>
@@ -100,16 +105,17 @@
                     <h2 id="ft-muasam">Mua sắm</h2>
                     <ul>
                         <li><a href="<%= ResolveUrl("~/SanPham.aspx") %>">Bảng giá sản phẩm</a></li>
-                        <li><a href="<%= ResolveUrl("~/SanPham.aspx?danhmuc=nhan") %>">Nhẫn</a></li>
-                        <li><a href="<%= ResolveUrl("~/SanPham.aspx?danhmuc=day-chuyen") %>">Dây chuyền</a></li>
-                        <li><a href="<%= ResolveUrl("~/SanPham.aspx?danhmuc=bong-tai") %>">Bông tai</a></li>
-                        <li><a href="<%= ResolveUrl("~/SanPham.aspx?danhmuc=da-roi") %>">Đá rời</a></li>
+                        <% foreach (var dm in MenuDanhMuc.Lay()) { %>
+                        <li><a href="<%: HienThiSanPham.UrlDanhMuc(dm.Key) %>"><%: dm.Value %></a></li>
+                        <% } %>
                     </ul>
                 </nav>
                 <nav aria-labelledby="ft-hotro">
                     <h2 id="ft-hotro">Hỗ trợ</h2>
                     <ul>
+                        <% if (DieuHuong.CoTraCuuDon) { %>
                         <li><a href="<%= ResolveUrl("~/TraCuuDonHang.aspx") %>">Tra cứu đơn hàng</a></li>
+                        <% } %>
                         <li><a href="<%= ResolveUrl("~/GioHang.aspx") %>">Giỏ hàng</a></li>
                         <li><a href="<%= ResolveUrl("~/LienHe.aspx") %>">Liên hệ cửa hàng</a></li>
                     </ul>
@@ -117,10 +123,11 @@
                 <section aria-labelledby="ft-cuahang">
                     <h2 id="ft-cuahang">Cửa hàng</h2>
                     <ul class="footer-contact">
-                        <li><%= BieuTuong.Svg("map-pin") %><span><%= ThongTinCuaHang.DiaChi %></span></li>
-                        <li><%= BieuTuong.Svg("phone") %><a href="tel:<%= ThongTinCuaHang.DienThoaiLienKet %>"><%= ThongTinCuaHang.DienThoai %></a></li>
-                        <li><%= BieuTuong.Svg("clock") %><span><%= ThongTinCuaHang.GioMoCua %></span></li>
-                        <li><%= BieuTuong.Svg("mail") %><a href="mailto:<%= ThongTinCuaHang.Email %>"><%= ThongTinCuaHang.Email %></a></li>
+                        <% if (ThongTinCuaHang.DiaChi.Length > 0) { %><li><%= BieuTuong.Svg("map-pin") %><span><%: ThongTinCuaHang.DiaChi %></span></li><% } %>
+                        <% if (ThongTinCuaHang.DienThoai.Length > 0) { %><li><%= BieuTuong.Svg("phone") %><a href="tel:<%: ThongTinCuaHang.DienThoaiLienKet %>"><%: ThongTinCuaHang.DienThoai %></a></li><% } %>
+                        <% if (ThongTinCuaHang.GioMoCua.Length > 0) { %><li><%= BieuTuong.Svg("clock") %><span><%: ThongTinCuaHang.GioMoCua %></span></li><% } %>
+                        <% if (ThongTinCuaHang.Email.Length > 0) { %><li><%= BieuTuong.Svg("mail") %><a href="mailto:<%: ThongTinCuaHang.Email %>"><%: ThongTinCuaHang.Email %></a></li><% } %>
+                        <% if (ThongTinCuaHang.Zalo.Length > 0) { %><li><%= BieuTuong.Svg("message-circle") %><a href="<%: ThongTinCuaHang.ZaloUrl %>" rel="noopener" target="_blank">Nhắn Zalo</a></li><% } %>
                     </ul>
                 </section>
             </div>

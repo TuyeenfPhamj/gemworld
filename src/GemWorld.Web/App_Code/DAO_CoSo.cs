@@ -1,39 +1,104 @@
+using System;
 using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
+using DataAccess;
 
 /// <summary>
-/// Lớp nền của mọi DAO: cấp kết nối chưa mở và command gọi stored procedure.
-/// Không tự mở kết nối, không tạo database khi website khởi động.
+/// Lớp nền của mọi DAO. Luồng truy cập dữ liệu của GemWorld:
+/// trang ASPX → code-behind → DAO → <see cref="SqlDataAccess"/> (thư viện SqlDataAccess.dll, “SqlAccessLayer”)
+/// → stored procedure → SQL Server.
+/// Lớp này chỉ lấy chuỗi kết nối tên "GemWorld" từ ConnectionStrings.config và dựng tham số có kiểu;
+/// mọi lệnh SQL đều chạy qua API của SqlDataAccess với CommandType.StoredProcedure.
+/// Không tự tạo database, không ghép chuỗi SQL, không thay lỗi bằng dữ liệu giả.
+/// Thời gian chờ lệnh là mặc định của thư viện (30 giây); thời gian chờ kết nối đặt trong chuỗi kết nối.
 /// </summary>
 public abstract class DAO_CoSo
 {
     /// <summary>Tên chuỗi kết nối trong ConnectionStrings.config.</summary>
     public const string TenKetNoi = "GemWorld";
 
-    /// <summary>Thời gian chờ mặc định của một lệnh SQL (giây).</summary>
-    protected const int ThoiGianChoLenh = 15;
-
-    protected SqlConnection TaoKetNoi()
+    /// <summary>Chuỗi kết nối của máy đang chạy; thiếu cấu hình thì báo lỗi, không tự đổi sang localhost/LocalDB.</summary>
+    protected static string ChuoiKetNoi
     {
-        ConnectionStringSettings cauHinh = ConfigurationManager.ConnectionStrings[TenKetNoi];
-
-        if (cauHinh == null || string.IsNullOrWhiteSpace(cauHinh.ConnectionString))
+        get
         {
-            throw new ConfigurationErrorsException("Chưa cấu hình kết nối GemWorld.");
+            ConnectionStringSettings cauHinh = ConfigurationManager.ConnectionStrings[TenKetNoi];
+            if (cauHinh == null || string.IsNullOrWhiteSpace(cauHinh.ConnectionString))
+                throw new ConfigurationErrorsException("Chưa cấu hình kết nối GemWorld trong ConnectionStrings.config.");
+            return cauHinh.ConnectionString;
         }
+    }
 
-        return new SqlConnection(cauHinh.ConnectionString);
+    /// <summary>Gọi procedure chỉ đọc, trả mọi bảng kết quả.</summary>
+    protected DataSet DocDuLieu(string tenThuTuc, params SqlParameter[] thamSo)
+    {
+        return SqlDataAccess.ExecuteDataset(ChuoiKetNoi, CommandType.StoredProcedure, tenThuTuc, thamSo);
+    }
+
+    /// <summary>Gọi procedure ghi dữ liệu, trả số dòng bị ảnh hưởng theo SQL Server.</summary>
+    protected int ThucThi(string tenThuTuc, params SqlParameter[] thamSo)
+    {
+        return SqlDataAccess.ExecuteNonQuery(ChuoiKetNoi, CommandType.StoredProcedure, tenThuTuc, thamSo);
+    }
+
+    /// <summary>Gọi procedure và lấy ô đầu tiên của kết quả (DBNull đổi thành null).</summary>
+    protected object GiaTriDau(string tenThuTuc, params SqlParameter[] thamSo)
+    {
+        object giaTri = SqlDataAccess.ExecuteScalar(ChuoiKetNoi, CommandType.StoredProcedure, tenThuTuc, thamSo);
+        return giaTri == DBNull.Value ? null : giaTri;
     }
 
     /// <summary>
-    /// Tạo command gọi stored procedure trên kết nối cho trước; người gọi chịu trách nhiệm using/Dispose.
+    /// Chạy nhiều lệnh trong cùng một transaction: commit khi <paramref name="viec"/> hoàn tất,
+    /// rollback khi có lỗi rồi ném lại. Bên trong dùng các overload có <see cref="SqlTransaction"/> bên dưới.
+    /// Quy tắc tồn kho/tiền vẫn nằm trong procedure; transaction ở đây dành cho nhóm thao tác cần đi cùng nhau.
     /// </summary>
-    protected SqlCommand TaoLenh(SqlConnection ketNoi, string tenThuTuc)
+    protected T GiaoDich<T>(Func<SqlTransaction, T> viec)
     {
-        SqlCommand lenh = new SqlCommand(tenThuTuc, ketNoi);
-        lenh.CommandType = CommandType.StoredProcedure;
-        lenh.CommandTimeout = ThoiGianChoLenh;
-        return lenh;
+        using (SqlConnection ketNoi = new SqlConnection(ChuoiKetNoi))
+        {
+            ketNoi.Open();
+            using (SqlTransaction giaoDich = ketNoi.BeginTransaction())
+            {
+                try
+                {
+                    T ketQua = viec(giaoDich);
+                    giaoDich.Commit();
+                    return ketQua;
+                }
+                catch
+                {
+                    giaoDich.Rollback();
+                    throw;
+                }
+            }
+        }
+    }
+
+    protected static DataSet DocDuLieu(SqlTransaction giaoDich, string tenThuTuc, params SqlParameter[] thamSo)
+    {
+        return SqlDataAccess.ExecuteDataset(giaoDich, CommandType.StoredProcedure, tenThuTuc, thamSo);
+    }
+
+    protected static int ThucThi(SqlTransaction giaoDich, string tenThuTuc, params SqlParameter[] thamSo)
+    {
+        return SqlDataAccess.ExecuteNonQuery(giaoDich, CommandType.StoredProcedure, tenThuTuc, thamSo);
+    }
+
+    protected static object GiaTriDau(SqlTransaction giaoDich, string tenThuTuc, params SqlParameter[] thamSo)
+    {
+        object giaTri = SqlDataAccess.ExecuteScalar(giaoDich, CommandType.StoredProcedure, tenThuTuc, thamSo);
+        return giaTri == DBNull.Value ? null : giaTri;
+    }
+
+    protected static SqlParameter ThamSoChuoi(string ten, SqlDbType kieu, int doDai, string giaTri)
+    {
+        return new SqlParameter(ten, kieu, doDai) { Value = string.IsNullOrEmpty(giaTri) ? (object)DBNull.Value : giaTri };
+    }
+
+    protected static SqlParameter ThamSoTien(string ten, decimal? giaTri)
+    {
+        return new SqlParameter(ten, SqlDbType.Decimal) { Precision = 18, Scale = 0, Value = (object)giaTri ?? DBNull.Value };
     }
 }

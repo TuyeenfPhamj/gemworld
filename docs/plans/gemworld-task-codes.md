@@ -99,7 +99,7 @@ Trạng thái ban đầu: **MỚI** = chưa bắt đầu; **XONG** = có bằng 
 | F10.02 | Công cụ nạp mẫu và tài liệu chạy | Scripts + database/README + README IDE; connection local không secret; backup/restore DB và upload đã kiểm tra trên bản test; **v1.1:** xuất một file SQL schema + toàn bộ dữ liệu; `nap-csdl.cmd` đọc `ConnectionStrings.config`, không DROP DB có sẵn, dừng khi lỗi | F10.01 | XONG |
 | F10.03 | Cài và kiểm tra tác vụ hết hạn | Windows Task Scheduler gọi hợp đồng F04.05 mỗi phút; web không có truy cập vẫn xử lý, restart dọn tồn đọng, có hướng dẫn cài/gỡ | F10.02 | XONG |
 | F10.04 | Nghiệm thu xuyên suốt | Đủ 13 dòng trình diễn, KT01–KT12 và ca bổ sung 24 giờ, CRUD 5 module, responsive 390/768/1366, bằng chứng thật; **v1.1:** thêm BS01–BS12 và round-trip trên instance/database đích khác | F10.01, F10.03 | XONG |
-| F10.05 | Release và gói bàn giao cuối | Nhánh release theo kế hoạch, kiểm tra main-no-plans, source/SQL/asset/docs/checklist/giới hạn; chỉ merge main khi được giao phát hành; **v1.1:** bàn giao source, file SQL cuối, bộ nạp, cấu hình mẫu, DLL kèm nguồn/version, biên bản đối chiếu | F10.04 | CHỜ DUYỆT |
+| F10.05 | Release và gói bàn giao cuối | Nhánh release theo kế hoạch, kiểm tra main-no-plans, source/SQL/asset/docs/checklist/giới hạn; chỉ merge main khi được giao phát hành; **v1.1:** bàn giao source, file SQL cuối, bộ nạp, cấu hình mẫu, DLL kèm nguồn/version, biên bản đối chiếu | F10.04 | XONG 03/12/2026 (PR #18, Release v1.0) |
 
 ## Kết quả AI phải trả sau mỗi mã
 
@@ -246,4 +246,14 @@ Khi cập nhật tiến độ, dùng bảng chuẩn này và mục 9 của kế 
 - Công cụ: `tests/sql/kiem-tra-nhat-quan.sql` (18 quy tắc), `tests/chuyen-may/doi-chieu-nguon-dich.ps1`, `csdl.py` nhận `GW_MAY_CHU`/`GW_CSDL`, `setup-local.ps1` chép DLL theo `.dll.refresh`.
 - Sửa kèm: admin.css (ô lưới co dưới bảng, ô tiền một cột < 480 px); ca admin cuối của `kiem-tra-tai-khoan.py` tạm khóa admin khác.
 - Bằng chứng: `docs/demo-acceptance.md` (13 dòng trình diễn, KT01–KT12, 23 trang × 3 cỡ màn hình), `docs/data-transfer-verification.md` (BS04–BS12: round-trip sang LocalDB, 23/23 mục khớp; nạp lỗi/chạy lại; hạn giữ qua mốc chuyển máy; checkout sạch chạy đủ bộ kiểm thử trên database đích). Hồi quy trên `GemWorld`: 49, 31, 35, 51, 79, 42, 53, 90, 58, HTML 28 — tất cả đạt; nhất quán 18/18.
-- Còn lại: F10.05 release `release/*` → `main` chờ chủ dự án duyệt.
+- F10.05 xong ngày 03/12/2026, xem mục "F10.05 Release 1.0" bên dưới.
+
+### F10.05 Release 1.0 (03/12/2026, nhánh `release/1.0`, PR #18)
+
+- Chủ dự án duyệt phát hành theo yêu cầu của trưởng nhóm: `main` (và file ZIP khách tải) chỉ chứa dự án thuần, không có kế hoạch, tài liệu hay file hướng dẫn.
+- PR #17 (vào develop): `nap-csdl.cmd`, `database/demo/001_prepare_demo.sql`, `scripts/xuat-csdl.ps1` bỏ câu nhắc `database/README.md` (không có trên main); thứ tự cài đặt nằm ở biến `$ThuTu` trong `scripts/xuat-csdl.ps1`.
+- `release/1.0` tách từ `main` (`6bfa193`), lấy cây file của develop `ef8fd67` rồi bỏ `docs/`, `tests/`, `database/README.md`, `lib/README.md`; `README.md` rút gọn còn 3 bước chạy, mẫu chuỗi kết nối và giấy phép tài nguyên. Code `src/`, `database/`, `scripts/`, `lib/*.dll` giống hệt develop. Một commit `8bc01c0`, merge `ea3deaf` (PR #18).
+- Kiểm tra trước khi merge: `git archive` nhánh release thành ZIP, giải nén vào thư mục có dấu cách, `chay-gemworld.cmd -KhongHoi -Cong 8091` trên database mới `GemWorld_PhatHanh` (nạp và tự đối chiếu 6/60/237/5/9/182); trang chủ, bảng giá, chi tiết, ảnh, giỏ, liên hệ, tra cứu, đăng nhập quản trị 200, `/Admin/` 302, trang không có 404; `aspnet_compiler` toàn site 0 lỗi. Database thử đã xóa.
+- Check `main-no-plans`: GitHub Actions bật nhưng repo chưa từng có lượt chạy nào (0 run, kể cả PR #18), nên đã chạy lệnh tương đương ở máy: `git ls-tree -r release/1.0 -- docs/plans` rỗng, `docs/` và `tests/` 0 tệp.
+- GitHub Release **v1.0** (tag trỏ `ea3deaf` trên `main`). Nhánh mặc định đổi từ `develop` sang `main`, nên nút Download ZIP tải bản sạch. Repo đang ở chế độ Public.
+- Quy trình cho lần phát hành sau: tạo `release/<phiên bản>` từ `main`, lấy cây file develop, bỏ `docs/`, `tests/`, `database/README.md`, `lib/README.md`, giữ `README.md` bản rút gọn của `main`; thử ZIP như trên trước khi merge. Không merge thẳng develop vào main.

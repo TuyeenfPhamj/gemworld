@@ -7,14 +7,17 @@
     Không nhận mật khẩu qua tham số, không in chuỗi kết nối.
 
     File xuất gồm:
-      1. Khối kiểm tra: chỉ chạy trên database TRỐNG, collation Vietnamese_100_CI_AS, qua nap-csdl.cmd hoặc sqlcmd.
+      0. Khi mở trong SSMS: tạo database GemWorld (Vietnamese_100_CI_AS) nếu chưa có rồi chuyển sang đó. Hai lô này
+         đánh dấu GW:CHI-SSMS; nap-csdl.ps1 bỏ qua chúng vì đã kết nối thẳng tới database đích.
+      1. Khối kiểm tra: chỉ chạy trên database TRỐNG, collation Vietnamese_100_CI_AS.
       2. Schema + procedure: nội dung các script trong database/ theo đúng thứ tự cài đặt (bỏ USE/CREATE DATABASE để
          nạp được vào database tên bất kỳ). Bỏ qua 003, 021, 027 vì chỉ chứa dữ liệu mẫu, dữ liệu thật nằm ở phần 3.
       3. Dữ liệu: mọi bảng, giữ nguyên Id (IDENTITY_INSERT), nội dung ảnh nhị phân, HTML mô tả, mật khẩu đã băm,
          quyền, đơn, sổ kho, giao dịch, đánh giá, nhật ký. Bản ghi mẫu mà phần 2 vừa tạo được xóa trước khi chép.
          Bộ đếm IDENTITY đặt về đúng giá trị nguồn (đơn tiếp theo có cùng mã như ở máy nguồn).
       4. Đối chiếu: số dòng và checksum từng bảng, mã băm ảnh; sai lệch thì báo lỗi và hoàn tác.
-    Toàn bộ nằm trong một transaction: lỗi ở bất kỳ đâu thì database đích vẫn trống.
+    Toàn bộ nằm trong một transaction: lỗi ở bất kỳ đâu thì database đích vẫn trống. Trước mỗi lô có một lô chốt:
+    transaction đã bị hủy (lỗi ở lô trước) thì bật NOEXEC, nên SSMS không chạy tiếp các lô sau như chế độ thường.
 
     Dữ liệu được đọc trong một transaction SERIALIZABLE nên ảnh chụp nhất quán giữa các bảng (thao tác ghi trên
     website chờ trong lúc xuất, thường vài giây).
@@ -231,31 +234,33 @@ IF OBJECT_ID(N'$ten', N'U') IS NULL OR (SELECT COUNT_BIG(*) FROM $ten) <> $soDon
 $(($tomTat | ForEach-Object { '        {0,-22} {1,7}' -f $_.Bang, $_.SoDong }) -join "`r`n")
     Script cài đặt đã gộp: $($daDung -join ', ')
 
-    CÁCH NẠP (khuyên dùng): sửa src\GemWorld.Web\ConnectionStrings.config trỏ tới SQL Server và tên database đích,
-    rồi chạy nap-csdl.cmd ở thư mục gốc repo. Bộ nạp tự tạo database nếu chưa có, chỉ nạp vào database trống,
-    không xóa hay ghi đè database đang có dữ liệu.
+    CÁCH NẠP BẰNG SSMS: kết nối tới SQL Server, File → Open → File… chọn file này, bấm Execute (F5).
+    File tự tạo database GemWorld (collation Vietnamese_100_CI_AS) nếu chưa có và chỉ nạp khi database đó còn trống,
+    không xóa hay ghi đè dữ liệu đang có. Muốn tên database khác: sửa chữ GemWorld ở hai lô GW:CHI-SSMS ngay dưới
+    và Initial Catalog trong ConnectionStrings.config cho giống nhau.
 
-    Hoặc dùng sqlcmd trên một database trống có collation Vietnamese_100_CI_AS (bắt buộc -b để dừng khi lỗi):
-        sqlcmd -S <máy chủ> -d <database trống> -E -C -b -f 65001 -i gemworld-day-du.sql
-    File không chạy trong SSMS ở chế độ thường (lỗi giữa chừng không dừng được các lô sau).
-
-    Toàn bộ nằm trong một transaction; lỗi ở bất kỳ đâu thì database đích vẫn trống.
+    Toàn bộ nằm trong một transaction; lỗi ở bất kỳ đâu thì dừng, database vẫn trống.
 */
+SET NOEXEC OFF; -- lần chạy trước trong cùng cửa sổ SSMS có thể đã bật NOEXEC
 SET NOCOUNT ON;
 SET ANSI_NULLS ON;
 SET QUOTED_IDENTIFIER ON;
 GO
--- 1. KIỂM TRA ĐÍCH: database trống, đúng collation, chạy bằng bộ nạp hoặc sqlcmd. Sai thì dừng, không chạy lô nào sau.
+-- GW:CHI-SSMS: tạo database đích khi chưa có.
+IF DB_ID(N'GemWorld') IS NULL CREATE DATABASE GemWorld COLLATE Vietnamese_100_CI_AS;
+GO
+-- GW:CHI-SSMS: chuyển sang database đích.
+USE GemWorld;
+GO
+-- 1. KIỂM TRA ĐÍCH: database trống, đúng collation. Sai thì dừng, không chạy lô nào sau.
 DECLARE @Loi nvarchar(400) = CASE
     WHEN DB_NAME() IN (N'master', N'tempdb', N'model', N'msdb')
-        THEN N'Đang ở database hệ thống ' + DB_NAME() + N'. Chọn database đích (sqlcmd -d <tên>).'
+        THEN N'Đang ở database hệ thống ' + DB_NAME() + N': chưa tạo hoặc chưa chuyển được sang database GemWorld (xem lỗi phía trên).'
     WHEN EXISTS (SELECT 1 FROM sys.objects WHERE is_ms_shipped = 0)
-        THEN N'Database ' + DB_NAME() + N' không trống. File này chỉ nạp vào database trống, không ghi đè dữ liệu đang có.'
+        THEN N'Database ' + DB_NAME() + N' không trống (đã nạp trước đó?). File này chỉ nạp vào database trống, không ghi đè dữ liệu đang có.'
     WHEN CONVERT(nvarchar(128), DATABASEPROPERTYEX(DB_NAME(), 'Collation')) <> N'Vietnamese_100_CI_AS'
         THEN N'Database ' + DB_NAME() + N' có collation ' + CONVERT(nvarchar(128), DATABASEPROPERTYEX(DB_NAME(), 'Collation'))
-            + N'. Tạo lại database trống bằng: CREATE DATABASE <tên> COLLATE Vietnamese_100_CI_AS'
-    WHEN APP_NAME() NOT LIKE N'GemWorld%' AND APP_NAME() NOT LIKE N'SQLCMD%'
-        THEN N'Chạy file này bằng nap-csdl.cmd hoặc sqlcmd -b (không chạy trong SSMS).'
+            + N'. Xóa database trống đó rồi chạy lại file (file tự tạo với collation Vietnamese_100_CI_AS).'
     END;
 IF @Loi IS NOT NULL
 BEGIN
@@ -304,15 +309,26 @@ BEGIN
     THROW 50100, @DsLech, 1;
 END;
 GO
+-- 5. HOÀN TẤT
 COMMIT;
 GO
-SELECT N'GemWorld: đã nạp xong $($tomTat.Count) bảng, $tongDong dòng.' AS KetQua;
+SELECT N'GemWorld: đã nạp xong $($tomTat.Count) bảng, $tongDong dòng vào database ' + DB_NAME() + N'.' AS KetQua;
 GO
 "@)
 
     $thuMuc = Split-Path $TepRa -Parent
     if (-not (Test-Path $thuMuc)) { New-Item -ItemType Directory -Path $thuMuc | Out-Null }
     $noiDungRa = $w.ToString() -replace "(?<!`r)`n", "`r`n"
+
+    # Lô chốt sau mỗi GO trong phần transaction: lỗi ở một lô làm XACT_ABORT hủy transaction, lô chốt kế tiếp thấy
+    # @@TRANCOUNT = 0 thì báo lỗi và bật NOEXEC, nên SSMS (vốn chạy tiếp lô sau khi có lỗi) không ghi gì thêm.
+    $chot = "IF @@TRANCOUNT = 0 BEGIN RAISERROR(N'GemWorld: đã dừng vì lỗi ở lô phía trên; mọi thay đổi đã được hoàn tác, database vẫn trống. Sửa nguyên nhân rồi chạy lại file.', 16, 1); SET NOEXEC ON; END;`r`nGO`r`n"
+    $a = $noiDungRa.IndexOf('-- 2. SCHEMA VÀ PROCEDURE')
+    $z = $noiDungRa.IndexOf('-- 5. HOÀN TẤT')
+    if ($a -lt 0 -or $z -lt $a) { throw 'Không tìm thấy mốc phần 2 / phần 5 để chèn lô chốt.' }
+    $giua = [regex]::Replace($noiDungRa.Substring($a, $z - $a), '(?m)^([ \t]*GO[ \t]*(--[^\r\n]*)?)\r\n',
+        [System.Text.RegularExpressions.MatchEvaluator] { param($m) $m.Groups[1].Value + "`r`n" + $chot })
+    $noiDungRa = $noiDungRa.Substring(0, $a) + $giua + $noiDungRa.Substring($z)
     [System.IO.File]::WriteAllText($TepRa, $noiDungRa, (New-Object System.Text.UTF8Encoding($true)))
     $kichThuoc = (Get-Item $TepRa).Length / 1MB
     Write-Output ("Đã xuất {0} bảng, {1} dòng → {2} ({3:N1} MB)." -f $tomTat.Count, $tongDong, $TepRa, $kichThuoc)

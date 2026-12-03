@@ -151,20 +151,26 @@ try {
         }
 
         # 3. Chia file theo dòng GO và chạy lần lượt trên cùng một kết nối (file tự mở/đóng transaction).
+        # Lô đánh dấu GW:CHI-SSMS (tạo và chuyển sang database GemWorld khi mở file trong SSMS) bị bỏ qua:
+        # bộ nạp đã kết nối thẳng tới database trong ConnectionStrings.config.
         $lo = New-Object System.Collections.Generic.List[string]
         $sb = New-Object System.Text.StringBuilder
         $dongLo = New-Object System.Collections.Generic.List[int]
         $soDong = 0; $batDau = 1
+        $themLo = {
+            $t = $sb.ToString()
+            if ($t.Trim().Length -gt 0 -and $t -notmatch '--\s*GW:CHI-SSMS') { $lo.Add($t); $dongLo.Add($batDau) }
+        }
         foreach ($dong in [System.IO.File]::ReadLines($tep.FullName, [System.Text.Encoding]::UTF8)) {
             $soDong++
             if ($dong -match '^\s*GO\s*(--.*)?$') {
-                if ($sb.ToString().Trim().Length -gt 0) { $lo.Add($sb.ToString()); $dongLo.Add($batDau) }
+                . $themLo
                 [void]$sb.Clear(); $batDau = $soDong + 1
             }
             # Nối dòng bằng LF như sqlcmd, để nội dung procedure trên máy nhận giống hệt khi cài bằng sqlcmd.
             else { [void]$sb.Append($dong).Append("`n") }
         }
-        if ($sb.ToString().Trim().Length -gt 0) { $lo.Add($sb.ToString()); $dongLo.Add($batDau) }
+        . $themLo
 
         Thong-Bao ("Đang nạp {0} lô lệnh..." -f $lo.Count)
         $dongHo = [System.Diagnostics.Stopwatch]::StartNew()

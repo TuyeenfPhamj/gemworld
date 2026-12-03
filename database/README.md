@@ -43,7 +43,7 @@ Sau khi chạy đủ script, `demo/001_prepare_demo.sql` tạo 5 tài khoản qu
 | `013_admin_accounts_procedures.sql` | Quản trị tài khoản: danh sách tìm/lọc/phân trang (không trả mã băm), tạo, sửa/đổi vai trò, đặt lại mật khẩu, khóa/mở/lưu trữ/khôi phục, xóa tài khoản thử chưa có lịch sử; bảo vệ admin hoạt động cuối bằng khóa ứng dụng; đổi quyền/khóa tăng `PhienBanXacThuc`. Chạy sau 008 |
 | `009_order_lookup_procedures.sql` | Tra cứu đơn cho khách theo SHA-256 của khóa trong liên kết; không trả người thao tác hay ghi chú nội bộ |
 | `demo/001_prepare_demo.sql` | Bộ demo (F10): 5 tài khoản quản trị, 8 đơn đủ trạng thái, 2 đánh giá của khách đã mua. Chạy sau 024 |
-| `ban-giao/gemworld-day-du.sql` | File cài đặt đầy đủ (schema + procedure + toàn bộ dữ liệu) do `scripts/xuat-csdl.ps1` tạo; nạp bằng `nap-csdl.cmd`. Không sửa tay |
+| `ban-giao/gemworld-day-du.sql` | File cài đặt đầy đủ (schema + procedure + toàn bộ dữ liệu) do `scripts/xuat-csdl.ps1` tạo; nạp bằng SSMS (Execute) hoặc `nap-csdl.cmd`. Không sửa tay |
 
 ## Thứ tự chạy
 
@@ -90,7 +90,7 @@ Chạy sau 024. Thêm phần còn thiếu, không ghi đè dữ liệu vận hà
 
 Mã thoát của `nap-csdl.cmd`: 0 xong; 1 lỗi (đã hoàn tác); 2 từ chối (cấu hình, database không trống, sai collation); 3 người dùng không đồng ý. Chạy tự động không hỏi: `nap-csdl.cmd -KhongHoi`.
 
-Không dùng `nap-csdl.cmd` thì nạp bằng `sqlcmd` vào một database trống có collation `Vietnamese_100_CI_AS` (bắt buộc `-b`): `sqlcmd -S <máy chủ> -d <database> -E -C -b -f 65001 -i database\ban-giao\gemworld-day-du.sql`. File tự chặn khi chạy trong SSMS thường, trên database hệ thống, database không trống hoặc sai collation.
+**Nạp bằng SSMS** (cách của bản phát hành trên `main`): kết nối SQL Server, **File → Open → File…** chọn `gemworld-day-du.sql`, bấm **Execute**. File tự tạo database `GemWorld` (collation `Vietnamese_100_CI_AS`) nếu chưa có rồi chuyển sang đó; hai lô này đánh dấu `GW:CHI-SSMS` và `nap-csdl.cmd` bỏ qua chúng. File tự chặn khi database không trống hoặc sai collation. Lỗi ở một lô: transaction bị hủy, lô chốt kế tiếp báo lỗi và bật `NOEXEC` nên SSMS không chạy tiếp, database vẫn trống. Muốn tên database khác thì sửa chữ `GemWorld` ở hai lô `GW:CHI-SSMS` và `Initial Catalog` cho giống nhau.
 
 LocalDB: dùng `Data Source=(localdb)\MSSQLLocalDB;...;Encrypt=False` (LocalDB không nhận kết nối mã hóa từ `System.Data.SqlClient`).
 

@@ -2,26 +2,17 @@
 
 Website bán trang sức và đá quý (ASP.NET Web Forms, .NET Framework 4.8, SQL Server).
 
-## Chạy trên máy
+Cần có: **SQL Server 2017 trở lên** + **SQL Server Management Studio (SSMS)**, **Visual Studio 2022 trở lên** có workload *ASP.NET and web development* (.NET Framework 4.8).
 
-Cần có Windows 10/11, **SQL Server 2017 trở lên** (Express, Developer hoặc LocalDB) và **IIS Express**.
+## Chạy dự án
 
-1. Giải nén file ZIP ra một thư mục, ví dụ `D:\gemworld`.
-2. Nhấp đúp **`chay-gemworld.cmd`**. Nếu Windows hỏi "Windows protected your PC", chọn **More info → Run anyway**.
-3. Notepad mở file kết nối: sửa phần `connectionString` nếu cần, lưu và đóng Notepad. Script tự tạo database, nạp dữ liệu và mở website.
+1. **Tải ZIP** nhánh `main` (Code → Download ZIP) và giải nén.
+2. **Nạp database bằng SSMS:** kết nối SQL Server, chọn **File → Open → File…**, mở `database\ban-giao\gemworld-day-du.sql`, bấm **Execute**. File tự tạo database `GemWorld` và nạp toàn bộ dữ liệu; xong sẽ hiện dòng "đã nạp xong 16 bảng".
+3. **Mở dự án bằng Visual Studio:** **File → Open → Project/Solution…**, chọn `GemWorld.sln`.
+4. **Sửa kết nối:** trong Solution Explorer mở `ConnectionStrings.config`, sửa `Data Source` cho đúng tên máy chủ SQL Server (giống ô *Server name* của SSMS; dùng tài khoản SQL thì thêm `User ID`, `Password` theo mẫu trong file), lưu lại.
+5. **Chạy:** chuột phải `Default.aspx` → **View in Browser** để mở cửa hàng; chuột phải `Admin/Default.aspx` → **View in Browser** để mở trang quản trị.
 
-Cửa hàng: `http://localhost:8089/`. Quản trị: `http://localhost:8089/Admin/`.
-Đặt mật khẩu cho tài khoản quản trị: `dat-lai-mat-khau.cmd quanly`.
-Lần sau chỉ cần nhấp đúp `chay-gemworld.cmd`.
-
-Mẫu chuỗi kết nối:
-
-```text
-SQL Server, đăng nhập Windows : Data Source=localhost;Initial Catalog=GemWorld;Integrated Security=True;Encrypt=True;TrustServerCertificate=True
-SQL Server Express            : Data Source=.\SQLEXPRESS;Initial Catalog=GemWorld;Integrated Security=True;Encrypt=True;TrustServerCertificate=True
-Tài khoản SQL                 : Data Source=localhost;Initial Catalog=GemWorld;User ID=<tài khoản>;Password=<mật khẩu>;Encrypt=True;TrustServerCertificate=True
-LocalDB                       : Data Source=(localdb)\MSSQLLocalDB;Initial Catalog=GemWorld;Integrated Security=True;Encrypt=False
-```
+Tài khoản quản trị: `quanly`, `quocbao` (quản trị viên); `nhanvien`, `ngoctram`, `hoanglong` (nhân viên). Mật khẩu do người bàn giao cung cấp.
 
 ## Giấy phép tài nguyên
 

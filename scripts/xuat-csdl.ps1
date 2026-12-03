@@ -34,7 +34,7 @@ $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 $VN = [System.Globalization.CultureInfo]::InvariantCulture
 
-# Thứ tự cài đặt (database/README.md). Dấu * = chỉ chứa dữ liệu mẫu, không đưa vào file xuất.
+# Thứ tự cài đặt. Dấu * = chỉ chứa dữ liệu mẫu, không đưa vào file xuất.
 $ThuTu = @('001', '002', '*003', '*027', '028', '004', '005', '022', '007', '023', '008', '026', '009', '011', '010',
     '013', '016', '017', '019', '020', '*021', '024')
 

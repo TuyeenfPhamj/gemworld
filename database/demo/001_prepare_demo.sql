@@ -1,5 +1,5 @@
 ﻿/*
-    GemWorld demo 001 - Bộ dữ liệu trình diễn (F10). Chạy sau toàn bộ script trong database/ (xem database/README.md).
+    GemWorld demo 001 - Bộ dữ liệu trình diễn (F10). Chạy sau toàn bộ script trong database/ (thứ tự: biến $ThuTu trong scripts/xuat-csdl.ps1).
 
     Thêm phần còn thiếu, không ghi đè dữ liệu vận hành:
       - 5 tài khoản quản trị: 2 quản trị viên (quanly, quocbao) + 3 nhân viên (nhanvien, ngoctram, hoanglong).
@@ -136,7 +136,7 @@ BEGIN TRANSACTION;
 
 IF OBJECT_ID(N'dbo.sp_DonHang_TaoNhap', N'P') IS NULL OR OBJECT_ID(N'dbo.sp_QuanTriDanhGia_Luu', N'P') IS NULL
     OR OBJECT_ID(N'dbo.THONG_TIN_CUA_HANG', N'U') IS NULL
-    THROW 50000, N'Chưa chạy đủ script trong database/ (cần đến 024). Xem database/README.md.', 1;
+    THROW 50000, N'Chưa chạy đủ script trong database/ (cần đến 024).', 1;
 
 -------------------------------------------------------------------------------------------------------------------
 -- 1. Tài khoản: 2 quản trị viên + 3 nhân viên. Thông tin liên hệ là thông tin giả của cửa hàng.
